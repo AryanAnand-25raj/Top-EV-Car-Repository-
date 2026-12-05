@@ -26,6 +26,7 @@ A simple single-page website listing top electric cars available in India (2025)
 - Each card has an image, the car name and a link to the manufacturer
 - Sticky header
 - Meta description and Open Graph tags; lazy-loaded images
+- Custom 404 page, `sitemap.xml` and `robots.txt`
 - No build step or dependencies: one self-contained HTML file
 
 ## Tech Stack
@@ -44,6 +45,10 @@ A simple single-page website listing top electric cars available in India (2025)
 .
 ├── index.html     # The whole site: markup, styles and script
 ├── Top_car.html   # Redirects to index.html (old URL)
+├── 404.html       # Custom not-found page
+├── sitemap.xml
+├── robots.txt
+├── LICENSE
 └── README.md
 ```
 
@@ -107,7 +112,7 @@ npx serve .
 
 ## License
 
-No license file has been added yet. Add a `LICENSE` file to state the terms.
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
 ## Contact
 
