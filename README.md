@@ -21,13 +21,14 @@ A simple single-page website listing top electric cars available in India (2025)
 
 ## Features
 
-- Single-page layout with header, car card grid and footer
-- Flexible card grid that wraps to fit the screen width
-- Each card has an image, the car name and a link to the manufacturer
-- Sticky header
-- Meta description and Open Graph tags; lazy-loaded images
-- Custom 404 page, `sitemap.xml` and `robots.txt`
-- No build step or dependencies: one self-contained HTML file
+- Responsive layout (320px to large desktop)
+- Sticky navbar with mobile "Menu" button, current-section highlight and a call-to-action
+- Hero, cars grid, About, contact form (validation only, no backend yet), call-to-action banner and footer
+- Dark and light themes (follows the OS setting, toggle saved in `localStorage`)
+- Subtle motion: staggered hero with a blur-to-sharp heading, scroll reveals, image mask reveal, card hover lift and tilt, magnetic buttons, cursor glow, scroll progress bar and a hide-on-scroll navbar. All of it is disabled with `prefers-reduced-motion`.
+- Privacy and Terms placeholder pages, custom 404 page, back-to-top button
+- SEO basics: meta description, Open Graph tags, canonical links, `sitemap.xml`, `robots.txt`
+- No build step or dependencies: plain HTML, CSS and JavaScript
 
 ## Tech Stack
 

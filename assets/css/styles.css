@@ -369,3 +369,62 @@ a:hover { color: var(--link-hover); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .reveal { opacity: 1; transform: none; }
 }
+
+/* ==========================================================================
+   Motion
+   Subtle, short (150-700ms) and only for visitors who have not asked for
+   reduced motion. Content is fully visible without JavaScript.
+   ========================================================================== */
+#scroll-progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 60;
+  background: var(--brand-gradient); transform: scaleX(0); transform-origin: left; pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Navbar: hides on scroll down, returns on scroll up, gains depth after scrolling */
+  .site-header { transition: transform 300ms ease, box-shadow 300ms ease, background-color 300ms ease; }
+  .site-header.is-scrolled { box-shadow: var(--shadow-md); }
+  .site-header.is-hidden { transform: translateY(-100%); }
+
+  /* Mobile menu */
+  .nav-menu.is-open { animation: menu-in 220ms ease both; }
+  @keyframes menu-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+  /* Hero: staggered entrance, heading goes from blurred to sharp */
+  .js .hero .container > * { animation: hero-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .js .hero .container > h1 { animation-name: hero-in-blur; animation-delay: 100ms; }
+  .js .hero .container > p { animation-delay: 300ms; }
+  .js .hero .container > .hero-actions { animation-delay: 500ms; }
+  @keyframes hero-in { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  @keyframes hero-in-blur { from { opacity: 0; transform: translateY(20px); filter: blur(12px); } to { opacity: 1; transform: none; filter: blur(0); } }
+
+  .hero { position: relative; overflow: hidden; }
+  .hero > .container { transform: translateY(var(--parallax, 0px)); will-change: transform; }
+  .hero-glow {
+    position: absolute; top: 0; left: 0; width: 28rem; height: 28rem; margin: -14rem 0 0 -14rem;
+    border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 400ms ease;
+    background: radial-gradient(circle, var(--accent) 0%, transparent 65%);
+  }
+  .hero-glow.is-active { opacity: 0.14; }
+
+  /* Scroll reveal with stagger (delay set per item by JS) */
+  .js .reveal { transition-delay: var(--stagger, 0ms); }
+  .js .card.reveal { transition: opacity 500ms ease var(--stagger, 0ms), transform 500ms ease var(--stagger, 0ms),
+                     box-shadow var(--transition), border-color var(--transition); }
+  .js .card.reveal.is-visible:hover { transform: translateY(-4px); transition-delay: 0ms; }
+
+  /* Image reveal through a clip mask, then subtle zoom on hover */
+  .js .card-media img { clip-path: inset(0 0 100% 0); transform: scale(1.08);
+    transition: clip-path 700ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--stagger, 0ms) + 150ms), transform 700ms ease; }
+  .js .card.is-visible .card-media img { clip-path: inset(0); transform: scale(1); }
+  .js .card.is-visible:hover .card-media img { transform: scale(1.03); transition-delay: 0ms; }
+  .card-media { overflow: hidden; }
+
+  .js .site-footer .container.reveal { transform: translateY(24px); }
+
+  /* Feedback messages */
+  .form-status.is-success, .form-status.is-error { animation: pop-in 300ms ease both; }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+  .back-to-top { transition-duration: 250ms; }
+}
