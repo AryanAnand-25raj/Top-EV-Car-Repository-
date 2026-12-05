@@ -12,7 +12,8 @@
   <style>
     body {
       font-family: Arial, sans-serif;
-      background: #f4f4f4;
+      background: var(--bg);
+      color: var(--text);
       margin: 0;
       padding: 0;
     }
@@ -32,10 +33,32 @@
       outline: 3px solid #1a73e8;
       outline-offset: 2px;
     }
+    :root { --bg:#f4f4f4; --card:#fff; --text:#222; --accent:#e23744; }
+    body.dark { --bg:#121212; --card:#1e1e1e; --text:#eee; --accent:#ff6b78; }
+    html { scroll-behavior: smooth; }
+    section[id] { scroll-margin-top: 4.5rem; }
+    .navbar {
+      position: sticky; top: 0; z-index: 10; background: #111; color: #fff;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.5rem; padding: 0.75rem 1.5rem;
+    }
+    .navbar .brand { font-weight: bold; font-size: 1.2rem; color: #fff; text-decoration: none; }
+    .navbar ul { list-style: none; display: flex; flex-wrap: wrap; gap: 1rem; margin: 0; padding: 0; }
+    .navbar a { color: #fff; text-decoration: none; }
+    .navbar a:hover { color: var(--accent); }
+    .navbar button { background: transparent; color: #fff; border: 1px solid #fff; border-radius: 4px; padding: 0.3rem 0.7rem; cursor: pointer; }
+    .hero { background: linear-gradient(135deg, #0f2027, #2c5364); color: #fff; text-align: center; padding: 4rem 1rem; }
+    .hero h1 { margin: 0 0 1rem; font-size: 2.5rem; }
+    .hero p { max-width: 40rem; margin: 0 auto 1.5rem; }
+    .btn { display: inline-block; background: var(--accent); color: #fff !important; padding: 0.7rem 1.5rem; border-radius: 6px; text-decoration: none; font-weight: bold; border: 0; cursor: pointer; font-size: 1rem; }
+    .section { max-width: 72rem; margin: 0 auto; padding: 2rem 1rem; }
+    .section h2 { text-align: center; }
+    .about p { max-width: 45rem; margin: 0 auto; text-align: center; line-height: 1.6; }
+    .contact form { max-width: 32rem; margin: 0 auto; display: grid; gap: 1rem; }
+    .contact label { display: grid; gap: 0.3rem; font-weight: bold; }
+    .contact input, .contact textarea { padding: 0.6rem; border: 1px solid #888; border-radius: 4px; font: inherit; background: var(--card); color: var(--text); }
+    .form-msg { text-align: center; font-weight: bold; min-height: 1.5rem; }
     header {
-      position: sticky;
-      top: 0;
-      z-index: 10;
       background: #222;
       color: #fff;
       padding: 1rem;
@@ -49,7 +72,7 @@
       gap: 2rem;
     }
     .card {
-      background: #fff;
+      background: var(--card);
       border-radius: 8px;
       box-shadow: 0 2px 5px rgba(0,0,0,0.1);
       width: 300px;
@@ -63,7 +86,7 @@
     .card a {
       display: inline-block;
       margin-top: 0.5rem;
-      color: #e23744;
+      color: var(--accent);
       text-decoration: none;
       font-weight: bold;
     }
@@ -84,10 +107,24 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header>
+  <nav class="navbar" aria-label="Main">
+    <a class="brand" href="#top">EV Cars India</a>
+    <ul>
+      <li><a href="#cars">Cars</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><button type="button" id="theme-toggle" aria-pressed="false">Dark mode</button></li>
+    </ul>
+  </nav>
+  <header class="hero" id="top">
     <h1>Electric Cars in India (2025)</h1>
+    <p>Explore the top electric cars on Indian roads, with direct links to each manufacturer.</p>
+    <a class="btn" href="#cars">Browse cars</a>
   </header>
-  <main id="main" class="container">
+  <main id="main">
+  <section id="cars" aria-labelledby="cars-title">
+  <h2 id="cars-title" style="text-align:center;margin-top:2rem">Top Electric Cars</h2>
+  <div class="container">
     <div class="card">
       <img loading="lazy" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtMN4-RI8Z2-IjWTAECyFJWiwtWX7S83vfaw&s" alt="Tata Harrier.Ev">
       <h2>Tata Harrier .Ev</h2>
@@ -113,9 +150,46 @@
       <h2>Hyundai Ioniq 5</h2>
       <a href="https://www.hyundai.com/in/en">Visit Hyundai India</a>
     </div>
+  </div>
+  </section>
+  <section id="about" class="section about" aria-labelledby="about-title">
+    <h2 id="about-title">About</h2>
+    <p>This page lists the top electric cars available in India in 2025 from listed automotive manufacturers. Pick a car and follow the link to the maker's official website to learn more.</p>
+  </section>
+  <section id="contact" class="section contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">Contact</h2>
+    <form id="contact-form" novalidate>
+      <label>Name <input type="text" id="name" required autocomplete="name"></label>
+      <label>Email <input type="email" id="email" required autocomplete="email"></label>
+      <label>Message <textarea id="message" rows="4" required></textarea></label>
+      <button class="btn" type="submit">Send</button>
+      <p class="form-msg" id="form-msg" role="status"></p>
+    </form>
+  </section>
   </main>
   <footer>
     <p>&copy; 2025 Indian Auto Insights</p>
   </footer>
+<script>
+    var body = document.body, btn = document.getElementById('theme-toggle');
+    function setTheme(d) {
+      body.classList.toggle('dark', d);
+      btn.setAttribute('aria-pressed', d);
+      btn.textContent = d ? 'Light mode' : 'Dark mode';
+    }
+    setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
+    btn.addEventListener('click', function () { setTheme(!body.classList.contains('dark')); });
+    document.getElementById('contact-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var msg = document.getElementById('form-msg'), ok = true;
+      ['name', 'email', 'message'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el.checkValidity()) { ok = false; el.setAttribute('aria-invalid', 'true'); }
+        else el.removeAttribute('aria-invalid');
+      });
+      msg.textContent = ok ? 'Thanks! Your message is ready to send (no backend connected yet).' : 'Please fill in all fields with valid values.';
+      if (ok) this.reset();
+    });
+  </script>
 </body>
 </html>
