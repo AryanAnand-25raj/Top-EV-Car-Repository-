@@ -3,26 +3,38 @@
   var root = document.documentElement;
   root.classList.add('js');
 
-  /* ---------- Theme (respects prefers-color-scheme, remembers choice) ---------- */
+  /* ---------- Theme (OS preference on first visit, persisted in localStorage) ---------- */
+  /* The initial theme is set by an inline script in <head> to avoid a flash. */
   var themeBtn = document.getElementById('theme-toggle');
-  var stored = null;
-  try { stored = localStorage.getItem('theme'); } catch (e) { /* storage unavailable */ }
-  var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var dark = root.getAttribute('data-theme') === 'dark';
 
-  function applyTheme() {
+  function applyTheme(animate) {
+    if (animate) {
+      root.classList.add('theme-transition');
+      window.setTimeout(function () { root.classList.remove('theme-transition'); }, 350);
+    }
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
     if (themeBtn) {
-      themeBtn.setAttribute('aria-pressed', String(dark));
-      themeBtn.textContent = dark ? 'Light mode' : 'Dark mode';
+      themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
     }
   }
-  applyTheme();
+  applyTheme(false);
   if (themeBtn) {
     themeBtn.addEventListener('click', function () {
       dark = !dark;
-      applyTheme();
-      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { /* ignore */ }
+      applyTheme(true);
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { /* storage unavailable */ }
     });
+  }
+  /* Follow the OS setting until the visitor makes an explicit choice. */
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var onScheme = function (e) {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (err) { /* ignore */ }
+      if (!saved) { dark = e.matches; applyTheme(true); }
+    };
+    if (mq.addEventListener) { mq.addEventListener('change', onScheme); }
   }
 
   /* ---------- Mobile menu ---------- */
@@ -103,6 +115,106 @@
     });
   }
 
+
+  /* ---------- Motion (skipped entirely when the visitor prefers reduced motion) ---------- */
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (!reduceMotion.matches) {
+    /* Stagger siblings that reveal together */
+    document.querySelectorAll('.card-grid').forEach(function (grid) {
+      grid.querySelectorAll('.reveal').forEach(function (el, i) { el.style.setProperty('--stagger', (i * 90) + 'ms'); });
+    });
+    var footerInner = document.querySelector('.site-footer .container');
+    if (footerInner && 'IntersectionObserver' in window) {
+      footerInner.classList.add('reveal');
+      var fio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) { en.target.classList.add('is-visible'); fio.unobserve(en.target); }
+        });
+      }, { threshold: 0.1 });
+      fio.observe(footerInner);
+    }
+
+    /* Scroll progress bar, navbar state and hero parallax (one passive listener, rAF-throttled) */
+    var bar = document.createElement('div');
+    bar.id = 'scroll-progress';
+    bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    var header = document.querySelector('.site-header');
+    var hero = document.querySelector('.hero');
+    var lastY = window.scrollY, ticking = false;
+
+    var update = function () {
+      var y = window.scrollY;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+      if (header) {
+        header.classList.toggle('is-scrolled', y > 8);
+        var menuOpen = menu && menu.classList.contains('is-open');
+        var focusInside = header.contains(document.activeElement);
+        var hide = y > lastY && y > 200 && !menuOpen && !focusInside;
+        if (y < lastY || y <= 200 || menuOpen || focusInside) { hide = false; }
+        if (Math.abs(y - lastY) > 4 || y <= 200) { header.classList.toggle('is-hidden', hide); }
+      }
+      if (hero && y < window.innerHeight) { hero.style.setProperty('--parallax', (y * 0.12) + 'px'); }
+      lastY = y;
+      ticking = false;
+    };
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+
+    /* Pointer effects only on devices with a precise hovering pointer */
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      /* Hero glow follows the cursor with a little easing */
+      if (hero) {
+        var glow = document.createElement('div');
+        glow.className = 'hero-glow';
+        glow.setAttribute('aria-hidden', 'true');
+        hero.insertBefore(glow, hero.firstChild);
+        var gx = 0, gy = 0, tx = 0, ty = 0, raf = null;
+        var loop = function () {
+          gx += (tx - gx) * 0.12; gy += (ty - gy) * 0.12;
+          glow.style.transform = 'translate(' + gx + 'px,' + gy + 'px)';
+          raf = (Math.abs(tx - gx) + Math.abs(ty - gy) > 0.5) ? window.requestAnimationFrame(loop) : null;
+        };
+        hero.addEventListener('pointermove', function (e) {
+          var r = hero.getBoundingClientRect();
+          tx = e.clientX - r.left; ty = e.clientY - r.top;
+          glow.classList.add('is-active');
+          if (!raf) { raf = window.requestAnimationFrame(loop); }
+        });
+        hero.addEventListener('pointerleave', function () { glow.classList.remove('is-active'); });
+      }
+
+      /* Subtle 3D tilt on cards */
+      document.querySelectorAll('.card').forEach(function (card) {
+        card.addEventListener('pointermove', function (e) {
+          var r = card.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width - 0.5;
+          var py = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transition = 'transform 80ms linear';
+          card.style.transform = 'perspective(800px) rotateX(' + (-py * 4) + 'deg) rotateY(' + (px * 4) + 'deg) translateY(-4px)';
+        });
+        card.addEventListener('pointerleave', function () {
+          card.style.transition = '';
+          card.style.transform = '';
+        });
+      });
+
+      /* Magnetic primary buttons (small pull towards the cursor) */
+      document.querySelectorAll('.hero .btn-primary, .cta-banner .btn-primary').forEach(function (btn) {
+        btn.addEventListener('pointermove', function (e) {
+          var r = btn.getBoundingClientRect();
+          var dx = (e.clientX - (r.left + r.width / 2)) * 0.2;
+          var dy = (e.clientY - (r.top + r.height / 2)) * 0.2;
+          btn.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+        });
+        btn.addEventListener('pointerleave', function () { btn.style.transform = ''; });
+      });
+    }
+  }
+
   /* ---------- Contact form validation (no backend is connected yet) ---------- */
   var form = document.getElementById('contact-form');
   if (form) {
@@ -130,10 +242,12 @@
         if (!check(f) && !firstBad) { firstBad = document.getElementById(f.id); }
       });
       if (firstBad) {
+        status.className = 'form-status is-error';
         status.textContent = 'Please fix the highlighted fields.';
         firstBad.focus();
         return;
       }
+      status.className = 'form-status is-success';
       status.textContent = 'Thanks! Your message passed validation, but sending is not connected yet.';
       form.reset();
     });
