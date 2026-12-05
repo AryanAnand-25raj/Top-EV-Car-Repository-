@@ -3,26 +3,38 @@
   var root = document.documentElement;
   root.classList.add('js');
 
-  /* ---------- Theme (respects prefers-color-scheme, remembers choice) ---------- */
+  /* ---------- Theme (OS preference on first visit, persisted in localStorage) ---------- */
+  /* The initial theme is set by an inline script in <head> to avoid a flash. */
   var themeBtn = document.getElementById('theme-toggle');
-  var stored = null;
-  try { stored = localStorage.getItem('theme'); } catch (e) { /* storage unavailable */ }
-  var dark = stored ? stored === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  var dark = root.getAttribute('data-theme') === 'dark';
 
-  function applyTheme() {
+  function applyTheme(animate) {
+    if (animate) {
+      root.classList.add('theme-transition');
+      window.setTimeout(function () { root.classList.remove('theme-transition'); }, 350);
+    }
     root.setAttribute('data-theme', dark ? 'dark' : 'light');
     if (themeBtn) {
-      themeBtn.setAttribute('aria-pressed', String(dark));
-      themeBtn.textContent = dark ? 'Light mode' : 'Dark mode';
+      themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
     }
   }
-  applyTheme();
+  applyTheme(false);
   if (themeBtn) {
     themeBtn.addEventListener('click', function () {
       dark = !dark;
-      applyTheme();
-      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { /* ignore */ }
+      applyTheme(true);
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { /* storage unavailable */ }
     });
+  }
+  /* Follow the OS setting until the visitor makes an explicit choice. */
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    var onScheme = function (e) {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (err) { /* ignore */ }
+      if (!saved) { dark = e.matches; applyTheme(true); }
+    };
+    if (mq.addEventListener) { mq.addEventListener('change', onScheme); }
   }
 
   /* ---------- Mobile menu ---------- */
@@ -130,10 +142,12 @@
         if (!check(f) && !firstBad) { firstBad = document.getElementById(f.id); }
       });
       if (firstBad) {
+        status.className = 'form-status is-error';
         status.textContent = 'Please fix the highlighted fields.';
         firstBad.focus();
         return;
       }
+      status.className = 'form-status is-success';
       status.textContent = 'Thanks! Your message passed validation, but sending is not connected yet.';
       form.reset();
     });

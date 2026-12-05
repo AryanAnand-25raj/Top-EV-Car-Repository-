@@ -82,10 +82,13 @@ npx serve .
 
 ## Design System
 
-- **Colors:** dark header/footer (`#222`), light background (`#f4f4f4`), white cards, red accent for links (`#e23744`)
-- **Fonts:** Arial, sans-serif
-- **Components:** header, cards (image, title, link), footer
-- Design tokens (colors, spacing, radius, shadows) are CSS variables at the top of `assets/css/styles.css`.
+Theme: **Midnight Indigo + Electric Blue**, with a dark and a light theme.
+
+- **Tokens:** all colors, spacing, radius and shadows are CSS variables at the top of `assets/css/styles.css`. Components use only the semantic tokens (`--bg`, `--surface`, `--text`, `--accent`, `--button-bg`, ...), never raw colors.
+- **Themes:** `[data-theme="dark"]` and `[data-theme="light"]` each define the full palette. The first visit follows the OS setting, the navbar toggle saves the choice in `localStorage`, and a small inline script in `<head>` sets the theme before first paint to avoid a flash. `color-scheme` is set so form controls and scrollbars match.
+- **Contrast:** checked against WCAG 2.2 AA. In dark mode `#6366F1` (4.4:1) is used only for UI and decoration, so text links use `#818CF8` and buttons use `#5558E8`. In light mode `#0284C7` and `#059669` are not used for small text. An extra error color (`#F87171` dark, `#B91C1C` light) is added because the palette has none.
+- **Fonts:** system font stack.
+- **Components:** buttons, cards, inputs, section headers, navbar, footer.
 
 ## Accessibility
 
