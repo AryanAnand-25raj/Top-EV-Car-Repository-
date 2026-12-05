@@ -24,6 +24,8 @@ A simple single-page website listing top electric cars available in India (2025)
 - Single-page layout with header, car card grid and footer
 - Flexible card grid that wraps to fit the screen width
 - Each card has an image, the car name and a link to the manufacturer
+- Sticky header
+- Meta description and Open Graph tags; lazy-loaded images
 - No build step or dependencies: one self-contained HTML file
 
 ## Tech Stack
@@ -75,7 +77,10 @@ npx serve .
 
 ## Accessibility
 
-- Semantic `header` and `footer` elements
+- Semantic `header`, `main` and `footer` elements
+- "Skip to content" link
+- Visible keyboard focus outline
+- Respects `prefers-reduced-motion`
 - Alt text on car images
 - Keyboard-reachable links
 
@@ -89,7 +94,6 @@ npx serve .
 
 - Add more electric car models
 - Host images locally instead of hotlinking
-- Add a `main` landmark, a skip link and a viewport-friendly navigation
 - Add price, range and battery details to each card
 
 ## Contributing
