@@ -34,8 +34,8 @@ A simple single-page website listing top electric cars available in India (2025)
 | Area | Technology |
 | --- | --- |
 | Markup | HTML5 |
-| Styling | Plain CSS (inline `<style>` block) |
-| Scripting | None |
+| Styling | Plain CSS (`assets/css/styles.css`) |
+| Scripting | Vanilla JavaScript (`assets/js/main.js`) |
 | Framework | None |
 | Hosting | Any static host (for example GitHub Pages) |
 
@@ -43,9 +43,15 @@ A simple single-page website listing top electric cars available in India (2025)
 
 ```
 .
-├── index.html     # The whole site: markup, styles and script
-├── Top_car.html   # Redirects to index.html (old URL)
-├── 404.html       # Custom not-found page
+├── index.html       # Home page (hero, cars, about, contact, CTA)
+├── privacy.html     # Privacy Policy (placeholder text)
+├── terms.html       # Terms (placeholder text)
+├── 404.html         # Custom not-found page
+├── Top_car.html     # Redirects to index.html (old URL)
+├── assets/
+│   ├── css/styles.css   # Design tokens and components
+│   ├── js/main.js       # Menu, theme toggle, form validation, scroll effects
+│   └── images/          # Car photos and favicon
 ├── sitemap.xml
 ├── robots.txt
 ├── LICENSE
@@ -79,7 +85,7 @@ npx serve .
 - **Colors:** dark header/footer (`#222`), light background (`#f4f4f4`), white cards, red accent for links (`#e23744`)
 - **Fonts:** Arial, sans-serif
 - **Components:** header, cards (image, title, link), footer
-- Styles live in the `<style>` block at the top of `index.html`.
+- Design tokens (colors, spacing, radius, shadows) are CSS variables at the top of `assets/css/styles.css`.
 
 ## Accessibility
 
