@@ -42,7 +42,8 @@ A simple single-page website listing top electric cars available in India (2025)
 
 ```
 .
-├── Top_car.html   # The whole site: markup and styles
+├── index.html     # The whole site: markup, styles and script
+├── Top_car.html   # Redirects to index.html (old URL)
 └── README.md
 ```
 
@@ -62,7 +63,7 @@ cd Top-EV-Car-Repository-
 
 ### Run locally
 
-Open `Top_car.html` in your browser, or use a local server:
+Open `index.html` in your browser, or use a local server:
 
 ```bash
 npx serve .
@@ -73,7 +74,7 @@ npx serve .
 - **Colors:** dark header/footer (`#222`), light background (`#f4f4f4`), white cards, red accent for links (`#e23744`)
 - **Fonts:** Arial, sans-serif
 - **Components:** header, cards (image, title, link), footer
-- Styles live in the `<style>` block at the top of `Top_car.html`.
+- Styles live in the `<style>` block at the top of `index.html`.
 
 ## Accessibility
 
@@ -88,7 +89,7 @@ npx serve .
 
 1. Push your code to GitHub.
 2. Enable GitHub Pages for the repository (or connect it to another static host).
-3. Serve `Top_car.html` (rename it to `index.html` to make it the default page).
+3. In Settings > Pages, choose the `main` branch and the root folder. GitHub Pages serves `index.html` at the site root. Changes show only after they are merged into `main` and the Pages build finishes.
 
 ## Roadmap
 
