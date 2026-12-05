@@ -1,2 +1,109 @@
 # Top-EV-Car-Repository-
-About Top Ev Cars Provided By Listed Automotive Industries
+
+## Table of Contents
+
+- [About](#about)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Design System](#design-system)
+- [Accessibility](#accessibility)
+- [Deployment](#deployment)
+- [Roadmap](#roadmap)
+- [Contributing](#contributing)
+- [License](#license)
+- [Contact](#contact)
+
+## About
+
+A simple single-page website listing top electric cars available in India (2025) from listed automotive manufacturers. Each car is shown as a card with a photo and a link to the maker's official website. Visitors should browse the cards and follow a link to learn more about a car.
+
+## Features
+
+- Single-page layout with header, car card grid and footer
+- Flexible card grid that wraps to fit the screen width
+- Each card has an image, the car name and a link to the manufacturer
+- No build step or dependencies: one self-contained HTML file
+
+## Tech Stack
+
+| Area | Technology |
+| --- | --- |
+| Markup | HTML5 |
+| Styling | Plain CSS (inline `<style>` block) |
+| Scripting | None |
+| Framework | None |
+| Hosting | Any static host (for example GitHub Pages) |
+
+## Project Structure
+
+```
+.
+├── Top_car.html   # The whole site: markup and styles
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Git
+- A web browser (Node.js is only needed for the optional local server)
+
+### Installation
+
+```bash
+git clone https://github.com/AryanAnand-25raj/Top-EV-Car-Repository-.git
+cd Top-EV-Car-Repository-
+```
+
+### Run locally
+
+Open `Top_car.html` in your browser, or use a local server:
+
+```bash
+npx serve .
+```
+
+## Design System
+
+- **Colors:** dark header/footer (`#222`), light background (`#f4f4f4`), white cards, red accent for links (`#e23744`)
+- **Fonts:** Arial, sans-serif
+- **Components:** header, cards (image, title, link), footer
+- Styles live in the `<style>` block at the top of `Top_car.html`.
+
+## Accessibility
+
+- Semantic `header` and `footer` elements
+- Alt text on car images
+- Keyboard-reachable links
+
+## Deployment
+
+1. Push your code to GitHub.
+2. Enable GitHub Pages for the repository (or connect it to another static host).
+3. Serve `Top_car.html` (rename it to `index.html` to make it the default page).
+
+## Roadmap
+
+- Add more electric car models
+- Host images locally instead of hotlinking
+- Add a `main` landmark, a skip link and a viewport-friendly navigation
+- Add price, range and battery details to each card
+
+## Contributing
+
+1. Fork the repository
+2. Create a branch: `git checkout -b feature/your-feature`
+3. Commit your changes: `git commit -m "Add your feature"`
+4. Push: `git push origin feature/your-feature`
+5. Open a Pull Request
+
+## License
+
+No license file has been added yet. Add a `LICENSE` file to state the terms.
+
+## Contact
+
+Open an issue on the [repository](https://github.com/AryanAnand-25raj/Top-EV-Car-Repository-/issues).
