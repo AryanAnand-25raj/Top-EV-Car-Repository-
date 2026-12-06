@@ -1,66 +1,111 @@
 # Top-EV-Car-Repository-
 
+An editorial, multi-page static directory covering **21 electric car manufacturers in India** (**Indian Auto Insights**), with dedicated manufacturer overview pages, detailed Electric Vehicle (EV) variant and specification hubs, model-specific local imagery, brand-inspired scoped color themes, and accessible vanilla JavaScript animations.
+
 ## Table of Contents
 
 - [About](#about)
 - [Features](#features)
+- [Covered Manufacturers & Dedicated Pages](#covered-manufacturers--dedicated-pages)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
 - [Design System](#design-system)
+- [Animations & Motion Controls](#animations--motion-controls)
 - [Accessibility](#accessibility)
 - [Deployment](#deployment)
-- [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License](#license)
 - [Contact](#contact)
 
 ## About
 
-A simple single-page website listing top electric cars available in India (2025) from listed automotive manufacturers. Each car is shown as a card with a photo and a link to the maker's official website. Visitors should browse the cards and follow a link to learn more about a car.
+**Indian Auto Insights** catalogs electric passenger vehicles available or announced in India across **21 automotive manufacturers**. From the entry welcome page (`index.html`) and main catalog (`home.html`), every manufacturer card opens a dedicated brand overview page (`<slug>.html`) and links onward to a dedicated EV models & specifications page (`<slug>-ev.html`) containing variant tables, claimed range figures labeled by test standard (`ARAI/MIDC`, `WLTP`, `NEDC`), battery options, charging metrics, exterior color swatches, and photo galleries.
+
+All data, pages, and assets run directly in any browser over `file://` or any static host (such as GitHub Pages) with zero build tools or backend dependencies.
 
 ## Features
 
-- Welcome card as the first page (`index.html`) with an "Enter the site" button that opens the main site (`home.html`)
-- Welcome notification (toast) with a short synthesized chime (Web Audio API, no audio file). Browsers block sound until the visitor interacts, so it plays on the first click or key press if autoplay is blocked. A sound on/off button is saved in `localStorage`.
-- Responsive layout (320px to large desktop)
-- Sticky navbar with mobile "Menu" button, current-section highlight and a call-to-action
-- Hero, cars grid, About, contact form (validation only, no backend yet), call-to-action banner and footer
-- Dark and light themes (follows the OS setting, toggle saved in `localStorage`)
-- Subtle motion: staggered hero with a blur-to-sharp heading, scroll reveals, image mask reveal, scroll progress bar and a hide-on-scroll navbar. All of it is disabled with `prefers-reduced-motion`.
-- Privacy and Terms placeholder pages, custom 404 page, back-to-top button
-- SEO basics: meta description, Open Graph tags, canonical links, `sitemap.xml`, `robots.txt`
-- No build step or dependencies: plain HTML, CSS and JavaScript
+- **Welcome Card & Main Directory**:
+  - `index.html`: Entry welcome card with synthesized Web Audio API chime notification (respecting browser autoplay rules and `localStorage` mute state) and smooth transition into `home.html`.
+  - `home.html`: Main EV directory featuring a hero canvas, 21 clickable manufacturer cards with locally hosted model photos, horizontal range snapshot strip, **Highlights** carousel, **About** counters, **FAQ** accordion, **Contact** section (with client-side form validation and repository details), and CTA banner.
+- **42 Dedicated Brand & EV Specification Pages (`<slug>.html` & `<slug>-ev.html`)**:
+  - Dedicated static overview page (`<slug>.html`) and dedicated Electric Vehicles catalog (`<slug>-ev.html`) for all **21 brands** (`tata-motors.html` / `tata-motors-ev.html` plus 20 additional manufacturers), plus reusable `brand.html` / `brand-ev.html` templates driven by `assets/js/brands-data.js`.
+  - Each overview page includes breadcrumbs, brand summary, typewriter model cycling, marquee ticker, **Quick Facts**, EV lineup cards, horizontal range snapshot, brand-specific **Highlights** carousel, **Official Exterior Colors**, **FAQ** accordion, **Contact & Official Brand Channels** with validated `#contact-form`, **Notes & Data Sources** modal, and regulatory disclaimer (`Prices and specifications checked on 2026-12-07`, with unconfirmed data explicitly marked `TBA` or `Not available`).
+  - Each `-ev.html` page includes interactive price-band and battery-size filters, deep-linked model cards (`#model-<id>`), variants & pricing tables, full technical specification tables, exterior paint swatches, and photo galleries.
+- **Consistent Floating Navigation & Brand-Scoped Palettes**:
+  - Preserves the site's Indigo/Teal/Slate official theme, floating pill header (`.island`), mobile bottom dock (`.dock`), and site footer across every page.
+  - Scopes each manufacturer's brand color tokens inside `<main>` and `.modal-backdrop` via `[data-brand="<slug>"]` in `assets/css/brand-page.css`.
+- **Dark & Light Themes**: Follows OS `prefers-color-scheme` on first visit, persists choice in `localStorage`, and applies pre-paint via inline `<head>` script to avoid flash of unstyled theme.
+- **SEO & Static Readiness**: Open Graph tags, Twitter Card metadata, canonical URLs, `robots.txt`, `sitemap.xml` (45 HTML entries), `privacy.html`, `terms.html`, `404.html`, and `Top_car.html` redirect.
+
+## Covered Manufacturers & Dedicated Pages
+
+| Manufacturer | Brand Overview Page | EV Variants & Specs Page |
+| --- | --- | --- |
+| Tata Motors (`TATA.ev`) | `tata-motors.html` | `tata-motors-ev.html` |
+| Mahindra Auto | `mahindra.html` | `mahindra-ev.html` |
+| Maruti Suzuki (`e Vitara`) | `maruti-suzuki.html` | `maruti-suzuki-ev.html` |
+| Toyota India | `toyota-india.html` | `toyota-india-ev.html` |
+| Hyundai India | `hyundai-india.html` | `hyundai-india-ev.html` |
+| MG Motor India | `mg-motor.html` | `mg-motor-ev.html` |
+| BYD India | `byd-india.html` | `byd-india-ev.html` |
+| Kia India | `kia-india.html` | `kia-india-ev.html` |
+| Citroen India | `citroen-india.html` | `citroen-india-ev.html` |
+| VinFast India | `vinfast-india.html` | `vinfast-india-ev.html` |
+| Tesla India | `tesla-india.html` | `tesla-india-ev.html` |
+| BMW India | `bmw-india.html` | `bmw-india-ev.html` |
+| Mercedes-Benz India | `mercedes-benz.html` | `mercedes-benz-ev.html` |
+| Audi India | `audi-india.html` | `audi-india-ev.html` |
+| Volvo India | `volvo-india.html` | `volvo-india-ev.html` |
+| Porsche India | `porsche-india.html` | `porsche-india-ev.html` |
+| MINI India | `mini-india.html` | `mini-india-ev.html` |
+| Jaguar India | `jaguar-india.html` | `jaguar-india-ev.html` |
+| Rolls-Royce India | `rolls-royce.html` | `rolls-royce-ev.html` |
+| Lotus Cars India | `lotus-cars.html` | `lotus-cars-ev.html` |
+| Vayve Mobility | `vayve-mobility.html` | `vayve-mobility-ev.html` |
 
 ## Tech Stack
 
 | Area | Technology |
 | --- | --- |
-| Markup | HTML5 |
-| Styling | Plain CSS (`assets/css/styles.css`) |
-| Scripting | Vanilla JavaScript (`assets/js/main.js`) |
-| Framework | None |
-| Hosting | Any static host (for example GitHub Pages) |
+| Markup | Semantic HTML5 (`50` static HTML pages) |
+| Styling | Vanilla CSS (`styles.css`, `brand-page.css`, `animations.css`) |
+| Scripting | Modular Vanilla JavaScript (`22` scripts in `assets/js/`, classic `<script defer>`) |
+| Assets | Locally hosted `.jpg` photos and `.svg` favicon (`51` files in `assets/images/`) |
+| Build Step | None (works offline over `file://` and on static hosts) |
 
 ## Project Structure
 
-```
+```text
 .
-├── index.html       # Welcome card (first page) with notification and chime
-├── home.html        # Main site (hero, cars, about, contact, CTA)
-├── privacy.html     # Privacy Policy (placeholder text)
-├── terms.html       # Terms (placeholder text)
-├── 404.html         # Custom not-found page
-├── Top_car.html     # Redirects to home.html (old URL)
+├── index.html                  # Welcome card entry with notification & Web Audio chime
+├── home.html                   # Main EV catalog (21 brand cards, Highlights, About, FAQ, Contact)
+├── tata-motors.html            # Tata Motors brand overview
+├── tata-motors-ev.html         # TATA.ev detailed models, variants & specs
+├── <brand>.html / <brand>-ev.html  # 40 dedicated pages for the remaining 20 manufacturers
+├── brand.html / brand-ev.html  # Reusable data-driven brand & EV page templates
+├── privacy.html / terms.html   # Legal notice placeholder pages
+├── 404.html / Top_car.html     # Custom 404 page and legacy URL redirect
 ├── assets/
-│   ├── css/styles.css   # Design tokens and components
-│   ├── js/main.js       # Theme, menu, form validation, motion
-│   ├── js/welcome.js    # Welcome toast, chime and hand-off to home.html
-│   └── images/          # Car photos and favicon
-├── sitemap.xml
-├── robots.txt
-├── LICENSE
-└── README.md
+│   ├── css/
+│   │   ├── styles.css          # Core Indigo/Teal/Slate tokens, floating navbar, dock, forms & layout
+│   │   ├── brand-page.css      # Scoped [data-brand] official brand palettes, spec tables & swatches
+│   │   └── animations.css      # Scroll reveals, frosted navbar state, carousel, marquee & transitions
+│   ├── js/
+│   │   ├── main.js             # Back-to-top button and client-side contact form validation
+│   │   ├── nav.js              # Floating navbar spring-pill and active link sync
+│   │   ├── welcome.js          # Welcome card toast, chime & navigation
+│   │   ├── brands-data.js      # Registry of 20 manufacturer EV datasets
+│   │   ├── brand-page.js       # Brand page filters, interactive model rendering & fallbacks
+│   │   └── animations/         # 17 modular animation scripts (config, theme, loader, navbar, reveal,
+│   │                           # parallax, typewriter, counter, carousel, hover, transitions, ui,
+│   │                           # scrollEffects, heroCanvas, svgAnim, textEffects, init)
+│   └── images/                 # 51 local EV model photos and favicon.svg
+├── sitemap.xml                 # XML sitemap covering 45 primary HTML URLs
+├── robots.txt                  # Search engine crawl rules
+├── LICENSE                     # MIT License
+└── README.md                   # Project documentation
 ```
 
 ## Getting Started
@@ -68,7 +113,7 @@ A simple single-page website listing top electric cars available in India (2025)
 ### Prerequisites
 
 - Git
-- A web browser (Node.js is only needed for the optional local server)
+- Any modern web browser (Node.js is optional and only needed to run a local static server or `node --check`)
 
 ### Installation
 
@@ -79,7 +124,7 @@ cd Top-EV-Car-Repository-
 
 ### Run locally
 
-Open `index.html` (the welcome card) in your browser, or use a local server:
+Open `index.html` or `home.html` directly in your browser (`file://`), or serve the repository locally with Node.js:
 
 ```bash
 npx serve .
@@ -87,57 +132,55 @@ npx serve .
 
 ## Design System
 
-One brand hue (indigo) with tinted neutrals and a single teal accent, in a light and a dark theme. Every colour is a CSS variable in `assets/css/styles.css`; components use only the semantic tokens (`--bg`, `--surface`, `--border`, `--text`, `--text-muted`, `--primary`, `--primary-hover`, `--accent`, `--success`, `--warning`, `--danger`).
+The site's core chrome (header, mobile dock, footer, and `home.html`) uses one primary brand hue (Indigo) with slate-tinted neutrals and a teal status accent (`assets/css/styles.css`), while each manufacturer page applies scoped official-inspired brand tokens to `<main>` and `.modal-backdrop` (`assets/css/brand-page.css`).
 
 | Token | Light | Dark | Used for |
 | --- | --- | --- | --- |
 | `--bg` | `#F6F7FB` | `#0C0E17` | Page background |
-| `--bg-2` | `#ECEEF6` | `#141826` | Bands, hover fills, placeholders |
-| `--surface` | `#FFFFFF` | `#161B2B` | Cards, navbar, form fields |
-| `--border` | `#D9DDEA` | `#262D42` | Dividers and card borders |
-| `--border-strong` | `#7C8499` | `#6C7692` | Input outlines, buttons (3:1 minimum) |
+| `--bg-2` | `#ECEEF6` | `#141826` | Alternating bands and surface accents |
+| `--surface` | `#FFFFFF` | `#161B2B` | Cards, floating navbar, form inputs |
+| `--border` | `#D9DDEA` | `#262D42` | Dividers and 1px card hairlines |
+| `--border-strong` | `#7C8499` | `#6C7692` | Input outlines and controls |
 | `--text` | `#151A2E` | `#EEF0F7` | Headings |
-| `--text-2` | `#353D57` | `#C5CBDB` | Body text |
-| `--text-muted` | `#5A6278` | `#9AA2B8` | Secondary text |
-| `--primary` | `#4338CA` | `#5256E0` | Primary buttons, rules, focus |
-| `--primary-text` | `#4338CA` | `#A5B4FC` | Links |
-| `--accent` | `#0F766E` | `#2DD4BF` | Live status dot |
-| `--success` / `--warning` / `--danger` | `#047857` / `#92400E` / `#B91C1C` | `#34D399` / `#FBBF24` / `#F87171` | Form messages and states |
+| `--text-2` | `#353D57` | `#C5CBDB` | Body copy |
+| `--text-muted` | `#5A6278` | `#9AA2B8` | Secondary captions and notes |
+| `--primary` | `#4338CA` | `#5256E0` | Primary buttons, focus indicators, rules |
+| `--primary-text` | `#4338CA` | `#A5B4FC` | Inline links |
+| `--accent` | `#0F766E` | `#2DD4BF` | Live status indicator and accents |
+| `--success` / `--warning` / `--danger` | `#047857` / `#92400E` / `#B91C1C` | `#34D399` / `#FBBF24` / `#F87171` | Validation and form feedback |
 
-Contrast was checked against WCAG 2.2 AA: body text is at least 4.5:1 and UI borders and focus indicators at least 3:1 in both themes.
+- **Typography**: `Fraunces` for headings and `Source Sans 3` for body text (`display=swap`), with system font fallbacks and fluid `clamp()` sizing.
+- **Spacing & Radius**: `4px`/`8px` spacing scale, `8px` (`--radius`) on cards, buttons, and inputs, and pill radius (`--radius-pill: 999px`) on the `.island` navbar and `.dock`.
 
-- **Type:** Fraunces for headings and Source Sans 3 for body, both loaded from Google Fonts with `display=swap`. The system font stack is the fallback. Headings use a fluid `clamp()` scale.
-- **Shape:** one radius (`--radius`, 8px) for cards, buttons, inputs and panels. The floating navbar and the mobile dock are pills.
-- **Theme:** the first visit follows the OS setting, the navbar toggle saves the choice in `localStorage`, and a small inline script in `<head>` sets the theme before first paint.
+## Animations & Motion Controls
+
+All motion scripts under `assets/js/animations/` use `transform` and `opacity` transitions, guard DOM hooks cleanly, and respect `prefers-reduced-motion: reduce`:
+
+- **Scroll Reveals & Progress**: One-shot `IntersectionObserver` reveals, staggered card entrances, split-text heading reveals, and top reading-progress bar.
+- **Navbar & Page Transitions**: Frosted scroll state (`.island.is-scrolled`), hide-on-scroll-down / show-on-scroll-up behavior, spring-pill hover indicator, and View Transitions API page fades with fallback.
+- **Interactive Modules**: Branded preloader, parallax orbital accent, lightweight hero canvas, pauseable typewriter & marquee ticker, number counters, keyboard/touch-enabled Highlights carousel, modal focus traps, FAQ accordions, and fine-pointer-only card tilt, magnetic buttons, and cursor follower.
 
 ## Accessibility
 
-- Semantic `header`, `main` and `footer` elements
-- "Skip to content" link
-- Visible keyboard focus outline
-- Respects `prefers-reduced-motion`
-- Alt text on car images
-- Keyboard-reachable links
+- Semantic `<header>`, `<nav>`, `<main>`, `<section>`, and `<footer>` landmarks across all pages
+- Keyboard-accessible links, accordions, carousel controls, modals with focus trapping, and visible focus outlines
+- "Skip to content" links on every page
+- Explicit test-cycle labeling (`ARAI/MIDC`, `WLTP`, `NEDC`) and descriptive `alt` attributes on all local car photos
+- Zero inline CSS (`style="..."`) and zero `!important` rules in stylesheets
 
 ## Deployment
 
-1. Push your code to GitHub.
-2. Enable GitHub Pages for the repository (or connect it to another static host).
-3. In Settings > Pages, choose the `main` branch and the root folder. GitHub Pages serves `index.html` at the site root. Changes show only after they are merged into `main` and the Pages build finishes.
-
-## Roadmap
-
-- Add more electric car models
-- Host images locally instead of hotlinking
-- Add price, range and battery details to each card
+1. Push changes to the `main` branch on GitHub.
+2. Open **Settings > Pages** and configure deployment from the `main` branch (`/` root).
+3. GitHub Pages serves `index.html` at the site root and resolves all static brand pages (`<slug>.html`, `<slug>-ev.html`) and local `assets/` paths directly.
 
 ## Contributing
 
-1. Fork the repository
-2. Create a branch: `git checkout -b feature/your-feature`
-3. Commit your changes: `git commit -m "Add your feature"`
-4. Push: `git push origin feature/your-feature`
-5. Open a Pull Request
+1. Fork the repository.
+2. Create a feature branch: `git checkout -b feature/your-feature`
+3. Update specifications or assets (`assets/js/brands-data.js`, `assets/images/`, or dedicated pages) and verify syntax (`node --check`).
+4. Commit your changes: `git commit -m "Describe your update"`
+5. Push your branch and open a Pull Request.
 
 ## License
 
@@ -145,4 +188,5 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 ## Contact
 
-Open an issue on the [repository](https://github.com/AryanAnand-25raj/Top-EV-Car-Repository-/issues).
+- Open an issue or pull request on [github.com/AryanAnand-25raj/Top-EV-Car-Repository-](https://github.com/AryanAnand-25raj/Top-EV-Car-Repository-/issues).
+- Or use the `#contact` form on `home.html` or any manufacturer page (`<slug>.html#contact`) to note spec, variant, or pricing updates.
