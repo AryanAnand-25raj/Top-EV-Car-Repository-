@@ -428,3 +428,67 @@ a:hover { color: var(--link-hover); }
 
   .back-to-top { transition-duration: 250ms; }
 }
+
+/* ==========================================================================
+   Welcome card page (index.html) + toast notification
+   ========================================================================== */
+.badge {
+  display: inline-block; margin: 0 0 var(--space-3); padding: var(--space-1) var(--space-3);
+  font-size: 0.875rem; font-weight: 650; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text); background: var(--surface-elevated); border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+.welcome-page { min-height: 100vh; display: flex; flex-direction: column; background: var(--hero-gradient), var(--bg); }
+.welcome-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); }
+@media (min-width: 48rem) { .welcome-bar { padding-inline: var(--space-8); } }
+.welcome-main { flex: 1; display: grid; place-items: center; padding: var(--space-6) var(--space-4) var(--space-12); }
+.welcome-card {
+  width: 100%; max-width: 26rem; overflow: hidden; text-align: center;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+.welcome-media { aspect-ratio: 16 / 9; background: var(--surface-elevated); }
+.welcome-media img { width: 100%; height: 100%; object-fit: cover; }
+.welcome-body { padding: var(--space-8) var(--space-6); }
+.welcome-body h1 { font-size: clamp(1.75rem, 6vw, 2.25rem); margin-bottom: var(--space-3); }
+.welcome-lead { color: var(--text-secondary); }
+.welcome-facts { list-style: none; margin: var(--space-6) 0; padding: var(--space-4) 0; display: flex; justify-content: center; gap: var(--space-8); border-block: 1px solid var(--border); }
+.welcome-facts li { display: grid; gap: var(--space-1); }
+.welcome-facts strong { font-size: 1.5rem; color: var(--text); }
+.welcome-facts span { font-size: 0.9375rem; color: var(--text-secondary); }
+.welcome-cta { width: 100%; }
+.welcome-cta span { margin-left: var(--space-2); transition: transform var(--transition); }
+.welcome-cta:hover span { transform: translateX(4px); }
+
+/* Sound toggle icons */
+#sound-toggle .icon-sound-off { opacity: 0; }
+#sound-toggle[aria-pressed="false"] .icon-sound-on { opacity: 0; }
+#sound-toggle[aria-pressed="false"] .icon-sound-off { opacity: 1; }
+
+/* Toast */
+.toast-region { position: fixed; z-index: 90; bottom: var(--space-4); right: var(--space-4); left: var(--space-4); display: grid; justify-items: end; pointer-events: none; }
+.toast {
+  pointer-events: auto; display: flex; align-items: flex-start; gap: var(--space-3);
+  width: min(100%, 22rem); padding: var(--space-4);
+  background: var(--surface-elevated); color: var(--text);
+  border: 1px solid var(--border); border-left: 4px solid var(--accent-2);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow-md);
+}
+.toast-icon { font-size: 1.5rem; line-height: 1; }
+.toast-text { flex: 1; }
+.toast-title { display: block; font-weight: 700; }
+.toast-text p { margin: 0; color: var(--text-secondary); font-size: 0.9375rem; }
+.toast-close {
+  min-width: 2.75rem; min-height: 2.75rem; margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1) 0 0;
+  font: inherit; font-size: 1.25rem; color: var(--text); background: transparent; border: 0; border-radius: var(--radius-sm); cursor: pointer;
+}
+.toast-close:hover { background: var(--surface); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-card { animation: hero-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .toast { animation: toast-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .toast.is-leaving { animation: toast-out 250ms ease both; }
+  @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } to { opacity: 1; transform: none; } }
+  @keyframes toast-out { to { opacity: 0; transform: translateY(12px); } }
+  body.is-leaving main { opacity: 0; transform: scale(0.98); transition: opacity 250ms ease, transform 250ms ease; }
+}
