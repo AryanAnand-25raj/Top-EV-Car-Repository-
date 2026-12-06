@@ -1,57 +1,6 @@
 (function () {
   'use strict';
-  var root = document.documentElement;
-  root.classList.add('js');
-
-  /* ---------- Theme (OS preference on first visit, persisted in localStorage) ---------- */
-  /* The initial theme is set by an inline script in <head> to avoid a flash. */
-  var themeBtn = document.getElementById('theme-toggle');
-  var dark = root.getAttribute('data-theme') === 'dark';
-
-  function applyTheme(animate) {
-    if (animate) {
-      root.classList.add('theme-transition');
-      window.setTimeout(function () { root.classList.remove('theme-transition'); }, 350);
-    }
-    root.setAttribute('data-theme', dark ? 'dark' : 'light');
-    if (themeBtn) {
-      themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
-    }
-  }
-  applyTheme(false);
-  if (themeBtn) {
-    themeBtn.addEventListener('click', function () {
-      dark = !dark;
-      applyTheme(true);
-      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { /* storage unavailable */ }
-    });
-  }
-  /* Follow the OS setting until the visitor makes an explicit choice. */
-  if (window.matchMedia) {
-    var mq = window.matchMedia('(prefers-color-scheme: dark)');
-    var onScheme = function (e) {
-      var saved = null;
-      try { saved = localStorage.getItem('theme'); } catch (err) { /* ignore */ }
-      if (!saved) { dark = e.matches; applyTheme(true); }
-    };
-    if (mq.addEventListener) { mq.addEventListener('change', onScheme); }
-  }
-
-  /* ---------- Scroll reveal ---------- */
-  var reveals = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-    reveals.forEach(function (el) { io.observe(el); });
-  } else {
-    reveals.forEach(function (el) { el.classList.add('is-visible'); });
-  }
+  document.documentElement.classList.add('js');
 
   /* ---------- Back to top ---------- */
   var topBtn = document.getElementById('back-to-top');
@@ -60,49 +9,11 @@
     window.addEventListener('scroll', toggleTop, { passive: true });
     toggleTop();
     topBtn.addEventListener('click', function () {
-      window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+      });
     });
-  }
-
-
-  /* ---------- Motion (skipped entirely when the visitor prefers reduced motion) ---------- */
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  if (!reduceMotion.matches) {
-    /* Stagger siblings that reveal together */
-    document.querySelectorAll('.card-grid').forEach(function (grid) {
-      grid.querySelectorAll('.reveal').forEach(function (el, i) { el.style.setProperty('--stagger', (i * 90) + 'ms'); });
-    });
-    var footerInner = document.querySelector('.site-footer .container');
-    if (footerInner && 'IntersectionObserver' in window) {
-      footerInner.classList.add('reveal');
-      var fio = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) { en.target.classList.add('is-visible'); fio.unobserve(en.target); }
-        });
-      }, { threshold: 0.1 });
-      fio.observe(footerInner);
-    }
-
-    /* Scroll progress bar and navbar state (one passive listener, rAF-throttled) */
-    var bar = document.createElement('div');
-    bar.id = 'scroll-progress';
-    bar.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(bar);
-    var header = document.getElementById('island');
-    var lastY = window.scrollY, ticking = false;
-
-    var update = function () {
-      var y = window.scrollY;
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
-      if (header) { header.classList.toggle('is-scrolled', y > 8); }
-      lastY = y;
-      ticking = false;
-    };
-    window.addEventListener('scroll', function () {
-      if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
-    }, { passive: true });
-    update();
   }
 
   /* ---------- Contact form validation (no backend is connected yet) ---------- */
