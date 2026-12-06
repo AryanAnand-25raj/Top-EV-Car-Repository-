@@ -21,6 +21,8 @@ A simple single-page website listing top electric cars available in India (2025)
 
 ## Features
 
+- Welcome card as the first page (`index.html`) with an "Enter the site" button that opens the main site (`home.html`)
+- Welcome notification (toast) with a short synthesized chime (Web Audio API, no audio file). Browsers block sound until the visitor interacts, so it plays on the first click or key press if autoplay is blocked. A sound on/off button is saved in `localStorage`.
 - Responsive layout (320px to large desktop)
 - Sticky navbar with mobile "Menu" button, current-section highlight and a call-to-action
 - Hero, cars grid, About, contact form (validation only, no backend yet), call-to-action banner and footer
@@ -44,14 +46,16 @@ A simple single-page website listing top electric cars available in India (2025)
 
 ```
 .
-├── index.html       # Home page (hero, cars, about, contact, CTA)
+├── index.html       # Welcome card (first page) with notification and chime
+├── home.html        # Main site (hero, cars, about, contact, CTA)
 ├── privacy.html     # Privacy Policy (placeholder text)
 ├── terms.html       # Terms (placeholder text)
 ├── 404.html         # Custom not-found page
-├── Top_car.html     # Redirects to index.html (old URL)
+├── Top_car.html     # Redirects to home.html (old URL)
 ├── assets/
 │   ├── css/styles.css   # Design tokens and components
-│   ├── js/main.js       # Menu, theme toggle, form validation, scroll effects
+│   ├── js/main.js       # Theme, menu, form validation, motion
+│   ├── js/welcome.js    # Welcome toast, chime and hand-off to home.html
 │   └── images/          # Car photos and favicon
 ├── sitemap.xml
 ├── robots.txt
@@ -75,7 +79,7 @@ cd Top-EV-Car-Repository-
 
 ### Run locally
 
-Open `index.html` in your browser, or use a local server:
+Open `index.html` (the welcome card) in your browser, or use a local server:
 
 ```bash
 npx serve .
