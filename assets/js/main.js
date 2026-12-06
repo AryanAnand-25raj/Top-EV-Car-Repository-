@@ -37,57 +37,6 @@
     if (mq.addEventListener) { mq.addEventListener('change', onScheme); }
   }
 
-  /* ---------- Mobile menu ---------- */
-  var menuBtn = document.getElementById('menu-toggle');
-  var menu = document.getElementById('nav-menu');
-  var desktop = window.matchMedia('(min-width: 56rem)');
-
-  function setMenu(open, returnFocus) {
-    if (!menuBtn || !menu) { return; }
-    menu.classList.toggle('is-open', open);
-    menuBtn.setAttribute('aria-expanded', String(open));
-    document.body.style.overflow = open ? 'hidden' : '';
-    if (!open && returnFocus) { menuBtn.focus(); }
-  }
-  if (menuBtn && menu) {
-    menuBtn.addEventListener('click', function () {
-      setMenu(menuBtn.getAttribute('aria-expanded') !== 'true');
-    });
-    menu.addEventListener('click', function (e) {
-      if (e.target.closest('a')) { setMenu(false); }
-    });
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && menu.classList.contains('is-open')) { setMenu(false, true); }
-    });
-    document.addEventListener('click', function (e) {
-      if (menu.classList.contains('is-open') && !menu.contains(e.target) && !menuBtn.contains(e.target)) {
-        setMenu(false);
-      }
-    });
-    var onChange = function () { if (desktop.matches) { setMenu(false); } };
-    if (desktop.addEventListener) { desktop.addEventListener('change', onChange); }
-  }
-
-  /* ---------- Highlight current section in the navbar ---------- */
-  var navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
-  if (navLinks.length && 'IntersectionObserver' in window) {
-    var map = {};
-    navLinks.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          navLinks.forEach(function (a) { a.removeAttribute('aria-current'); });
-          var link = map[entry.target.id];
-          if (link) { link.setAttribute('aria-current', 'true'); }
-        }
-      });
-    }, { rootMargin: '-40% 0px -55% 0px' });
-    Object.keys(map).forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) { spy.observe(el); }
-    });
-  }
-
   /* ---------- Scroll reveal ---------- */
   var reveals = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window) {
@@ -139,7 +88,7 @@
     bar.id = 'scroll-progress';
     bar.setAttribute('aria-hidden', 'true');
     document.body.appendChild(bar);
-    var header = document.querySelector('.site-header');
+    var header = document.getElementById('island');
     var hero = document.querySelector('.hero');
     var lastY = window.scrollY, ticking = false;
 
@@ -147,14 +96,7 @@
       var y = window.scrollY;
       var max = document.documentElement.scrollHeight - window.innerHeight;
       bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
-      if (header) {
-        header.classList.toggle('is-scrolled', y > 8);
-        var menuOpen = menu && menu.classList.contains('is-open');
-        var focusInside = header.contains(document.activeElement);
-        var hide = y > lastY && y > 200 && !menuOpen && !focusInside;
-        if (y < lastY || y <= 200 || menuOpen || focusInside) { hide = false; }
-        if (Math.abs(y - lastY) > 4 || y <= 200) { header.classList.toggle('is-hidden', hide); }
-      }
+      if (header) { header.classList.toggle('is-scrolled', y > 8); }
       if (hero && y < window.innerHeight) { hero.style.setProperty('--parallax', (y * 0.12) + 'px'); }
       lastY = y;
       ticking = false;
