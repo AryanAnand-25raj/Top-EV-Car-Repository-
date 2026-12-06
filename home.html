@@ -23,12 +23,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/animations.css" />
+  <link rel="stylesheet" href="assets/css/brand-page.css" />
 </head>
-<body>
+<body data-cursor-follower>
+  <div class="site-preloader" data-preloader aria-hidden="true">
+    <div class="site-preloader-inner">
+      <span class="site-preloader-pulse"></span>
+      <span>Indian Auto Insights</span>
+    </div>
+  </div>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="island" id="island">
+  <header class="island" id="island" data-navbar>
     <div class="island-inner">
-      <a class="brand" href="home.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span class="brand-text">Indian Auto Insights</span></a>
+      <a class="brand" href="home.html"><svg data-svg-draw viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span class="brand-text">Indian Auto Insights</span></a>
       <nav class="island-nav" aria-label="Main">
         <ul class="island-links" data-spring>
           <li class="spring-pill" aria-hidden="true"></li>
@@ -37,8 +45,26 @@
       </nav>
       <p class="status-pill"><span class="radar" aria-hidden="true"></span><span class="status-text">Available for Roles &amp; Projects</span></p>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode"><svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <button class="menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="mobile-drawer" aria-label="Open navigation menu">
+        <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
     </div>
   </header>
+  <div class="drawer-backdrop" data-drawer-backdrop aria-hidden="true"></div>
+  <aside class="drawer-panel" id="mobile-drawer" data-drawer aria-hidden="true" aria-label="Mobile menu">
+    <div class="drawer-header">
+      <strong>Menu</strong>
+      <button class="theme-toggle" type="button" data-drawer-close aria-label="Close navigation menu">&times;</button>
+    </div>
+    <ul class="drawer-nav" data-scroll-spy>
+      <li><a href="#top">Home</a></li>
+      <li><a href="#cars">Cars</a></li>
+      <li><a href="#highlights">Highlights</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </aside>
   <nav class="dock" aria-label="Main (mobile)">
     <ul class="dock-links" data-spring>
       <li class="spring-pill" aria-hidden="true"></li>
@@ -47,12 +73,54 @@
   </nav>
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
+      <div class="hero-backdrop" data-parallax="0.14" aria-hidden="true"></div>
+      <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
       <div class="container">
         <h1 id="hero-title">Electric Cars in India (2025)</h1>
         <p>Explore the top electric cars on Indian roads, with direct links to each manufacturer.</p>
+        <div class="typewriter-row" data-typewriter data-typewriter-phrases='["Tata Harrier .Ev", "Mahindra XEV 9E", "Maruti Suzuki E_itra", "Toyota Innova Hycross", "Hyundai Ioniq 5", "MG Windsor EV", "BYD Seal", "Kia EV6", "Citroen eC3", "VinFast VF 7", "Tesla Model Y", "BMW iX1", "Mercedes-Benz EQS", "Audi Q8 e-tron", "Volvo EX40", "Porsche Taycan", "MINI Countryman Electric", "Jaguar I-PACE", "Rolls-Royce Spectre", "Lotus Eletre", "Vayve Eva"]'>
+          <span class="typewriter-label">Featured:</span>
+          <span class="visually-hidden">Tata Harrier .Ev, Mahindra XEV 9E, Maruti Suzuki E_itra, Toyota Innova Hycross, Hyundai Ioniq 5, MG Windsor EV, BYD Seal, Kia EV6, Citroen eC3, VinFast VF 7, Tesla Model Y, BMW iX1, Mercedes-Benz EQS, Audi Q8 e-tron, Volvo EX40, Porsche Taycan, MINI Countryman Electric, Jaguar I-PACE, Rolls-Royce Spectre, Lotus Eletre, and Vayve Eva.</span>
+          <span aria-hidden="true"><span class="typewriter-text" data-typewriter-text>Tata Harrier .Ev</span><span class="typewriter-caret" data-typewriter-caret></span></span>
+          <button type="button" class="motion-toggle-btn" data-typewriter-toggle aria-pressed="false" hidden>Pause</button>
+        </div>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#cars">Browse cars</a>
+          <a class="btn btn-primary" data-magnetic="8" href="#cars">Browse cars</a>
           <a class="btn btn-secondary" href="#about">About this site</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="marquee-band" data-marquee aria-label="Featured manufacturers">
+      <div class="container">
+        <div class="marquee-header">
+          <span class="marquee-label">Listed Manufacturers</span>
+          <button type="button" class="motion-toggle-btn" data-marquee-toggle aria-pressed="false" hidden>Pause</button>
+        </div>
+        <div class="marquee-viewport">
+          <div class="marquee-track" data-marquee-track>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Tata Motors</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Mahindra Auto</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Maruti Suzuki</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Toyota India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Hyundai India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>JSW MG Motor India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>BYD India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Kia India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Citro&euml;n India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>VinFast India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Tesla India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>BMW India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Mercedes-Benz India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Audi India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Volvo Car India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Porsche India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>MINI India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Jaguar India</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Rolls-Royce</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Lotus Cars</span>
+            <span class="marquee-item"><span class="marquee-dot" aria-hidden="true"></span>Vayve Mobility</span>
+          </div>
         </div>
       </div>
     </section>
@@ -60,61 +128,401 @@
     <section class="section" id="cars" aria-labelledby="cars-title">
       <div class="container">
         <div class="section-header">
-          <h2 id="cars-title">Top Electric Cars</h2>
+          <h2 id="cars-title" data-split-text>Top Electric Cars</h2>
         </div>
-        <div class="card-grid">
-        <article class="card reveal">
-          <div class="card-media"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRtMN4-RI8Z2-IjWTAECyFJWiwtWX7S83vfaw&s" alt="Tata Harrier .Ev" width="300" height="188" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>
+        <div class="card-grid" data-reveal-stagger="90">
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/tata-harrier-ev.jpg" alt="Tata Harrier .Ev" width="320" height="200" loading="lazy" decoding="async" /></div>
           <div class="card-body">
             <h3>Tata Harrier .Ev</h3>
-            <a class="card-link" href="https://www.tatamotors.com/" rel="noopener">Visit Tata Motors<span class="visually-hidden"> (official website)</span></a>
+            <div class="card-actions">
+              <a class="card-detail-link" href="tata-motors.html">Tata Motors &rarr;</a>
+              <a class="card-link" href="https://www.tatamotors.com/" rel="noopener">Visit Tata Motors<span class="visually-hidden"> (official website)</span></a>
+            </div>
           </div>
         </article>
-        <article class="card reveal">
-          <div class="card-media"><img src="assets/images/mahindra-xev-9e.jpg" alt="Mahindra XEV 9E" width="275" height="183" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/mahindra-xev-9e.jpg" alt="Mahindra XEV 9E" width="275" height="183" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>
           <div class="card-body">
             <h3>Mahindra XEV 9E</h3>
-            <a class="card-link" href="https://www.mahindraauto.com/" rel="noopener">Visit Mahindra Auto<span class="visually-hidden"> (official website)</span></a>
+            <div class="card-actions">
+              <a class="card-detail-link" href="mahindra.html">Mahindra Auto &rarr;</a>
+              <a class="card-link" href="https://www.mahindraauto.com/" rel="noopener">Visit Mahindra Auto<span class="visually-hidden"> (official website)</span></a>
+            </div>
           </div>
         </article>
-        <article class="card reveal">
-          <div class="card-media"><img src="assets/images/maruti-suzuki-e-itra.jpg" alt="Maruti Suzuki E_itra" width="275" height="183" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/maruti-suzuki-e-itra.jpg" alt="Maruti Suzuki E_itra" width="275" height="183" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>
           <div class="card-body">
             <h3>Maruti Suzuki E_itra</h3>
-            <a class="card-link" href="https://www.marutisuzuki.com/" rel="noopener">Visit Maruti Suzuki<span class="visually-hidden"> (official website)</span></a>
+            <div class="card-actions">
+              <a class="card-detail-link" href="maruti-suzuki.html">Maruti Suzuki &rarr;</a>
+              <a class="card-link" href="https://www.marutisuzuki.com/" rel="noopener">Visit Maruti Suzuki<span class="visually-hidden"> (official website)</span></a>
+            </div>
           </div>
         </article>
-        <article class="card reveal">
-          <div class="card-media"><img src="assets/images/toyota-innova-hycross.jpg" alt="Toyota Innova Hycross" width="300" height="168" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/toyota-innova-hycross.jpg" alt="Toyota Innova Hycross" width="300" height="168" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>
           <div class="card-body">
             <h3>Toyota Innova Hycross</h3>
-            <a class="card-link" href="https://www.toyotabharat.com/" rel="noopener">Visit Toyota India<span class="visually-hidden"> (official website)</span></a>
+            <div class="card-actions">
+              <a class="card-detail-link" href="toyota-india.html">Toyota India &rarr;</a>
+              <a class="card-link" href="https://www.toyotabharat.com/" rel="noopener">Visit Toyota India<span class="visually-hidden"> (official website)</span></a>
+            </div>
           </div>
         </article>
-        <article class="card reveal">
-          <div class="card-media"><img src="assets/images/hyundai-ioniq-5.jpg" alt="Hyundai Ioniq 5" width="314" height="161" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/hyundai-ioniq-5.jpg" alt="Hyundai Ioniq 5" width="314" height="161" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></div>
           <div class="card-body">
             <h3>Hyundai Ioniq 5</h3>
-            <a class="card-link" href="https://www.hyundai.com/in/en" rel="noopener">Visit Hyundai India<span class="visually-hidden"> (official website)</span></a>
+            <div class="card-actions">
+              <a class="card-detail-link" href="hyundai-india.html">Hyundai India &rarr;</a>
+              <a class="card-link" href="https://www.hyundai.com/in/en" rel="noopener">Visit Hyundai India<span class="visually-hidden"> (official website)</span></a>
+            </div>
           </div>
         </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/mg-windsor-ev.jpg" alt="MG Windsor EV" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>MG Windsor EV</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="mg-motor.html">MG Motor India &rarr;</a>
+              <a class="card-link" href="https://www.mgmotor.co.in/" rel="noopener">Visit MG Motor India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/byd-seal.jpg" alt="BYD Seal" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>BYD Seal</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="byd-india.html">BYD India &rarr;</a>
+              <a class="card-link" href="https://www.bydautoindia.com/" rel="noopener">Visit BYD India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/kia-ev6.jpg" alt="Kia EV6" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>Kia EV6</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="kia-india.html">Kia India &rarr;</a>
+              <a class="card-link" href="https://www.kia.com/in/" rel="noopener">Visit Kia India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/citroen-ec3.jpg" alt="Citroen eC3" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>Citro&euml;n &euml;C3</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="citroen-india.html">Citro&euml;n India &rarr;</a>
+              <a class="card-link" href="https://www.citroen.in/" rel="noopener">Visit Citro&euml;n India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/vinfast-vf7.jpg" alt="VinFast VF 7" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>VinFast VF 7</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="vinfast-india.html">VinFast India &rarr;</a>
+              <a class="card-link" href="https://www.vinfastauto.in/" rel="noopener">Visit VinFast India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/tesla-model-y.jpg" alt="Tesla Model Y" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>Tesla Model Y</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="tesla-india.html">Tesla India &rarr;</a>
+              <a class="card-link" href="https://www.tesla.com/" rel="noopener">Visit Tesla India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/bmw-ix1.jpg" alt="BMW iX1" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>BMW iX1</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="bmw-india.html">BMW India &rarr;</a>
+              <a class="card-link" href="https://www.bmw.in/" rel="noopener">Visit BMW India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/mercedes-eqs.jpg" alt="Mercedes-Benz EQS" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>Mercedes-Benz EQS</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="mercedes-benz.html">Mercedes-Benz &rarr;</a>
+              <a class="card-link" href="https://www.mercedes-benz.co.in/" rel="noopener">Visit Mercedes-Benz India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/audi-q8-etron.jpg" alt="Audi Q8 e-tron" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>Audi Q8 e-tron</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="audi-india.html">Audi India &rarr;</a>
+              <a class="card-link" href="https://www.audi.in/" rel="noopener">Visit Audi India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/volvo-ex40.jpg" alt="Volvo EX40" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>Volvo EX40</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="volvo-india.html">Volvo Car India &rarr;</a>
+              <a class="card-link" href="https://www.volvocars.com/in" rel="noopener">Visit Volvo Car India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/porsche-taycan.jpg" alt="Porsche Taycan" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>Porsche Taycan</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="porsche-india.html">Porsche India &rarr;</a>
+              <a class="card-link" href="https://www.porsche.com/india/" rel="noopener">Visit Porsche India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/mini-countryman-electric.jpg" alt="MINI Countryman Electric" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>MINI Countryman Electric</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="mini-india.html">MINI India &rarr;</a>
+              <a class="card-link" href="https://www.mini.in/" rel="noopener">Visit MINI India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/jaguar-ipace.jpg" alt="Jaguar I-PACE" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>Jaguar I-PACE</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="jaguar-india.html">Jaguar India &rarr;</a>
+              <a class="card-link" href="https://www.jaguar.in/" rel="noopener">Visit Jaguar India<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/rolls-royce-spectre.jpg" alt="Rolls-Royce Spectre" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>Rolls-Royce Spectre</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="rolls-royce.html">Rolls-Royce &rarr;</a>
+              <a class="card-link" href="https://www.rolls-roycemotorcars.com/" rel="noopener">Visit Rolls-Royce<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/lotus-eletre.jpg" alt="Lotus Eletre" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>Lotus Eletre</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="lotus-cars.html">Lotus Cars &rarr;</a>
+              <a class="card-link" href="https://www.lotuscars.com/" rel="noopener">Visit Lotus Cars<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        <article class="card reveal" data-reveal data-tilt="5">
+          <div class="card-media" data-skeleton><img src="assets/images/vayve-eva.jpg" alt="Vayve Eva" width="320" height="200" loading="lazy" decoding="async" /></div>
+          <div class="card-body">
+            <h3>Vayve Eva</h3>
+            <div class="card-actions">
+              <a class="card-detail-link" href="vayve-mobility.html">Vayve Mobility &rarr;</a>
+              <a class="card-link" href="https://vayvemobility.com/" rel="noopener">Visit Vayve Mobility<span class="visually-hidden"> (official website)</span></a>
+            </div>
+          </div>
+        </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section hscroll-section" data-horizontal-scroll aria-labelledby="lineup-title">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="lineup-title" data-split-text>2025 Lineup Snapshot</h2>
+        </div>
+        <!-- PLACEHOLDER: replace each card's price/range text once confirmed from manufacturer sites. -->
+        <div class="hscroll-track" data-horizontal-track>
+          <div class="hscroll-card"><strong>Tata Harrier .Ev</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Mahindra XEV 9E</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Maruti Suzuki E_itra</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Toyota Innova Hycross</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Hyundai Ioniq 5</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>MG Windsor EV</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>BYD Seal</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Kia EV6</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Citro&euml;n &euml;C3</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>VinFast VF 7</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Tesla Model Y</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>BMW iX1</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Mercedes-Benz EQS</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Audi Q8 e-tron</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Volvo EX40</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Porsche Taycan</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>MINI Countryman Electric</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Jaguar I-PACE</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Rolls-Royce Spectre</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Lotus Eletre</strong><span>[Placeholder: price &amp; range]</span></div>
+          <div class="hscroll-card"><strong>Vayve Eva</strong><span>[Placeholder: price &amp; range]</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="highlights" aria-labelledby="highlights-title">
+      <div class="container">
+        <div class="section-header">
+          <h2 id="highlights-title" data-split-text>Highlights</h2>
+          <p class="section-lead">Key EV market figures, test-cycle standards, and flagship capabilities across India's electric vehicle lineup.</p>
+        </div>
+        <div class="carousel" data-carousel="5000" role="region" aria-roledescription="carousel" aria-label="Featured EV highlights">
+          <div class="carousel-controls-bar">
+            <span class="note">Swipe, use arrows, or press Left/Right keys to browse.</span>
+            <button type="button" class="motion-toggle-btn" data-carousel-pause aria-pressed="false">Pause</button>
+          </div>
+          <div class="carousel-viewport">
+            <div class="carousel-track" data-carousel-track>
+              <article class="carousel-slide" data-carousel-slide>
+                <p class="carousel-quote">Tata Passenger Electric Mobility (TATA.ev) reported 73,844 EVs sold in FY24 with 70%+ market share (company-reported), spanning from the ₹6.99 lakh Tiago.ev hatchback to the 627 km Harrier.ev.</p>
+                <p class="carousel-meta">Source: Tata Motors FY2023-24 Annual Report &amp; TATA.ev Lineup</p>
+              </article>
+              <article class="carousel-slide" data-carousel-slide>
+                <p class="carousel-quote">Dedicated EV architectures are expanding across mass-market SUVs in India, led by Mahindra's INGLO platform (XEV 9e &amp; BE 6), Maruti Suzuki e Vitara, Hyundai Creta Electric, and MG Windsor EV.</p>
+                <p class="carousel-meta">Source: Indian Auto Insights Manufacturer Registry (checked 2026-12-07)</p>
+              </article>
+              <article class="carousel-slide" data-carousel-slide>
+                <p class="carousel-quote">Flagship and luxury EVs in the directory reach up to 857 km (ARAI/MIDC) on the Mercedes-Benz EQS 580 and 575 km (WLTP) on the BMW iX, alongside fast-charging models from Porsche, Audi, Volvo, and Lotus.</p>
+                <p class="carousel-meta">Source: Official Brand EV Specifications (checked 2026-12-07)</p>
+              </article>
+              <article class="carousel-slide" data-carousel-slide>
+                <p class="carousel-quote">Every manufacturer page tags claimed range with its exact test cycle—ARAI/MIDC, WLTP, or NEDC—and lists AC home-charging and DC rapid-charging durations side by side.</p>
+                <p class="carousel-meta">Source: Indian Auto Insights Specification Standard</p>
+              </article>
+            </div>
+          </div>
+          <div class="carousel-nav">
+            <div class="carousel-arrows">
+              <button type="button" class="carousel-btn" data-carousel-prev aria-label="Previous slide">&larr;</button>
+              <button type="button" class="carousel-btn" data-carousel-next aria-label="Next slide">&rarr;</button>
+            </div>
+            <div class="carousel-dots" data-carousel-dots></div>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="section about" id="about" aria-labelledby="about-title">
       <div class="container split">
-        <div class="section-header"><h2 id="about-title">About</h2></div>
-        <div class="prose reveal">
+        <div class="section-header">
+          <h2 id="about-title" data-split-text>About</h2>
+          <p class="section-lead">How this Indian electric car directory is organized and what each manufacturer page covers.</p>
+        </div>
+        <div class="prose reveal" data-reveal>
           <p>This page lists the top electric cars available in India in 2025 from listed automotive manufacturers. Pick a car and follow the link to the maker's official website to learn more.</p>
+          <!-- PLACEHOLDER: supply real stats for the 2nd and 3rd counters or remove them. -->
+          <div class="stats-row">
+            <div class="stat-item">
+              <span class="stat-value" data-count="21">21</span>
+              <span class="stat-label">Featured EV manufacturers</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" data-count="650" data-count-suffix=" km">650 km</span>
+              <span class="stat-label">[Placeholder: max claimed range]</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value" data-count="12500" data-count-suffix="+">12,500+</span>
+              <span class="stat-label">[Placeholder: public chargers]</span>
+            </div>
+          </div>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-secondary btn-sm" data-modal-open="info-modal">About data sources</button>
+          </div>
+          <!-- PLACEHOLDER: set data-lottie-src="assets/lottie/your-file.json" to enable a Lottie icon. -->
+          <div class="lottie-slot" data-lottie data-lottie-src="" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container split">
+        <div class="section-header">
+          <h2 id="faq-title" data-split-text>FAQ</h2>
+          <p class="section-lead">Quick answers about official brand links, model selection, and specification updates.</p>
+        </div>
+        <div class="faq-list" data-accordion data-reveal>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" data-accordion-trigger aria-expanded="false" aria-controls="faq-panel-1">
+              <span>Where do the manufacturer cards and links go?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-panel-1" hidden>
+              <div class="faq-panel-inner">Each manufacturer card opens a dedicated brand overview page inside this directory with a link to its Electric Vehicles specification page, plus direct links to the automaker's official website for bookings and city-wise pricing.</div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" data-accordion-trigger aria-expanded="false" aria-controls="faq-panel-2">
+              <span>How are the 21 EV manufacturers selected and grouped?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-panel-2" hidden>
+              <div class="faq-panel-inner">The directory includes 21 automotive brands offering passenger EVs or announced India EV launches across hatchbacks, compact sedans, SUVs, and luxury flagship segments—from Tata Motors, Mahindra, and Vayve Mobility to BMW, Mercedes-Benz, Volvo, and Porsche.</div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" data-accordion-trigger aria-expanded="false" aria-controls="faq-panel-3">
+              <span>Why do claimed ranges show ARAI/MIDC, WLTP, or NEDC labels?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-panel-3" hidden>
+              <div class="faq-panel-inner">Automakers publish range figures based on the homologation cycle used for each vehicle—typically ARAI/MIDC in India, or WLTP/NEDC on imported CBU models. Labeling each test cycle lets buyers compare models accurately without mixing standards.</div>
+            </div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" data-accordion-trigger aria-expanded="false" aria-controls="faq-panel-4">
+              <span>How are prices and unconfirmed launch specs handled?</span>
+              <svg class="faq-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="faq-panel" id="faq-panel-4" hidden>
+              <div class="faq-panel-inner">Every brand page displays ex-showroom starting prices alongside the last verified check date (2026-12-07). Specifications not yet published by the manufacturer (such as upcoming Sierra.ev battery details) are clearly marked TBA or Not available.</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="section" id="contact" aria-labelledby="contact-title">
       <div class="container split">
-        <div class="section-header"><h2 id="contact-title">Contact</h2></div>
-        <form class="form reveal" id="contact-form" novalidate>
+        <div class="section-header">
+          <h2 id="contact-title" data-split-text>Contact</h2>
+          <p class="section-lead">Spot a missing EV variant, updated price, or broken link? Send us a note using the form.</p>
+          <dl class="contact-details">
+            <div class="contact-detail-row">
+              <dt>Project Repository</dt>
+              <dd><a href="https://github.com/aryananand-25raj/Top-EV-Car-Repository-" target="_blank" rel="noopener">github.com/aryananand-25raj/Top-EV-Car-Repository-</a></dd>
+            </div>
+            <div class="contact-detail-row">
+              <dt>What to Include</dt>
+              <dd>Manufacturer name, model or trim, ex-showroom price or range update, and an official source URL.</dd>
+            </div>
+            <div class="contact-detail-row">
+              <dt>Bookings &amp; Test Drives</dt>
+              <dd>Use each brand's official link on its <a href="#cars">manufacturer page</a> for dealer availability, financing, and test-drive scheduling.</dd>
+            </div>
+            <div class="contact-detail-row">
+              <dt>Directory Status</dt>
+              <dd>21 EV brands covered; pricing and specifications last verified on 2026-12-07.</dd>
+            </div>
+          </dl>
+        </div>
+        <form class="form reveal" data-reveal id="contact-form" novalidate>
           <div class="field">
             <label for="name">Name</label>
             <input type="text" id="name" name="name" autocomplete="name" required aria-describedby="name-error" />
@@ -130,26 +538,25 @@
             <textarea id="message" name="message" rows="5" required aria-describedby="message-error"></textarea>
             <p class="field-error" id="message-error"></p>
           </div>
-          <button class="btn btn-primary" type="submit">Send message</button>
+          <button class="btn btn-primary" data-magnetic="8" type="submit">Send message</button>
           <p class="form-status" id="form-status" role="status"></p>
           <p class="note">By sending a message you agree to the <a href="privacy.html">Privacy Policy</a>.</p>
         </form>
-        <!-- PLACEHOLDER: add your real email, phone and location here if you want them shown. -->
       </div>
     </section>
 
     <section class="section cta-banner" aria-labelledby="cta-title">
-      <div class="container cta-band">
+      <div class="container cta-band" data-reveal>
         <div>
-          <h2 id="cta-title">Ready to find your electric car?</h2>
+          <h2 id="cta-title" data-split-text>Ready to find your electric car?</h2>
           <p>Browse the list and visit the manufacturer's website for details.</p>
         </div>
-        <a class="btn btn-primary" href="#cars">Browse cars</a>
+        <a class="btn btn-primary" data-magnetic="8" href="#cars">Browse cars</a>
       </div>
     </section>
   </main>
   <footer class="site-footer">
-    <div class="container">
+    <div class="container" data-reveal>
       <div class="footer-grid">
         <div>
           <h2>Indian Auto Insights</h2>
@@ -174,8 +581,36 @@
       <p class="copyright">&copy; 2025 Indian Auto Insights</p>
     </div>
   </footer>
+  <div class="modal-backdrop" data-modal="info-modal" aria-hidden="true">
+    <div class="modal-dialog" data-modal-dialog role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+      <div class="modal-header">
+        <h3 id="info-modal-title">About Data Sources</h3>
+        <button type="button" class="theme-toggle" data-modal-close aria-label="Close dialog">&times;</button>
+      </div>
+      <!-- PLACEHOLDER: update with your real data methodology and update schedule. -->
+      <p>[Placeholder] Links go directly to each automaker's official website. Replace this text with how your 2025 Indian EV selection is curated and updated.</p>
+      <button type="button" class="btn btn-primary btn-sm" data-modal-close>Got it</button>
+    </div>
+  </div>
   <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top"><span aria-hidden="true">&uarr;</span></button>
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/nav.js" defer></script>
+  <script src="assets/js/animations/config.js" defer></script>
+  <script src="assets/js/animations/theme.js" defer></script>
+  <script src="assets/js/animations/loader.js" defer></script>
+  <script src="assets/js/animations/navbar.js" defer></script>
+  <script src="assets/js/animations/reveal.js" defer></script>
+  <script src="assets/js/animations/parallax.js" defer></script>
+  <script src="assets/js/animations/typewriter.js" defer></script>
+  <script src="assets/js/animations/counter.js" defer></script>
+  <script src="assets/js/animations/carousel.js" defer></script>
+  <script src="assets/js/animations/hover.js" defer></script>
+  <script src="assets/js/animations/transitions.js" defer></script>
+  <script src="assets/js/animations/ui.js" defer></script>
+  <script src="assets/js/animations/scrollEffects.js" defer></script>
+  <script src="assets/js/animations/heroCanvas.js" defer></script>
+  <script src="assets/js/animations/svgAnim.js" defer></script>
+  <script src="assets/js/animations/textEffects.js" defer></script>
+  <script src="assets/js/animations/init.js" defer></script>
 </body>
 </html>

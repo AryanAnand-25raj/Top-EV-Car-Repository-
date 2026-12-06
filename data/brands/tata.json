@@ -1,0 +1,288 @@
+{
+  "slug": "tata-motors",
+  "brandKey": "tata-ev",
+  "name": "Tata Motors",
+  "evBrand": "TATA.ev",
+  "tagline": "Move with Meaning",
+  "wordmarkPlaceholder": "TATA MOTORS / TATA.ev",
+  "officialUrls": {
+    "corporate": "https://www.tatamotors.com/",
+    "ev": "https://ev.tatamotors.com/"
+  },
+  "routes": {
+    "brandPage": "tata-motors.html",
+    "evPage": "tata-motors-ev.html"
+  },
+  "checkedDate": "2026-12-07",
+  "shortDescription": "Tata Motors was established in 1945 and is part of the Tata Group. Tata Passenger Electric Mobility Ltd. (TPEM) is its wholly owned EV subsidiary, sold under the TATA.ev brand (\"Move with Meaning\"). Its EV journey began with the Tigor EV in 2017, followed by the Nexon EV and a wider range of hatchbacks, sedans and SUVs. Tata's FY2023-24 annual report cites 73,844 EVs sold in FY24 and 70%+ EV market share (FY24, company-reported). The ecosystem includes Tata Power for charging and Tata AutoComp for components.",
+  "quickFacts": [
+    { "value": "1945", "count": 1945, "label": "Tata Motors established" },
+    { "value": "2017", "count": 2017, "label": "EV journey began (Tigor EV)" },
+    { "value": "73,844", "count": 73844, "label": "EVs sold (FY24, company-reported)" },
+    { "value": "70%+", "count": 70, "suffix": "%+", "label": "EV market share (FY24, company-reported)" }
+  ],
+  "disclaimer": "Prices, ranges and specifications are indicative, claimed by the manufacturer, vary by city and model year, and may change without notice. This is an unofficial informational page.",
+  "models": [
+    {
+      "id": "tiago-ev",
+      "name": "Tiago.ev",
+      "segment": "Hatchback",
+      "image": "assets/images/tata-tiago-ev.jpg",
+      "imageAlt": "Tata Tiago.ev electric hatchback exterior view",
+      "startingPrice": "₹6.99 lakh ex-showroom (2026)",
+      "priceBand": "under-15",
+      "batterySummary": "19.2 / 24 kWh",
+      "batteryGroup": "small",
+      "rangeSummary": "250 / 315 km MIDC (older brochure); 226 / 285 km (2026 update reported)",
+      "rangeCount": 315,
+      "note": null,
+      "variants": [
+        { "name": "Smart", "battery": "19.2 / 24 kWh", "range": "226 / 285 km (2026 update reported)", "price": "From ₹6.99 lakh (2026)", "notes": "2026 reports" },
+        { "name": "Pure+", "battery": "19.2 / 24 kWh", "range": "226 / 285 km (2026 update reported)", "price": "TBA", "notes": "2026 reports" },
+        { "name": "Creative+", "battery": "19.2 / 24 kWh", "range": "226 / 285 km (2026 update reported)", "price": "TBA", "notes": "2026 reports" },
+        { "name": "XE / XT / XZ+ / XZ+ Tech Lux", "battery": "19.2 / 24 kWh", "range": "250 / 315 km MIDC", "price": "Not available", "notes": "Older brochure trims" }
+      ],
+      "specs": [
+        { "label": "Battery Options", "value": "19.2 kWh / 24 kWh" },
+        { "label": "Claimed Range (MIDC)", "value": "250 / 315 km MIDC (older brochure); 226 / 285 km (2026 update reported)" },
+        { "label": "AC Charging", "value": "3.3 kW AC standard, 7.2 kW AC on some trims" },
+        { "label": "DC Fast Charging", "value": "10–80% in about 58 min" },
+        { "label": "Motor / Torque", "value": "Not available" },
+        { "label": "Seating Capacity", "value": "5 seats" },
+        { "label": "Boot Space", "value": "240 L" },
+        { "label": "Starting Price", "value": "₹6.99 lakh ex-showroom (2026)" }
+      ],
+      "colorsMessage": "Colors coming soon",
+      "colors": [],
+      "gallery": [
+        { "src": "assets/images/tata-tiago-ev.jpg", "alt": "Tata Tiago.ev front exterior" }
+      ]
+    },
+    {
+      "id": "tigor-ev",
+      "name": "Tigor.ev",
+      "segment": "Compact Sedan",
+      "image": "assets/images/tata-tigor-ev.jpg",
+      "imageAlt": "Tata Tigor.ev electric compact sedan exterior view",
+      "startingPrice": "₹12.49 lakh ex-showroom",
+      "priceBand": "under-15",
+      "batterySummary": "26 kWh",
+      "batteryGroup": "small",
+      "rangeSummary": "315 km ARAI/MIDC",
+      "rangeCount": 315,
+      "note": "Check current availability.",
+      "variants": [
+        { "name": "XE", "battery": "26 kWh", "range": "315 km ARAI/MIDC", "price": "From ₹12.49 lakh", "notes": "Check current availability" },
+        { "name": "XT", "battery": "26 kWh", "range": "315 km ARAI/MIDC", "price": "TBA", "notes": "Check current availability" },
+        { "name": "XZ+", "battery": "26 kWh", "range": "315 km ARAI/MIDC", "price": "TBA", "notes": "Check current availability" },
+        { "name": "XZ+ Lux", "battery": "26 kWh", "range": "315 km ARAI/MIDC", "price": "TBA", "notes": "Check current availability" }
+      ],
+      "specs": [
+        { "label": "Battery Capacity", "value": "26 kWh" },
+        { "label": "Claimed Range", "value": "315 km ARAI/MIDC" },
+        { "label": "Motor / Torque", "value": "55 kW / 170 Nm" },
+        { "label": "AC Charging", "value": "Not available" },
+        { "label": "DC Fast Charging", "value": "10–80% in about 59 min" },
+        { "label": "Seating Capacity", "value": "5 seats" },
+        { "label": "Boot Space", "value": "316 L" },
+        { "label": "Starting Price", "value": "₹12.49 lakh ex-showroom" }
+      ],
+      "colorsMessage": null,
+      "colors": [
+        { "name": "Magnetic Red", "hex": "#8E222B" },
+        { "name": "Signature Teal Blue", "hex": "#1B6E7D" },
+        { "name": "Daytona Grey", "hex": "#565B62" }
+      ],
+      "gallery": [
+        { "src": "assets/images/tata-tigor-ev.jpg", "alt": "Tata Tigor.ev exterior profile" }
+      ]
+    },
+    {
+      "id": "punch-ev",
+      "name": "Punch.ev",
+      "segment": "Micro SUV",
+      "image": "assets/images/tata-punch-ev.jpg",
+      "imageAlt": "Tata Punch.ev electric micro SUV exterior view",
+      "startingPrice": "₹9.79–12.99 lakh (page) / starts ₹9.69 lakh (June 2026 release)",
+      "priceBand": "under-15",
+      "batterySummary": "30 kWh / 40 kWh LFP",
+      "batteryGroup": "mid",
+      "rangeSummary": "468 km ARAI/MIDC (40 kWh LFP)",
+      "rangeCount": 468,
+      "note": "Figures vary by model year.",
+      "variants": [
+        { "name": "Smart", "battery": "30 kWh / 40 kWh LFP", "range": "Up to 468 km ARAI/MIDC (40 kWh)", "price": "Starts ₹9.69 lakh (June 2026 release) / ₹9.79–12.99 lakh (page)", "notes": "Figures vary by model year" },
+        { "name": "Adventure", "battery": "30 kWh / 40 kWh LFP", "range": "Up to 468 km ARAI/MIDC (40 kWh)", "price": "Within ₹9.79–12.99 lakh", "notes": "Figures vary by model year" },
+        { "name": "Empowered", "battery": "40 kWh LFP (2026 update)", "range": "468 km ARAI/MIDC", "price": "Within ₹9.79–12.99 lakh", "notes": "Figures vary by model year" }
+      ],
+      "specs": [
+        { "label": "Battery Options", "value": "40 kWh LFP pack (2026 update); 30 kWh option" },
+        { "label": "Claimed Range", "value": "468 km ARAI/MIDC (40 kWh LFP); 30 kWh TBA" },
+        { "label": "DC Fast Charging", "value": "20–80% in 26 min" },
+        { "label": "AC Charging", "value": "Not available" },
+        { "label": "Motor / Torque", "value": "Not available" },
+        { "label": "Seating Capacity", "value": "5 seats" },
+        { "label": "Boot Space", "value": "Not available" },
+        { "label": "Price Range", "value": "₹9.79–12.99 lakh (page) / starts ₹9.69 lakh (June 2026 release)" }
+      ],
+      "colorsMessage": "Colors coming soon",
+      "colors": [],
+      "gallery": [
+        { "src": "assets/images/tata-punch-ev.jpg", "alt": "Tata Punch.ev auto show exterior" }
+      ]
+    },
+    {
+      "id": "nexon-ev",
+      "name": "Nexon.ev",
+      "segment": "Compact SUV",
+      "image": "assets/images/tata-nexon-ev.jpg",
+      "imageAlt": "Tata Nexon.ev electric compact SUV exterior view",
+      "startingPrice": "₹13.99–17.49 lakh (published snapshots)",
+      "priceBand": "under-15",
+      "batterySummary": "35 kWh / 45 kWh LFP",
+      "batteryGroup": "mid",
+      "rangeSummary": "377 km (35 kWh) / 489 km (45 kWh) ARAI/MIDC",
+      "rangeCount": 489,
+      "note": null,
+      "variants": [
+        { "name": "Creative", "battery": "35 / 45 kWh LFP", "range": "377 / 489 km ARAI/MIDC", "price": "From ₹13.99 lakh", "notes": "Published snapshots" },
+        { "name": "Fearless", "battery": "35 / 45 kWh LFP", "range": "377 / 489 km ARAI/MIDC", "price": "TBA", "notes": "Published snapshots" },
+        { "name": "Empowered", "battery": "35 / 45 kWh LFP", "range": "377 / 489 km ARAI/MIDC", "price": "TBA", "notes": "Published snapshots" },
+        { "name": "Empowered+ & #DARK editions", "battery": "45 kWh LFP", "range": "489 km ARAI/MIDC", "price": "Up to ₹17.49 lakh", "notes": "Includes #DARK editions" }
+      ],
+      "specs": [
+        { "label": "Battery Options", "value": "35 kWh and 45 kWh LFP" },
+        { "label": "Claimed Range", "value": "377 km (35 kWh) and 489 km (45 kWh) ARAI/MIDC" },
+        { "label": "Motor / Torque", "value": "95 kW (35 kWh) / 106 kW (45 kWh), 215 Nm" },
+        { "label": "DC Fast Charging", "value": "20–80% in about 40 min" },
+        { "label": "AC Charging", "value": "Not available" },
+        { "label": "Seating / Boot", "value": "5 seats, 350 L boot" },
+        { "label": "Safety & Tech", "value": "6 airbags, V2L / V2V" },
+        { "label": "Price Range", "value": "₹13.99–17.49 lakh across published snapshots" }
+      ],
+      "colorsMessage": null,
+      "colors": [
+        { "name": "Oxide", "hex": "#8B8F8E" },
+        { "name": "Flame Red", "hex": "#B8292F" },
+        { "name": "Pristine White", "hex": "#EFF2F4" },
+        { "name": "Intensi Teal", "hex": "#1B7F79" },
+        { "name": "Daytona Grey", "hex": "#565B62" }
+      ],
+      "gallery": [
+        { "src": "assets/images/tata-nexon-ev.jpg", "alt": "Tata Nexon exterior view" }
+      ]
+    },
+    {
+      "id": "curvv-ev",
+      "name": "Curvv.ev (Series X)",
+      "segment": "Coupe SUV",
+      "image": "assets/images/tata-curvv-ev.jpg",
+      "imageAlt": "Tata Curvv.ev electric coupe SUV exterior view",
+      "startingPrice": "₹16.99 lakh ex-showroom",
+      "priceBand": "15-plus",
+      "batterySummary": "55 kWh",
+      "batteryGroup": "large",
+      "rangeSummary": "502 km ARAI/MIDC (Series X page)",
+      "rangeCount": 502,
+      "note": null,
+      "variants": [
+        { "name": "Accomplished X 55", "battery": "55 kWh", "range": "502 km ARAI/MIDC", "price": "₹16.99 lakh", "notes": "Series X page" },
+        { "name": "Empowered X 55", "battery": "55 kWh", "range": "502 km ARAI/MIDC", "price": "₹19.19 lakh", "notes": "Series X page" },
+        { "name": "Empowered X 55 #DARK", "battery": "55 kWh", "range": "502 km ARAI/MIDC", "price": "₹19.49 lakh", "notes": "#DARK edition" }
+      ],
+      "specs": [
+        { "label": "Battery Capacity", "value": "55 kWh" },
+        { "label": "Claimed Range", "value": "502 km ARAI/MIDC (Series X page)" },
+        { "label": "Motor / Torque", "value": "123 kW / 167 PS, 215 Nm" },
+        { "label": "DC Fast Charging", "value": "10–80% in about 40 min" },
+        { "label": "AC Charging", "value": "Not available" },
+        { "label": "Seating Capacity", "value": "5 seats" },
+        { "label": "Boot Space", "value": "Not available" },
+        { "label": "Key Features", "value": "Panoramic roof, 360° camera, Level-2 ADAS" }
+      ],
+      "colorsMessage": null,
+      "colors": [
+        { "name": "Nitro Crimson", "hex": "#8B1E2B" },
+        { "name": "#DARK edition", "hex": "#1B1E23" },
+        { "name": "Other names TBA", "hex": "#4B5563" }
+      ],
+      "gallery": [
+        { "src": "assets/images/tata-curvv-ev.jpg", "alt": "Tata Curvv.ev coupe SUV exterior" }
+      ]
+    },
+    {
+      "id": "harrier-ev",
+      "name": "Harrier.ev",
+      "segment": "Flagship SUV",
+      "image": "assets/images/tata-harrier-ev.jpg",
+      "imageAlt": "Tata Harrier.ev electric SUV exterior view",
+      "startingPrice": "₹21.49 lakh ex-showroom",
+      "priceBand": "15-plus",
+      "batterySummary": "65 / 75 kWh",
+      "batteryGroup": "large",
+      "rangeSummary": "627 km (75 kWh RWD) / 622 km (QWD) ARAI/MIDC",
+      "rangeCount": 627,
+      "note": null,
+      "variants": [
+        { "name": "Adventure 65", "battery": "65 kWh", "range": "Not available", "price": "From ₹21.49 lakh", "notes": "Ex-showroom range ₹21.49–28.99 lakh" },
+        { "name": "Adventure S 65", "battery": "65 kWh", "range": "Not available", "price": "Within ₹21.49–28.99 lakh", "notes": "Ex-showroom" },
+        { "name": "Fearless+ 65", "battery": "65 kWh", "range": "Not available", "price": "Within ₹21.49–28.99 lakh", "notes": "Ex-showroom" },
+        { "name": "Fearless+ 75", "battery": "75 kWh RWD", "range": "627 km ARAI/MIDC", "price": "Within ₹21.49–28.99 lakh", "notes": "Ex-showroom" },
+        { "name": "Fearless+ 75 QWD", "battery": "75 kWh QWD", "range": "622 km ARAI/MIDC", "price": "Within ₹21.49–28.99 lakh", "notes": "Dual-motor QWD" },
+        { "name": "Empowered 75", "battery": "75 kWh RWD", "range": "627 km ARAI/MIDC", "price": "Within ₹21.49–28.99 lakh", "notes": "Ex-showroom" },
+        { "name": "Empowered 75 QWD", "battery": "75 kWh QWD", "range": "622 km ARAI/MIDC", "price": "Up to ₹28.99 lakh", "notes": "Dual-motor QWD" }
+      ],
+      "specs": [
+        { "label": "Battery Options", "value": "65 kWh / 75 kWh" },
+        { "label": "Claimed Range", "value": "627 km (75 kWh RWD) and 622 km (QWD) ARAI/MIDC" },
+        { "label": "QWD Power / Torque", "value": "116 kW front + 175 kW rear, 504 Nm" },
+        { "label": "0–100 km/h (QWD)", "value": "6.3 s" },
+        { "label": "Charging Times", "value": "Not available" },
+        { "label": "Seating / Boot", "value": "Not available" },
+        { "label": "Price Range", "value": "₹21.49–28.99 lakh ex-showroom" }
+      ],
+      "colorsMessage": null,
+      "colors": [
+        { "name": "Seaweed Green", "hex": "#3B5249" },
+        { "name": "Pristine White", "hex": "#EFF2F4" },
+        { "name": "Pure Grey", "hex": "#7D848B" },
+        { "name": "Empowered Oxide", "hex": "#8D928F" },
+        { "name": "Nainital Nocturne", "hex": "#1B2A3A" }
+      ],
+      "gallery": [
+        { "src": "assets/images/tata-harrier-ev.jpg", "alt": "Tata Harrier.ev auto show exterior" }
+      ]
+    },
+    {
+      "id": "sierra-ev",
+      "name": "Sierra.ev",
+      "segment": "SUV",
+      "image": "assets/images/tata-sierra-ev.jpg",
+      "imageAlt": "Tata Sierra exterior view",
+      "startingPrice": "From ₹18.79 lakh ex-showroom",
+      "priceBand": "15-plus",
+      "batterySummary": "TBA",
+      "batteryGroup": "tba",
+      "rangeSummary": "TBA (Specifications coming soon)",
+      "rangeCount": null,
+      "note": "Specifications coming soon",
+      "variants": [
+        { "name": "TBA", "battery": "TBA", "range": "TBA", "price": "From ₹18.79 lakh ex-showroom", "notes": "Specifications coming soon" }
+      ],
+      "specs": [
+        { "label": "Status", "value": "Specifications coming soon" },
+        { "label": "Starting Price", "value": "From ₹18.79 lakh ex-showroom" },
+        { "label": "Battery Capacity", "value": "TBA" },
+        { "label": "Claimed Range (ARAI/MIDC)", "value": "TBA" },
+        { "label": "Motor / Torque", "value": "TBA" },
+        { "label": "Charging", "value": "TBA" },
+        { "label": "Seating / Boot", "value": "TBA" }
+      ],
+      "colorsMessage": "Colors coming soon",
+      "colors": [],
+      "gallery": [
+        { "src": "assets/images/tata-sierra-ev.jpg", "alt": "Tata Sierra exterior preview" }
+      ]
+    }
+  ]
+}

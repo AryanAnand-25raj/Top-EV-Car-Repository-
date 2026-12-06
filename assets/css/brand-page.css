@@ -1,0 +1,1082 @@
+/* ==========================================================================
+   Brand Page & TATA.ev Theme Layer
+   Consistent 6px radius, 1px hairline borders, clean cascade, zero inline styles.
+   ========================================================================== */
+
+/* Card action row on home.html */
+.card-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding-top: var(--space-2);
+}
+
+.card-actions .card-link {
+  margin-top: 0;
+}
+
+.card-detail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.25rem;
+  padding: 0.35rem 0.75rem;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--on-primary);
+  background-color: var(--primary);
+  border-radius: var(--radius);
+  text-decoration: none;
+  transition: background-color var(--duration) var(--ease);
+}
+
+.card-detail-link:hover {
+  background-color: var(--primary-hover);
+  color: var(--on-primary);
+  text-decoration: none;
+}
+
+.section-lead {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+  max-width: 36ch;
+}
+
+/* Shared brand main canvas & accent mapping (so all 21 brands inherit component styling) */
+[data-brand] main {
+  background-color: var(--bg);
+  color: var(--text-2);
+  font-family: var(--font-body);
+  font-weight: 400;
+}
+
+[data-brand] main h1,
+[data-brand] main h2,
+[data-brand] main h3 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+/* Approximate colors inspired by each manufacturer's official website (scoped to <main> & modals so navbar and footer stay consistent). */
+[data-brand="tata-ev"] main,
+[data-brand="tata-ev"] .modal-backdrop,
+[data-brand="tata-ev"][data-theme="dark"] main,
+[data-brand="tata-ev"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #05080B; --bg-2: #0D141B; --surface: #121B24;
+  --border: #2D3E4E; --border-strong: #6E879D;
+  --text: #FFFFFF; --text-2: #E4ECF2; --text-muted: #B8C7D4;
+  --evo-teal: #00D2C1; --evo-teal-hover: #3BE8D9; --on-teal: #031413;
+  --primary: var(--evo-teal); --primary-hover: var(--evo-teal-hover);
+  --primary-text: #2CE6D6; --on-primary: var(--on-teal);
+  --accent: var(--evo-teal); --focus: #5CF2E5; --radius: 8px;
+  --font-heading: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+[data-brand="tata-ev"][data-theme="light"] main,
+[data-brand="tata-ev"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F4F8FA; --bg-2: #E6EFF4; --surface: #FFFFFF;
+  --border: #B9CBD6; --border-strong: #536C7B;
+  --text: #071017; --text-2: #172A38; --text-muted: #3F5666;
+  --evo-teal: #006D64; --evo-teal-hover: #00544D; --on-teal: #FFFFFF;
+  --primary: var(--evo-teal); --primary-hover: var(--evo-teal-hover);
+  --primary-text: #005E56; --on-primary: var(--on-teal);
+  --accent: var(--evo-teal); --focus: #006D64; --radius: 8px;
+  --font-heading: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Mahindra Electric Origin: obsidian charcoal + Twin-Peaks Crimson */
+[data-brand="mahindra"] main,
+[data-brand="mahindra"] .modal-backdrop,
+[data-brand="mahindra"][data-theme="dark"] main,
+[data-brand="mahindra"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #090A0C; --bg-2: #121418; --surface: #171A20;
+  --border: #2D323D; --border-strong: #6D7688;
+  --text: #FFFFFF; --text-2: #E4E7EC; --text-muted: #B4BCC8;
+  --primary: #E11D48; --primary-hover: #F43F5E; --primary-text: #FB7185; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #FB7185;
+}
+[data-brand="mahindra"][data-theme="light"] main,
+[data-brand="mahindra"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F8F7F7; --bg-2: #EFECEB; --surface: #FFFFFF;
+  --border: #D6D0CE; --border-strong: #6A6361;
+  --text: #141212; --text-2: #2E2929; --text-muted: #595250;
+  --primary: #B91C1C; --primary-hover: #991B1B; --primary-text: #991B1B; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #B91C1C;
+}
+
+/* Maruti Suzuki (NEXA): crisp silver-paper + NEXA Royal Blue */
+[data-brand="maruti-suzuki"] main,
+[data-brand="maruti-suzuki"] .modal-backdrop,
+[data-brand="maruti-suzuki"][data-theme="light"] main,
+[data-brand="maruti-suzuki"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F5F7FA; --bg-2: #E8EDF5; --surface: #FFFFFF;
+  --border: #CBD5E4; --border-strong: #5E6E85;
+  --text: #0C1524; --text-2: #223047; --text-muted: #4A5B75;
+  --primary: #1D4ED8; --primary-hover: #1E40AF; --primary-text: #1E40AF; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #1D4ED8;
+}
+[data-brand="maruti-suzuki"][data-theme="dark"] main,
+[data-brand="maruti-suzuki"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #090E18; --bg-2: #11192A; --surface: #162136;
+  --border: #2B3B58; --border-strong: #6E84A8;
+  --text: #F8FAFC; --text-2: #DCE5F2; --text-muted: #A9B8D0;
+  --primary: #60A5FA; --primary-hover: #93C5FD; --primary-text: #93C5FD; --on-primary: #071324;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #93C5FD;
+}
+
+/* Toyota Bharat: clean white editorial + Toyota Red */
+[data-brand="toyota-india"] main,
+[data-brand="toyota-india"] .modal-backdrop,
+[data-brand="toyota-india"][data-theme="light"] main,
+[data-brand="toyota-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F7F7F7; --bg-2: #ECECEC; --surface: #FFFFFF;
+  --border: #D4D4D4; --border-strong: #666666;
+  --text: #141414; --text-2: #2E2E2E; --text-muted: #525252;
+  --primary: #C8102E; --primary-hover: #A10D25; --primary-text: #A80E27; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #C8102E;
+}
+[data-brand="toyota-india"][data-theme="dark"] main,
+[data-brand="toyota-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #0C0C0D; --bg-2: #151517; --surface: #1B1C1F;
+  --border: #32343A; --border-strong: #767A85;
+  --text: #F8F8F8; --text-2: #E0E0E3; --text-muted: #B0B3BA;
+  --primary: #F87171; --primary-hover: #FCA5A5; --primary-text: #FCA5A5; --on-primary: #1F0709;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #FCA5A5;
+}
+
+/* Hyundai India: light corporate canvas + Hyundai Deep Navy */
+[data-brand="hyundai-india"] main,
+[data-brand="hyundai-india"] .modal-backdrop,
+[data-brand="hyundai-india"][data-theme="light"] main,
+[data-brand="hyundai-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F6F8FB; --bg-2: #E8EEF6; --surface: #FFFFFF;
+  --border: #CAD5E3; --border-strong: #586B84;
+  --text: #0A1829; --text-2: #1D314A; --text-muted: #465B75;
+  --primary: #002C5F; --primary-hover: #00428C; --primary-text: #003A7A; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #00428C;
+}
+[data-brand="hyundai-india"][data-theme="dark"] main,
+[data-brand="hyundai-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #08101A; --bg-2: #101B29; --surface: #152233;
+  --border: #2A3F59; --border-strong: #6C86A8;
+  --text: #F5F8FC; --text-2: #DBE4F0; --text-muted: #A9BBD0;
+  --primary: #60A5FA; --primary-hover: #93C5FD; --primary-text: #93C5FD; --on-primary: #061426;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #93C5FD;
+}
+
+/* JSW MG Motor India: clean slate white + MG Octagon Crimson */
+[data-brand="mg-motor"] main,
+[data-brand="mg-motor"] .modal-backdrop,
+[data-brand="mg-motor"][data-theme="light"] main,
+[data-brand="mg-motor"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F7F8FA; --bg-2: #ECEFF3; --surface: #FFFFFF;
+  --border: #D2D8E0; --border-strong: #616B78;
+  --text: #12151A; --text-2: #2C323D; --text-muted: #525B69;
+  --primary: #B81D24; --primary-hover: #96161C; --primary-text: #A3191F; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #B81D24;
+}
+[data-brand="mg-motor"][data-theme="dark"] main,
+[data-brand="mg-motor"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #0B0D10; --bg-2: #14171C; --surface: #1A1E25;
+  --border: #313742; --border-strong: #737D8F;
+  --text: #F7F8FA; --text-2: #DEE2E8; --text-muted: #B0B7C3;
+  --primary: #F87171; --primary-hover: #FCA5A5; --primary-text: #FCA5A5; --on-primary: #220608;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #FCA5A5;
+}
+
+/* BYD India: deep graphite + BYD Ocean Blue / Red-accent */
+[data-brand="byd-india"] main,
+[data-brand="byd-india"] .modal-backdrop,
+[data-brand="byd-india"][data-theme="dark"] main,
+[data-brand="byd-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #090C11; --bg-2: #111720; --surface: #171F2B;
+  --border: #2C384B; --border-strong: #6A7D9B;
+  --text: #F8FAFC; --text-2: #DFE6F0; --text-muted: #AEC0D6;
+  --primary: #38BDF8; --primary-hover: #7DD3FC; --primary-text: #7DD3FC; --on-primary: #061824;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #7DD3FC;
+}
+[data-brand="byd-india"][data-theme="light"] main,
+[data-brand="byd-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F5F7FA; --bg-2: #E8EEF4; --surface: #FFFFFF;
+  --border: #C9D5E3; --border-strong: #586C84;
+  --text: #0C1521; --text-2: #223042; --text-muted: #4C5D73;
+  --primary: #0369A1; --primary-hover: #075985; --primary-text: #0369A1; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #0369A1;
+}
+
+/* Kia India: Kia Midnight Black (#05141F) + Polar White */
+[data-brand="kia-india"] main,
+[data-brand="kia-india"] .modal-backdrop,
+[data-brand="kia-india"][data-theme="dark"] main,
+[data-brand="kia-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #05141F; --bg-2: #0B1F2E; --surface: #10283A;
+  --border: #244359; --border-strong: #6588A1;
+  --text: #FFFFFF; --text-2: #E2ECF2; --text-muted: #B0C4D1;
+  --primary: #2DD4BF; --primary-hover: #5EEAD4; --primary-text: #5EEAD4; --on-primary: #041918;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #5EEAD4;
+}
+[data-brand="kia-india"][data-theme="light"] main,
+[data-brand="kia-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F6F8FA; --bg-2: #E8EEF2; --surface: #FFFFFF;
+  --border: #C8D4DC; --border-strong: #536673;
+  --text: #05141F; --text-2: #192E3D; --text-muted: #465B6B;
+  --primary: #05141F; --primary-hover: #133147; --primary-text: #05141F; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #05141F;
+}
+
+/* Citroen India: warm paper white + Citroen Crimson */
+[data-brand="citroen-india"] main,
+[data-brand="citroen-india"] .modal-backdrop,
+[data-brand="citroen-india"][data-theme="light"] main,
+[data-brand="citroen-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F8F7F5; --bg-2: #EFECE9; --surface: #FFFFFF;
+  --border: #D9D3CE; --border-strong: #6E6660;
+  --text: #1A1615; --text-2: #332D2B; --text-muted: #5C534F;
+  --primary: #C42026; --primary-hover: #9E181D; --primary-text: #A81A20; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #C42026;
+}
+[data-brand="citroen-india"][data-theme="dark"] main,
+[data-brand="citroen-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #111010; --bg-2: #1A1818; --surface: #221F1F;
+  --border: #3B3535; --border-strong: #857878;
+  --text: #FAF8F7; --text-2: #E5E0DE; --text-muted: #BDB4B1;
+  --primary: #F87171; --primary-hover: #FCA5A5; --primary-text: #FCA5A5; --on-primary: #210607;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #FCA5A5;
+}
+
+/* VinFast India: Pacific slate + Electric Blue */
+[data-brand="vinfast-india"] main,
+[data-brand="vinfast-india"] .modal-backdrop,
+[data-brand="vinfast-india"][data-theme="dark"] main,
+[data-brand="vinfast-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #08111B; --bg-2: #0F1D2E; --surface: #14253B;
+  --border: #2A4363; --border-strong: #6A8BB5;
+  --text: #FFFFFF; --text-2: #E2ECF7; --text-muted: #AFC2DA;
+  --primary: #4DA1FF; --primary-hover: #7DBAFF; --primary-text: #7DBAFF; --on-primary: #06162B;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #7DBAFF;
+}
+[data-brand="vinfast-india"][data-theme="light"] main,
+[data-brand="vinfast-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F4F7FB; --bg-2: #E6EEF8; --surface: #FFFFFF;
+  --border: #C4D4E6; --border-strong: #536C8A;
+  --text: #0A192B; --text-2: #1F354F; --text-muted: #48607D;
+  --primary: #1464F4; --primary-hover: #0E4EC2; --primary-text: #1055D1; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #1464F4;
+}
+
+/* Tesla India: architectural white + #171A20 charcoal + Royal Blue CTA */
+[data-brand="tesla-india"] main,
+[data-brand="tesla-india"] .modal-backdrop,
+[data-brand="tesla-india"][data-theme="light"] main,
+[data-brand="tesla-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #FFFFFF; --bg-2: #F4F4F4; --surface: #FAFAFA;
+  --border: #D9D9DC; --border-strong: #5C5E62;
+  --text: #171A20; --text-2: #393C41; --text-muted: #5C5E62;
+  --primary: #3E6AE1; --primary-hover: #3457B1; --primary-text: #2952C2; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #3E6AE1;
+}
+[data-brand="tesla-india"][data-theme="dark"] main,
+[data-brand="tesla-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #0E1014; --bg-2: #171A20; --surface: #1D2129;
+  --border: #323743; --border-strong: #767D8E;
+  --text: #F9FAFB; --text-2: #E1E4EA; --text-muted: #B2B7C2;
+  --primary: #6089F7; --primary-hover: #89A8FA; --primary-text: #89A8FA; --on-primary: #09132B;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #89A8FA;
+}
+
+/* BMW India: Bavarian clean white + BMW Blue #1C69D4 */
+[data-brand="bmw-india"] main,
+[data-brand="bmw-india"] .modal-backdrop,
+[data-brand="bmw-india"][data-theme="light"] main,
+[data-brand="bmw-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F8F9FA; --bg-2: #ECEFF2; --surface: #FFFFFF;
+  --border: #D0D7DE; --border-strong: #5B6470;
+  --text: #14171A; --text-2: #2B3036; --text-muted: #4D5560;
+  --primary: #1C69D4; --primary-hover: #1450A3; --primary-text: #1454AD; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #1C69D4;
+}
+[data-brand="bmw-india"][data-theme="dark"] main,
+[data-brand="bmw-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #0B0E14; --bg-2: #121721; --surface: #181F2C;
+  --border: #2C374C; --border-strong: #6B7B99;
+  --text: #F8FAFC; --text-2: #E2E8F0; --text-muted: #B0BDD0;
+  --primary: #5C9EFF; --primary-hover: #8BB9FF; --primary-text: #8BB9FF; --on-primary: #07162E;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #8BB9FF;
+}
+
+/* Mercedes-Benz India: Obsidian black + Mercedes Sky Blue */
+[data-brand="mercedes-benz"] main,
+[data-brand="mercedes-benz"] .modal-backdrop,
+[data-brand="mercedes-benz"][data-theme="dark"] main,
+[data-brand="mercedes-benz"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #050608; --bg-2: #0F1216; --surface: #151920;
+  --border: #2D3440; --border-strong: #6D788A;
+  --text: #FFFFFF; --text-2: #E4E8EE; --text-muted: #B5BECB;
+  --primary: #38BDF8; --primary-hover: #7DD3FC; --primary-text: #7DD3FC; --on-primary: #041724;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #7DD3FC;
+}
+[data-brand="mercedes-benz"][data-theme="light"] main,
+[data-brand="mercedes-benz"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F6F7F9; --bg-2: #E9ECEF; --surface: #FFFFFF;
+  --border: #CED4DA; --border-strong: #5C646D;
+  --text: #0C0E12; --text-2: #242930; --text-muted: #4D5560;
+  --primary: #006699; --primary-hover: #004E75; --primary-text: #005C8A; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #006699;
+}
+
+/* Audi India: crisp monochrome + Audi Sport Crimson */
+[data-brand="audi-india"] main,
+[data-brand="audi-india"] .modal-backdrop,
+[data-brand="audi-india"][data-theme="light"] main,
+[data-brand="audi-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F7F7F7; --bg-2: #EBEBEB; --surface: #FFFFFF;
+  --border: #D2D2D2; --border-strong: #616161;
+  --text: #111111; --text-2: #2B2B2B; --text-muted: #555555;
+  --primary: #BB0A30; --primary-hover: #960826; --primary-text: #A10828; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #BB0A30;
+}
+[data-brand="audi-india"][data-theme="dark"] main,
+[data-brand="audi-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #0B0B0D; --bg-2: #141417; --surface: #1B1B1F;
+  --border: #323238; --border-strong: #757580;
+  --text: #FFFFFF; --text-2: #E4E4E7; --text-muted: #B4B4BD;
+  --primary: #F87171; --primary-hover: #FCA5A5; --primary-text: #FCA5A5; --on-primary: #210508;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #FCA5A5;
+}
+
+/* Volvo Car India: Scandinavian alabaster + Volvo Deep Navy */
+[data-brand="volvo-india"] main,
+[data-brand="volvo-india"] .modal-backdrop,
+[data-brand="volvo-india"][data-theme="light"] main,
+[data-brand="volvo-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #FAFAFA; --bg-2: #EEF1F4; --surface: #FFFFFF;
+  --border: #D3DBE2; --border-strong: #586675;
+  --text: #111822; --text-2: #283546; --text-muted: #4E5E70;
+  --primary: #142642; --primary-hover: #1E3860; --primary-text: #142642; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #142642;
+}
+[data-brand="volvo-india"][data-theme="dark"] main,
+[data-brand="volvo-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #0B111A; --bg-2: #131C29; --surface: #192434;
+  --border: #2D3D54; --border-strong: #6E829E;
+  --text: #F8FAFC; --text-2: #DEE5EE; --text-muted: #AEBBD0;
+  --primary: #93C5FD; --primary-hover: #BFDBFE; --primary-text: #BFDBFE; --on-primary: #09172B;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #BFDBFE;
+}
+
+/* Porsche India: Stuttgart editorial white + Porsche Crimson */
+[data-brand="porsche-india"] main,
+[data-brand="porsche-india"] .modal-backdrop,
+[data-brand="porsche-india"][data-theme="light"] main,
+[data-brand="porsche-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F8F8F8; --bg-2: #ECECED; --surface: #FFFFFF;
+  --border: #D5D6D9; --border-strong: #5F6268;
+  --text: #121316; --text-2: #2D2F36; --text-muted: #53565F;
+  --primary: #B12B28; --primary-hover: #8E201E; --primary-text: #9E2421; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #B12B28;
+}
+[data-brand="porsche-india"][data-theme="dark"] main,
+[data-brand="porsche-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #0D0E10; --bg-2: #15171A; --surface: #1B1E23;
+  --border: #323640; --border-strong: #747A8A;
+  --text: #F9FAFB; --text-2: #E2E4E9; --text-muted: #B2B6C2;
+  --primary: #F87171; --primary-hover: #FCA5A5; --primary-text: #FCA5A5; --on-primary: #210707;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #FCA5A5;
+}
+
+/* MINI India: urban warm paper + British Racing Green */
+[data-brand="mini-india"] main,
+[data-brand="mini-india"] .modal-backdrop,
+[data-brand="mini-india"][data-theme="light"] main,
+[data-brand="mini-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F7F7F5; --bg-2: #ECECE7; --surface: #FFFFFF;
+  --border: #D2D4CC; --border-strong: #5D6257;
+  --text: #131612; --text-2: #2B3029; --text-muted: #52594E;
+  --primary: #0B5D3B; --primary-hover: #08482D; --primary-text: #095234; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #0B5D3B;
+}
+[data-brand="mini-india"][data-theme="dark"] main,
+[data-brand="mini-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #0B0E0C; --bg-2: #131815; --surface: #19201C;
+  --border: #2E3B33; --border-strong: #6E8275;
+  --text: #F7FAF8; --text-2: #DFE8E2; --text-muted: #AEC0B4;
+  --primary: #34D399; --primary-hover: #6EE7B7; --primary-text: #6EE7B7; --on-primary: #041A10;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #6EE7B7;
+}
+
+/* Jaguar India: British charcoal + Heritage Bronze */
+[data-brand="jaguar-india"] main,
+[data-brand="jaguar-india"] .modal-backdrop,
+[data-brand="jaguar-india"][data-theme="dark"] main,
+[data-brand="jaguar-india"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #0C0C0E; --bg-2: #151518; --surface: #1B1B20;
+  --border: #34343D; --border-strong: #767687;
+  --text: #FAF9F6; --text-2: #E6E3DC; --text-muted: #BEB9AE;
+  --primary: #D4B06A; --primary-hover: #E6C78B; --primary-text: #E6C78B; --on-primary: #1B1406;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #E6C78B;
+}
+[data-brand="jaguar-india"][data-theme="light"] main,
+[data-brand="jaguar-india"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F8F7F4; --bg-2: #EEEBE3; --surface: #FFFFFF;
+  --border: #D9D3C5; --border-strong: #6E6554;
+  --text: #161411; --text-2: #302B24; --text-muted: #595145;
+  --primary: #7D5E22; --primary-hover: #634A19; --primary-text: #73561E; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #7D5E22;
+}
+
+/* Rolls-Royce: twilight obsidian + Champagne Brass */
+[data-brand="rolls-royce"] main,
+[data-brand="rolls-royce"] .modal-backdrop,
+[data-brand="rolls-royce"][data-theme="dark"] main,
+[data-brand="rolls-royce"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #0B0A0F; --bg-2: #14121B; --surface: #1A1824;
+  --border: #332F45; --border-strong: #787199;
+  --text: #FAF8F5; --text-2: #E6E2DC; --text-muted: #BEB9B2;
+  --primary: #D9BA88; --primary-hover: #EAD1A7; --primary-text: #EAD1A7; --on-primary: #1C150A;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #EAD1A7;
+}
+[data-brand="rolls-royce"][data-theme="light"] main,
+[data-brand="rolls-royce"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F7F6F4; --bg-2: #ECE9E4; --surface: #FFFFFF;
+  --border: #D6D1C8; --border-strong: #6B655B;
+  --text: #141218; --text-2: #2D2A36; --text-muted: #575261;
+  --primary: #735729; --primary-hover: #5A441F; --primary-text: #6B5025; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #735729;
+}
+
+/* Lotus Cars: charcoal slate + Lotus Solar Yellow */
+[data-brand="lotus-cars"] main,
+[data-brand="lotus-cars"] .modal-backdrop,
+[data-brand="lotus-cars"][data-theme="dark"] main,
+[data-brand="lotus-cars"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #0D0F0D; --bg-2: #151915; --surface: #1B201B;
+  --border: #303A30; --border-strong: #6F806F;
+  --text: #F9FAF8; --text-2: #E2E6E0; --text-muted: #B4BEB2;
+  --primary: #EAB308; --primary-hover: #FACC15; --primary-text: #FACC15; --on-primary: #141103;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #FACC15;
+}
+[data-brand="lotus-cars"][data-theme="light"] main,
+[data-brand="lotus-cars"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F8F8F4; --bg-2: #ECECE3; --surface: #FFFFFF;
+  --border: #D4D4C5; --border-strong: #616354;
+  --text: #141612; --text-2: #2D3029; --text-muted: #54594E;
+  --primary: #855B04; --primary-hover: #6B4903; --primary-text: #7A5304; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #855B04;
+}
+
+/* Vayve Mobility: eco white + Solar Leaf Green */
+[data-brand="vayve-mobility"] main,
+[data-brand="vayve-mobility"] .modal-backdrop,
+[data-brand="vayve-mobility"][data-theme="light"] main,
+[data-brand="vayve-mobility"][data-theme="light"] .modal-backdrop {
+  color-scheme: light;
+  --bg: #F4F9F6; --bg-2: #E6F2EB; --surface: #FFFFFF;
+  --border: #C4DDD0; --border-strong: #517562;
+  --text: #0C1A13; --text-2: #1E382B; --text-muted: #456655;
+  --primary: #0E7C5B; --primary-hover: #0A6147; --primary-text: #0B6B4F; --on-primary: #FFFFFF;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #0E7C5B;
+}
+[data-brand="vayve-mobility"][data-theme="dark"] main,
+[data-brand="vayve-mobility"][data-theme="dark"] .modal-backdrop {
+  color-scheme: dark;
+  --bg: #08120E; --bg-2: #0F1E18; --surface: #142720;
+  --border: #28473B; --border-strong: #679180;
+  --text: #F6FBF8; --text-2: #DCECE4; --text-muted: #A9C7BA;
+  --primary: #34D399; --primary-hover: #6EE7B7; --primary-text: #6EE7B7; --on-primary: #041B11;
+  --evo-teal: var(--primary); --evo-teal-hover: var(--primary-hover); --on-teal: var(--on-primary);
+  --accent: var(--primary); --focus: #6EE7B7;
+}
+
+/* Utility spacing */
+.mt-3 { margin-top: var(--space-3); }
+.mt-4 { margin-top: var(--space-4); }
+
+.stats-row--compact {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+}
+
+/* Breadcrumbs */
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.breadcrumbs li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.breadcrumbs li + li::before {
+  content: "/";
+  color: var(--border-strong);
+}
+
+.breadcrumbs a {
+  color: var(--text-2);
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  color: var(--primary-text);
+  text-decoration: underline;
+}
+
+.breadcrumbs [aria-current="page"] {
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+/* Brand Hero + Subtle Circular Orbit Motif */
+.brand-hero {
+  position: relative;
+  overflow: hidden;
+  padding-top: calc(var(--space-16) + 4.5rem);
+  padding-bottom: var(--space-16);
+  background-color: var(--bg);
+}
+
+.brand-hero .container {
+  position: relative;
+  z-index: 2;
+}
+
+.brand-hero-grid {
+  display: grid;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+@media (min-width: 56rem) {
+  .brand-hero-grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  }
+}
+
+.brand-hero-media {
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.brand-hero-media img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.brand-hero-media figcaption {
+  padding: 0.5rem 0.75rem;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+}
+
+.orbit-motif {
+  position: absolute;
+  top: -6rem;
+  right: -7rem;
+  z-index: 0;
+  width: min(72vw, 34rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--evo-teal) 24%, transparent);
+  pointer-events: none;
+}
+
+.orbit-motif::before,
+.orbit-motif::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--evo-teal) 16%, transparent);
+}
+
+.orbit-motif::before {
+  inset: 16%;
+}
+
+.orbit-motif::after {
+  inset: 34%;
+  border-color: color-mix(in srgb, var(--evo-teal) 28%, transparent);
+}
+
+.wordmark-placeholder {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: 0.3rem 0.65rem;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--primary-text);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.brand-summary {
+  max-width: 64ch;
+  font-size: 1.0625rem;
+  color: var(--text-2);
+}
+
+.checked-note {
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* Quick Facts & Colors (unboxed hairline-top editorial columns) */
+.facts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-6);
+}
+
+.fact-card {
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--evo-teal);
+}
+
+.fact-card strong {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+  font-weight: 700;
+  color: var(--primary-text);
+  line-height: 1.15;
+}
+
+.fact-card span {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* Filter Bar */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.filter-btn {
+  min-height: 2.35rem;
+  padding: 0.4rem 0.85rem;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-2);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease),
+              border-color var(--duration) var(--ease),
+              color var(--duration) var(--ease);
+}
+
+.filter-btn:hover {
+  border-color: var(--evo-teal);
+  color: var(--text);
+}
+
+.filter-btn[aria-pressed="true"] {
+  background-color: var(--evo-teal);
+  border-color: var(--evo-teal);
+  color: var(--on-teal);
+}
+
+/* EV Model Cards Grid */
+.ev-grid {
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19.5rem), 1fr));
+}
+
+.ev-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color var(--duration) var(--ease);
+}
+
+.ev-card:hover {
+  border-color: var(--evo-teal);
+}
+
+.ev-card[hidden] {
+  display: none;
+}
+
+.ev-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+}
+
+.ev-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.ev-card-top h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.ev-segment {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--primary-text);
+  white-space: nowrap;
+}
+
+.ev-meta {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+}
+
+.ev-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.ev-meta-row dt {
+  color: var(--text-muted);
+}
+
+.ev-meta-row dd {
+  margin: 0;
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+}
+
+.ev-card-cta {
+  margin-top: auto;
+  padding-top: var(--space-2);
+}
+
+/* Model Detail Sections (hairline divider layout, not heavy nested boxes) */
+.model-detail {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border);
+}
+
+.model-detail:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.model-detail + .model-detail {
+  margin-top: var(--space-10);
+}
+
+.model-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.model-detail-head h3 {
+  margin: 0;
+  font-size: clamp(1.375rem, 1.1rem + 1vw, 1.75rem);
+}
+
+.model-note {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--text-2);
+  background-color: var(--bg-2);
+  border-left: 2px solid var(--evo-teal);
+}
+
+.detail-layout {
+  display: grid;
+  gap: var(--space-6);
+}
+
+@media (min-width: 56rem) {
+  .detail-layout {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.detail-subtitle {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary-text);
+}
+
+/* Horizontally scrollable tables with sticky first column */
+.table-scroll {
+  overflow-x: auto;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-5);
+}
+
+.data-table {
+  width: 100%;
+  min-width: 28rem;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.65rem 0.85rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table th {
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--bg-2);
+  white-space: nowrap;
+}
+
+.data-table th:first-child,
+.data-table td:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background-color: var(--surface);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.data-table th:first-child {
+  background-color: var(--bg-2);
+}
+
+.data-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Exterior Color Swatches */
+.swatches-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  list-style: none;
+}
+
+.swatch-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.3rem 0.6rem;
+  font-size: var(--text-xs);
+  color: var(--text-2);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.swatch-dot {
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 140, 140, 0.35);
+  flex: none;
+}
+
+.swatch-dot--oxide { background-color: #8B8F8E; }
+.swatch-dot--flame-red { background-color: #B8292F; }
+.swatch-dot--pristine-white { background-color: #EFF2F4; }
+.swatch-dot--intensi-teal { background-color: #1B7F79; }
+.swatch-dot--daytona-grey { background-color: #565B62; }
+.swatch-dot--magnetic-red { background-color: #8E222B; }
+.swatch-dot--signature-teal-blue { background-color: #1B6E7D; }
+.swatch-dot--nitro-crimson { background-color: #8B1E2B; }
+.swatch-dot--dark-edition { background-color: #1B1E23; }
+.swatch-dot--other-names-tba { background-color: #4B5563; }
+.swatch-dot--seaweed-green { background-color: #3B5249; }
+.swatch-dot--pure-grey { background-color: #7D848B; }
+.swatch-dot--empowered-oxide { background-color: #8D928F; }
+.swatch-dot--nainital-nocturne { background-color: #1B2A3A; }
+.swatch-tone--white { background-color: #EFF2F5; }
+.swatch-tone--black { background-color: #171A1E; }
+.swatch-tone--silver { background-color: #C3C8CE; }
+.swatch-tone--grey { background-color: #6B727B; }
+.swatch-tone--blue { background-color: #2563EB; }
+.swatch-tone--navy { background-color: #172B4D; }
+.swatch-tone--teal { background-color: #147E78; }
+.swatch-tone--red { background-color: #B91C1C; }
+.swatch-tone--crimson { background-color: #8E1B2B; }
+.swatch-tone--green { background-color: #1E5631; }
+.swatch-tone--gold { background-color: #B89B5E; }
+.swatch-tone--yellow { background-color: #D9A404; }
+.swatch-tone--orange { background-color: #D95F18; }
+.swatch-tone--copper { background-color: #9A5B3C; }
+.swatch-tone--beige { background-color: #C9BA9B; }
+.swatch-tone--purple { background-color: #4C2A6A; }
+.swatch-tone--rose { background-color: #C06C84; }
+
+.swatch-caption {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* Gallery */
+.model-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+}
+
+.model-gallery figure {
+  margin: 0;
+  overflow: hidden;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.model-gallery img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+}
+
+.model-gallery figcaption {
+  padding: 0.45rem 0.65rem;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+/* Brand Disclaimer */
+.disclaimer-box {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}

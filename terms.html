@@ -23,12 +23,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap" />
   <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/animations.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="island" id="island">
+  <header class="island" id="island" data-navbar>
     <div class="island-inner">
-      <a class="brand" href="home.html"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span class="brand-text">Indian Auto Insights</span></a>
+      <a class="brand" href="home.html"><svg data-svg-draw viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg><span class="brand-text">Indian Auto Insights</span></a>
       <nav class="island-nav" aria-label="Main">
         <ul class="island-links" data-spring>
           <li class="spring-pill" aria-hidden="true"></li>
@@ -46,7 +47,7 @@
     </ul>
   </nav>
   <main id="main">
-    <div class="container page-simple">
+    <div class="container page-simple" data-reveal>
       <h1>Terms</h1>
       <p class="placeholder-box"><strong>PLACEHOLDER:</strong> replace this page with your real Terms. The car names, images and links on this site belong to their respective manufacturers.</p>
     </div>
@@ -80,5 +81,13 @@
   <button class="back-to-top" id="back-to-top" type="button" aria-label="Back to top"><span aria-hidden="true">&uarr;</span></button>
   <script src="assets/js/main.js" defer></script>
   <script src="assets/js/nav.js" defer></script>
+  <script src="assets/js/animations/config.js" defer></script>
+  <script src="assets/js/animations/theme.js" defer></script>
+  <script src="assets/js/animations/navbar.js" defer></script>
+  <script src="assets/js/animations/reveal.js" defer></script>
+  <script src="assets/js/animations/scrollEffects.js" defer></script>
+  <script src="assets/js/animations/svgAnim.js" defer></script>
+  <script src="assets/js/animations/transitions.js" defer></script>
+  <script src="assets/js/animations/init.js" defer></script>
 </body>
 </html>
