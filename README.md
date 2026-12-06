@@ -27,7 +27,7 @@ A simple single-page website listing top electric cars available in India (2025)
 - Sticky navbar with mobile "Menu" button, current-section highlight and a call-to-action
 - Hero, cars grid, About, contact form (validation only, no backend yet), call-to-action banner and footer
 - Dark and light themes (follows the OS setting, toggle saved in `localStorage`)
-- Subtle motion: staggered hero with a blur-to-sharp heading, scroll reveals, image mask reveal, card hover lift and tilt, magnetic buttons, cursor glow, scroll progress bar and a hide-on-scroll navbar. All of it is disabled with `prefers-reduced-motion`.
+- Subtle motion: staggered hero with a blur-to-sharp heading, scroll reveals, image mask reveal, scroll progress bar and a hide-on-scroll navbar. All of it is disabled with `prefers-reduced-motion`.
 - Privacy and Terms placeholder pages, custom 404 page, back-to-top button
 - SEO basics: meta description, Open Graph tags, canonical links, `sitemap.xml`, `robots.txt`
 - No build step or dependencies: plain HTML, CSS and JavaScript
@@ -87,13 +87,28 @@ npx serve .
 
 ## Design System
 
-Theme: **Midnight Indigo + Electric Blue**, with a dark and a light theme.
+One brand hue (indigo) with tinted neutrals and a single teal accent, in a light and a dark theme. Every colour is a CSS variable in `assets/css/styles.css`; components use only the semantic tokens (`--bg`, `--surface`, `--border`, `--text`, `--text-muted`, `--primary`, `--primary-hover`, `--accent`, `--success`, `--warning`, `--danger`).
 
-- **Tokens:** all colors, spacing, radius and shadows are CSS variables at the top of `assets/css/styles.css`. Components use only the semantic tokens (`--bg`, `--surface`, `--text`, `--accent`, `--button-bg`, ...), never raw colors.
-- **Themes:** `[data-theme="dark"]` and `[data-theme="light"]` each define the full palette. The first visit follows the OS setting, the navbar toggle saves the choice in `localStorage`, and a small inline script in `<head>` sets the theme before first paint to avoid a flash. `color-scheme` is set so form controls and scrollbars match.
-- **Contrast:** checked against WCAG 2.2 AA. In dark mode `#6366F1` (4.4:1) is used only for UI and decoration, so text links use `#818CF8` and buttons use `#5558E8`. In light mode `#0284C7` and `#059669` are not used for small text. An extra error color (`#F87171` dark, `#B91C1C` light) is added because the palette has none.
-- **Fonts:** system font stack.
-- **Components:** buttons, cards, inputs, section headers, navbar, footer.
+| Token | Light | Dark | Used for |
+| --- | --- | --- | --- |
+| `--bg` | `#F6F7FB` | `#0C0E17` | Page background |
+| `--bg-2` | `#ECEEF6` | `#141826` | Bands, hover fills, placeholders |
+| `--surface` | `#FFFFFF` | `#161B2B` | Cards, navbar, form fields |
+| `--border` | `#D9DDEA` | `#262D42` | Dividers and card borders |
+| `--border-strong` | `#7C8499` | `#6C7692` | Input outlines, buttons (3:1 minimum) |
+| `--text` | `#151A2E` | `#EEF0F7` | Headings |
+| `--text-2` | `#353D57` | `#C5CBDB` | Body text |
+| `--text-muted` | `#5A6278` | `#9AA2B8` | Secondary text |
+| `--primary` | `#4338CA` | `#5256E0` | Primary buttons, rules, focus |
+| `--primary-text` | `#4338CA` | `#A5B4FC` | Links |
+| `--accent` | `#0F766E` | `#2DD4BF` | Live status dot |
+| `--success` / `--warning` / `--danger` | `#047857` / `#92400E` / `#B91C1C` | `#34D399` / `#FBBF24` / `#F87171` | Form messages and states |
+
+Contrast was checked against WCAG 2.2 AA: body text is at least 4.5:1 and UI borders and focus indicators at least 3:1 in both themes.
+
+- **Type:** Fraunces for headings and Source Sans 3 for body, both loaded from Google Fonts with `display=swap`. The system font stack is the fallback. Headings use a fluid `clamp()` scale.
+- **Shape:** one radius (`--radius`, 8px) for cards, buttons, inputs and panels. The floating navbar and the mobile dock are pills.
+- **Theme:** the first visit follows the OS setting, the navbar toggle saves the choice in `localStorage`, and a small inline script in `<head>` sets the theme before first paint.
 
 ## Accessibility
 

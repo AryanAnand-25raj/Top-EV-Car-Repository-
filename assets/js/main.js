@@ -83,13 +83,12 @@
       fio.observe(footerInner);
     }
 
-    /* Scroll progress bar, navbar state and hero parallax (one passive listener, rAF-throttled) */
+    /* Scroll progress bar and navbar state (one passive listener, rAF-throttled) */
     var bar = document.createElement('div');
     bar.id = 'scroll-progress';
     bar.setAttribute('aria-hidden', 'true');
     document.body.appendChild(bar);
     var header = document.getElementById('island');
-    var hero = document.querySelector('.hero');
     var lastY = window.scrollY, ticking = false;
 
     var update = function () {
@@ -97,7 +96,6 @@
       var max = document.documentElement.scrollHeight - window.innerHeight;
       bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
       if (header) { header.classList.toggle('is-scrolled', y > 8); }
-      if (hero && y < window.innerHeight) { hero.style.setProperty('--parallax', (y * 0.12) + 'px'); }
       lastY = y;
       ticking = false;
     };
@@ -105,56 +103,6 @@
       if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
     }, { passive: true });
     update();
-
-    /* Pointer effects only on devices with a precise hovering pointer */
-    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      /* Hero glow follows the cursor with a little easing */
-      if (hero) {
-        var glow = document.createElement('div');
-        glow.className = 'hero-glow';
-        glow.setAttribute('aria-hidden', 'true');
-        hero.insertBefore(glow, hero.firstChild);
-        var gx = 0, gy = 0, tx = 0, ty = 0, raf = null;
-        var loop = function () {
-          gx += (tx - gx) * 0.12; gy += (ty - gy) * 0.12;
-          glow.style.transform = 'translate(' + gx + 'px,' + gy + 'px)';
-          raf = (Math.abs(tx - gx) + Math.abs(ty - gy) > 0.5) ? window.requestAnimationFrame(loop) : null;
-        };
-        hero.addEventListener('pointermove', function (e) {
-          var r = hero.getBoundingClientRect();
-          tx = e.clientX - r.left; ty = e.clientY - r.top;
-          glow.classList.add('is-active');
-          if (!raf) { raf = window.requestAnimationFrame(loop); }
-        });
-        hero.addEventListener('pointerleave', function () { glow.classList.remove('is-active'); });
-      }
-
-      /* Subtle 3D tilt on cards */
-      document.querySelectorAll('.card').forEach(function (card) {
-        card.addEventListener('pointermove', function (e) {
-          var r = card.getBoundingClientRect();
-          var px = (e.clientX - r.left) / r.width - 0.5;
-          var py = (e.clientY - r.top) / r.height - 0.5;
-          card.style.transition = 'transform 80ms linear';
-          card.style.transform = 'perspective(800px) rotateX(' + (-py * 4) + 'deg) rotateY(' + (px * 4) + 'deg) translateY(-4px)';
-        });
-        card.addEventListener('pointerleave', function () {
-          card.style.transition = '';
-          card.style.transform = '';
-        });
-      });
-
-      /* Magnetic primary buttons (small pull towards the cursor) */
-      document.querySelectorAll('.hero .btn-primary, .cta-banner .btn-primary').forEach(function (btn) {
-        btn.addEventListener('pointermove', function (e) {
-          var r = btn.getBoundingClientRect();
-          var dx = (e.clientX - (r.left + r.width / 2)) * 0.2;
-          var dy = (e.clientY - (r.top + r.height / 2)) * 0.2;
-          btn.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-        });
-        btn.addEventListener('pointerleave', function () { btn.style.transform = ''; });
-      });
-    }
   }
 
   /* ---------- Contact form validation (no backend is connected yet) ---------- */
