@@ -74,33 +74,54 @@
       });
 
       var x = 0;
+      var halfWidth = track.scrollWidth / 2;
       var lastTime = performance.now();
       var hovered = false;
       var focused = false;
       var userPaused = false;
+      var inView = true;
       var rafId = null;
 
+      function measure() {
+        halfWidth = track.scrollWidth / 2;
+      }
+
       function step(now) {
+        if (hovered || focused || userPaused || !inView || document.hidden) {
+          rafId = null;
+          return;
+        }
         var dt = Math.min((now - lastTime) / 1000, 0.05);
         lastTime = now;
-        if (!hovered && !focused && !userPaused) {
-          var halfWidth = track.scrollWidth / 2;
-          if (halfWidth > 0) {
-            x -= cfg.marqueeSpeedPxPerSec * dt;
-            if (Math.abs(x) >= halfWidth) {
-              x += halfWidth;
-            }
-            track.style.transform = 'translate3d(' + x.toFixed(1) + 'px, 0, 0)';
+        if (halfWidth > 0) {
+          x -= cfg.marqueeSpeedPxPerSec * dt;
+          if (Math.abs(x) >= halfWidth) {
+            x += halfWidth;
           }
+          track.style.transform = 'translate3d(' + x.toFixed(1) + 'px, 0, 0)';
         }
         rafId = global.requestAnimationFrame(step);
       }
 
-      function onEnter() { hovered = true; }
-      function onLeave() { hovered = false; }
-      function onFocusIn() { focused = true; }
+      function startLoop() {
+        if (!rafId && !hovered && !focused && !userPaused && inView && !document.hidden) {
+          lastTime = performance.now();
+          rafId = global.requestAnimationFrame(step);
+        }
+      }
+
+      function stopLoop() {
+        if (rafId) {
+          global.cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function onEnter() { hovered = true; stopLoop(); }
+      function onLeave() { hovered = false; startLoop(); }
+      function onFocusIn() { focused = true; stopLoop(); }
       function onFocusOut() {
-        if (!root.contains(document.activeElement)) { focused = false; }
+        if (!root.contains(document.activeElement)) { focused = false; startLoop(); }
       }
       function onToggle() {
         userPaused = !userPaused;
@@ -108,25 +129,55 @@
           toggleBtn.setAttribute('aria-pressed', String(userPaused));
           toggleBtn.textContent = userPaused ? 'Play' : 'Pause';
         }
+        if (userPaused) { stopLoop(); } else { startLoop(); }
+      }
+      function onVisibility() {
+        if (document.hidden) { stopLoop(); } else { startLoop(); }
+      }
+
+      var io = null;
+      if ('IntersectionObserver' in global) {
+        io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            inView = entry.isIntersecting;
+            if (inView) { startLoop(); } else { stopLoop(); }
+          });
+        }, { threshold: 0.05 });
+        io.observe(root);
+      }
+
+      var ro = null;
+      if ('ResizeObserver' in global) {
+        ro = new ResizeObserver(measure);
+        ro.observe(track);
+      } else {
+        global.addEventListener('resize', measure, { passive: true });
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(measure);
       }
 
       root.addEventListener('mouseenter', onEnter);
       root.addEventListener('mouseleave', onLeave);
       root.addEventListener('focusin', onFocusIn);
       root.addEventListener('focusout', onFocusOut);
+      document.addEventListener('visibilitychange', onVisibility);
       if (toggleBtn) {
         toggleBtn.hidden = false;
         toggleBtn.addEventListener('click', onToggle);
       }
 
-      rafId = global.requestAnimationFrame(step);
+      startLoop();
 
       cleanups.push(function () {
-        if (rafId) { global.cancelAnimationFrame(rafId); }
+        stopLoop();
+        if (io) { io.disconnect(); }
+        if (ro) { ro.disconnect(); } else { global.removeEventListener('resize', measure); }
         root.removeEventListener('mouseenter', onEnter);
         root.removeEventListener('mouseleave', onLeave);
         root.removeEventListener('focusin', onFocusIn);
         root.removeEventListener('focusout', onFocusOut);
+        document.removeEventListener('visibilitychange', onVisibility);
         if (toggleBtn) { toggleBtn.removeEventListener('click', onToggle); }
       });
     });

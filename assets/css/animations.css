@@ -30,7 +30,7 @@ html.theme-transition .modal-dialog {
 /* 1. Scroll-reveal ([data-reveal]) */
 .js [data-reveal] {
   opacity: 0;
-  transform: translateY(12px);
+  transform: translate3d(0, 10px, 0);
   transition: opacity var(--anim-reveal) var(--anim-ease) var(--stagger, 0ms),
               transform var(--anim-reveal) var(--anim-ease) var(--stagger, 0ms);
 }
@@ -38,6 +38,26 @@ html.theme-transition .modal-dialog {
 .js [data-reveal].is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+}
+
+.js [data-tilt].is-visible {
+  transition: opacity var(--anim-reveal) var(--anim-ease) var(--stagger, 0ms),
+              transform 220ms var(--anim-ease),
+              border-color var(--anim-fast) var(--anim-ease);
+}
+
+.ev-card .card-media img {
+  transition: transform 320ms var(--anim-ease);
+}
+
+.ev-card:hover .card-media img {
+  transform: scale(1.025);
+}
+
+[data-magnetic] {
+  transition: background-color var(--anim-fast) var(--anim-ease),
+              border-color var(--anim-fast) var(--anim-ease),
+              transform 200ms var(--anim-ease);
 }
 
 /* 2. Hero parallax backdrop (subtle architectural grid, no blurred blobs) */
@@ -74,10 +94,12 @@ html.theme-transition .modal-dialog {
 
 /* 3. Sticky / shrinking / frosted floating pill navbar */
 .island {
+  will-change: transform, opacity;
   transition: transform var(--anim-ui) var(--anim-ease),
               opacity var(--anim-ui) var(--anim-ease),
               box-shadow var(--anim-ui) var(--anim-ease),
-              background-color var(--anim-ui) var(--anim-ease);
+              background-color var(--anim-ui) var(--anim-ease),
+              border-color var(--anim-ui) var(--anim-ease);
 }
 
 .island.is-scrolled {
@@ -85,13 +107,13 @@ html.theme-transition .modal-dialog {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 14px 36px -14px rgba(15, 23, 42, 0.24);
-  transform: translateX(-50%) scale(0.985);
+  transform: translate3d(-50%, 0, 0) scale(0.985);
 }
 
 .island.is-hidden {
   opacity: 0;
   pointer-events: none;
-  transform: translateX(-50%) translateY(-130%);
+  transform: translate3d(-50%, -130%, 0);
 }
 
 /* 4. Typewriter subtitle */
