@@ -45,11 +45,13 @@
       if (firstBad) {
         status.className = 'form-status is-error';
         status.textContent = 'Please fix the highlighted fields.';
+        if (window.SiteSound) { window.SiteSound.play('error', { bypassThrottle: true }); }
         firstBad.focus();
         return;
       }
       status.className = 'form-status is-success';
       status.textContent = 'Thanks! Your message passed validation, but sending is not connected yet.';
+      if (window.SiteSound) { window.SiteSound.play('success', { bypassThrottle: true }); }
       form.reset();
     });
   }

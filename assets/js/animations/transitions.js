@@ -40,7 +40,11 @@
       } catch (err) {
         return;
       }
-      if (url.origin !== global.location.origin) { return; }
+      if (url.protocol === 'file:') {
+        if (global.location.protocol !== 'file:') { return; }
+      } else if (url.origin !== global.location.origin) {
+        return;
+      }
       if (url.pathname === global.location.pathname && url.hash) { return; }
 
       e.preventDefault();

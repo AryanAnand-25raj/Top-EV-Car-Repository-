@@ -45,46 +45,52 @@
 
       var idx = 0;
       var charIdx = phrases[0].length;
-      var deleting = false;
+      var deleting = true;
       var paused = false;
-      var lastStep = performance.now();
-      var waitUntil = lastStep + cfg.pauseMs;
-      var rafId = null;
+      var inView = true;
+      var timerId = null;
 
       textEl.setAttribute('aria-live', 'off');
       if (caretEl) { caretEl.classList.add('is-blinking'); }
 
-      function tick(now) {
-        if (paused) {
-          rafId = null;
-          return;
+      function stopTimer() {
+        if (timerId) {
+          global.clearTimeout(timerId);
+          timerId = null;
         }
-        if (now < waitUntil) {
-          rafId = global.requestAnimationFrame(tick);
-          return;
+      }
+
+      function schedule(ms) {
+        stopTimer();
+        if (!paused && inView && !document.hidden) {
+          timerId = global.setTimeout(step, ms);
         }
+      }
+
+      function step() {
+        timerId = null;
+        if (paused || !inView || document.hidden) { return; }
         var current = phrases[idx];
-        var delay = deleting ? cfg.eraseSpeed : cfg.typeSpeed;
-        if (now - lastStep >= delay) {
-          lastStep = now;
-          if (!deleting) {
-            charIdx += 1;
-            textEl.textContent = current.slice(0, charIdx);
-            if (charIdx >= current.length) {
-              deleting = true;
-              waitUntil = now + cfg.pauseMs;
-            }
+        if (!deleting) {
+          charIdx += 1;
+          textEl.textContent = current.slice(0, charIdx);
+          if (charIdx >= current.length) {
+            deleting = true;
+            schedule(cfg.pauseMs);
           } else {
-            charIdx -= 1;
-            textEl.textContent = current.slice(0, Math.max(0, charIdx));
-            if (charIdx <= 0) {
-              deleting = false;
-              idx = (idx + 1) % phrases.length;
-              waitUntil = now + 260;
-            }
+            schedule(cfg.typeSpeed);
+          }
+        } else {
+          charIdx -= 1;
+          textEl.textContent = current.slice(0, Math.max(0, charIdx));
+          if (charIdx <= 0) {
+            deleting = false;
+            idx = (idx + 1) % phrases.length;
+            schedule(260);
+          } else {
+            schedule(cfg.eraseSpeed);
           }
         }
-        rafId = global.requestAnimationFrame(tick);
       }
 
       function onToggle() {
@@ -94,22 +100,36 @@
           toggleBtn.textContent = paused ? 'Play' : 'Pause';
         }
         if (caretEl) { caretEl.classList.toggle('is-blinking', !paused); }
-        if (!paused && !rafId) {
-          lastStep = performance.now();
-          waitUntil = lastStep + 300;
-          rafId = global.requestAnimationFrame(tick);
-        }
+        if (paused) { stopTimer(); } else { schedule(300); }
+      }
+
+      function onVisibility() {
+        if (document.hidden) { stopTimer(); } else { schedule(300); }
+      }
+
+      var io = null;
+      if ('IntersectionObserver' in global) {
+        io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            inView = entry.isIntersecting;
+            if (inView) { schedule(300); } else { stopTimer(); }
+          });
+        }, { threshold: 0.05 });
+        io.observe(host);
       }
 
       if (toggleBtn) {
         toggleBtn.hidden = false;
         toggleBtn.addEventListener('click', onToggle);
       }
+      document.addEventListener('visibilitychange', onVisibility);
 
-      rafId = global.requestAnimationFrame(tick);
+      schedule(cfg.pauseMs);
 
       SiteAnim.registerCleanup(function () {
-        if (rafId) { global.cancelAnimationFrame(rafId); }
+        stopTimer();
+        if (io) { io.disconnect(); }
+        document.removeEventListener('visibilitychange', onVisibility);
         if (toggleBtn) { toggleBtn.removeEventListener('click', onToggle); }
       });
     });

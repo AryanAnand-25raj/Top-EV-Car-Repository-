@@ -129,8 +129,9 @@
           panel.hidden = expanded;
           if (!expanded && !SiteAnim.isReducedMotion()) {
             panel.classList.remove('is-entering');
-            void panel.offsetWidth;
-            panel.classList.add('is-entering');
+            global.requestAnimationFrame(function () {
+              panel.classList.add('is-entering');
+            });
           }
         });
       });

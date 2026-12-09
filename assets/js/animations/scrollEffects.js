@@ -33,18 +33,32 @@
     var hSections = reduced || !cfg.horizontalScroll
       ? []
       : Array.prototype.slice.call(document.querySelectorAll('[data-horizontal-scroll]'));
-    hSections.forEach(function (sec) { sec.classList.add('is-enhanced'); });
+    var hMeta = hSections.map(function (sec) {
+      sec.classList.add('is-enhanced');
+      return { sec: sec, track: sec.querySelector('[data-horizontal-track]'), overflow: 0 };
+    });
 
-    /* 3. Scroll-spy for any [data-scroll-spy] nav links (e.g. drawer links) */
+    /* 3. Scroll-spy for any [data-scroll-spy] nav links targeting sections on this page */
     var spyLinks = Array.prototype.slice.call(document.querySelectorAll('[data-scroll-spy] a[href*="#"]'));
     var spySections = [];
     spyLinks.forEach(function (a) {
-      if (!a.hash) { return; }
+      var hrefAttr = a.getAttribute('href') || '';
+      var samePage = hrefAttr.charAt(0) === '#' || a.pathname === global.location.pathname;
+      if (!a.hash || !samePage) { return; }
       var target = document.getElementById(a.hash.slice(1));
       if (target && spySections.indexOf(target) === -1) {
         spySections.push(target);
       }
     });
+
+    var maxScroll = 0;
+    function measure() {
+      var vh = global.innerHeight || 800;
+      maxScroll = Math.max(0, document.documentElement.scrollHeight - vh);
+      hMeta.forEach(function (item) {
+        item.overflow = item.track ? Math.max(0, item.track.scrollWidth - item.sec.clientWidth) : 0;
+      });
+    }
 
     var ticking = false;
     function update() {
@@ -53,29 +67,31 @@
       var vh = global.innerHeight || 800;
 
       if (bar) {
-        var max = document.documentElement.scrollHeight - vh;
-        bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+        bar.style.transform = 'scaleX(' + (maxScroll > 0 ? Math.min(y / maxScroll, 1) : 0) + ')';
       }
 
-      if (hSections.length && global.innerWidth >= 896) {
-        hSections.forEach(function (sec) {
-          var track = sec.querySelector('[data-horizontal-track]');
-          if (!track) { return; }
-          var overflow = Math.max(0, track.scrollWidth - sec.clientWidth);
-          if (!overflow) {
-            track.style.transform = '';
-            return;
-          }
-          var rect = sec.getBoundingClientRect();
-          var progress = Math.max(0, Math.min(1, (vh - rect.top) / (vh + rect.height)));
-          var tx = -(overflow * progress);
-          track.style.transform = 'translate3d(' + tx.toFixed(1) + 'px, 0, 0)';
-        });
-      } else {
-        hSections.forEach(function (sec) {
-          var track = sec.querySelector('[data-horizontal-track]');
-          if (track) { track.style.transform = ''; }
-        });
+      if (hMeta.length) {
+        if (global.innerWidth >= 896) {
+          var rects = hMeta.map(function (item) {
+            return item.track && item.overflow > 0 ? item.sec.getBoundingClientRect() : null;
+          });
+          hMeta.forEach(function (item, idx) {
+            if (!item.track) { return; }
+            var rect = rects[idx];
+            if (!rect) {
+              item.track.style.transform = '';
+              return;
+            }
+            if (rect.bottom < 0 || rect.top > vh) { return; }
+            var progress = Math.max(0, Math.min(1, (vh - rect.top) / (vh + rect.height)));
+            var tx = -(item.overflow * progress);
+            item.track.style.transform = 'translate3d(' + tx.toFixed(1) + 'px, 0, 0)';
+          });
+        } else {
+          hMeta.forEach(function (item) {
+            if (item.track) { item.track.style.transform = ''; }
+          });
+        }
       }
 
       if (spySections.length) {
@@ -85,7 +101,9 @@
           if (sec.getBoundingClientRect().top <= probe) { activeId = sec.id; }
         });
         spyLinks.forEach(function (a) {
-          if (a.hash === '#' + activeId) {
+          var hrefAttr = a.getAttribute('href') || '';
+          var samePage = hrefAttr.charAt(0) === '#' || a.pathname === global.location.pathname;
+          if (samePage && a.hash === '#' + activeId) {
             a.setAttribute('aria-current', 'true');
           } else {
             a.removeAttribute('aria-current');
@@ -101,12 +119,20 @@
       }
     }
 
+    function onResize() {
+      measure();
+      onScroll();
+    }
+
+    measure();
     global.addEventListener('scroll', onScroll, { passive: true });
-    global.addEventListener('resize', onScroll, { passive: true });
+    global.addEventListener('resize', onResize, { passive: true });
+    global.addEventListener('load', onResize, { once: true });
     update();
     cleanups.push(function () {
       global.removeEventListener('scroll', onScroll);
-      global.removeEventListener('resize', onScroll);
+      global.removeEventListener('resize', onResize);
+      global.removeEventListener('load', onResize);
     });
 
     /* 4. Optional lazy-loaded Lenis smooth scroll (off by default in config.js) */

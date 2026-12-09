@@ -28,9 +28,9 @@
       var userPaused = SiteAnim.isReducedMotion();
       var hovered = false;
       var focused = false;
+      var inView = true;
       var intervalMs = parseInt(root.getAttribute('data-carousel-autoplay'), 10) || cfg.autoplayMs;
-      var lastTick = performance.now();
-      var rafId = null;
+      var timerId = null;
 
       /* Build pagination dots */
       var dots = [];
@@ -58,10 +58,26 @@
         });
       }
 
+      function stopTimer() {
+        if (timerId) {
+          global.clearTimeout(timerId);
+          timerId = null;
+        }
+      }
+
+      function scheduleNext() {
+        stopTimer();
+        if (!userPaused && !hovered && !focused && inView && !document.hidden && intervalMs > 0) {
+          timerId = global.setTimeout(function () {
+            goTo(index + 1);
+          }, intervalMs);
+        }
+      }
+
       function goTo(nextIdx) {
         index = (nextIdx + slides.length) % slides.length;
-        lastTick = performance.now();
         render();
+        scheduleNext();
       }
 
       function syncPauseUi() {
@@ -70,23 +86,12 @@
         pauseBtn.textContent = userPaused ? 'Play' : 'Pause';
       }
 
-      function loop(now) {
-        if (!userPaused && !hovered && !focused && intervalMs > 0) {
-          if (now - lastTick >= intervalMs) {
-            goTo(index + 1);
-          }
-        } else {
-          lastTick = now;
-        }
-        rafId = global.requestAnimationFrame(loop);
-      }
-
       function onPrev() { goTo(index - 1); }
       function onNext() { goTo(index + 1); }
       function onPauseClick() {
         userPaused = !userPaused;
-        lastTick = performance.now();
         syncPauseUi();
+        scheduleNext();
       }
       function onKeyDown(e) {
         if (e.key === 'ArrowLeft') { e.preventDefault(); onPrev(); }
@@ -105,14 +110,28 @@
         }
       }
 
-      function onMouseEnter() { hovered = true; }
-      function onMouseLeave() { hovered = false; lastTick = performance.now(); }
-      function onFocusIn() { focused = true; }
+      function onMouseEnter() { hovered = true; stopTimer(); }
+      function onMouseLeave() { hovered = false; scheduleNext(); }
+      function onFocusIn() { focused = true; stopTimer(); }
       function onFocusOut() {
         if (!root.contains(document.activeElement)) {
           focused = false;
-          lastTick = performance.now();
+          scheduleNext();
         }
+      }
+      function onVisibility() {
+        if (document.hidden) { stopTimer(); } else { scheduleNext(); }
+      }
+
+      var io = null;
+      if ('IntersectionObserver' in global) {
+        io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            inView = entry.isIntersecting;
+            if (inView) { scheduleNext(); } else { stopTimer(); }
+          });
+        }, { threshold: 0.05 });
+        io.observe(root);
       }
 
       if (prevBtn) { prevBtn.addEventListener('click', onPrev); }
@@ -123,17 +142,17 @@
       root.addEventListener('mouseleave', onMouseLeave);
       root.addEventListener('focusin', onFocusIn);
       root.addEventListener('focusout', onFocusOut);
-      track.addEventListener('pointerdown', onPointerDown);
-      track.addEventListener('pointerup', onPointerUp);
+      track.addEventListener('pointerdown', onPointerDown, { passive: true });
+      track.addEventListener('pointerup', onPointerUp, { passive: true });
+      document.addEventListener('visibilitychange', onVisibility);
 
       render();
       syncPauseUi();
-      if (!SiteAnim.isReducedMotion()) {
-        rafId = global.requestAnimationFrame(loop);
-      }
+      scheduleNext();
 
       SiteAnim.registerCleanup(function () {
-        if (rafId) { global.cancelAnimationFrame(rafId); }
+        stopTimer();
+        if (io) { io.disconnect(); }
         if (prevBtn) { prevBtn.removeEventListener('click', onPrev); }
         if (nextBtn) { nextBtn.removeEventListener('click', onNext); }
         if (pauseBtn) { pauseBtn.removeEventListener('click', onPauseClick); }
@@ -144,6 +163,7 @@
         root.removeEventListener('focusout', onFocusOut);
         track.removeEventListener('pointerdown', onPointerDown);
         track.removeEventListener('pointerup', onPointerUp);
+        document.removeEventListener('visibilitychange', onVisibility);
       });
     });
   };

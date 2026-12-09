@@ -27,10 +27,11 @@
     var inView = true;
     var rafId = null;
     var nodes = [];
+    var cachedColors = { primary: '#4338CA', accent: '#0F766E' };
 
-    function getColors() {
+    function refreshColors() {
       var styles = global.getComputedStyle(document.documentElement);
-      return {
+      cachedColors = {
         primary: (styles.getPropertyValue('--primary') || '#4338CA').trim(),
         accent: (styles.getPropertyValue('--accent') || '#0F766E').trim()
       };
@@ -43,6 +44,7 @@
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      refreshColors();
     }
 
     function seedNodes() {
@@ -66,7 +68,7 @@
         return;
       }
       ctx.clearRect(0, 0, width, height);
-      var colors = getColors();
+      var colors = cachedColors;
 
       for (var i = 0; i < nodes.length; i++) {
         var a = nodes[i];
@@ -131,6 +133,15 @@
     function onResize() { resize(); }
     function onVisibility() { if (document.hidden) { stop(); } else { start(); } }
 
+    var themeMo = null;
+    if ('MutationObserver' in global) {
+      themeMo = new MutationObserver(refreshColors);
+      themeMo.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme', 'data-brand']
+      });
+    }
+
     global.addEventListener('resize', onResize, { passive: true });
     document.addEventListener('visibilitychange', onVisibility);
     start();
@@ -138,6 +149,7 @@
     SiteAnim.registerCleanup(function () {
       stop();
       if (io) { io.disconnect(); }
+      if (themeMo) { themeMo.disconnect(); }
       global.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);
     });

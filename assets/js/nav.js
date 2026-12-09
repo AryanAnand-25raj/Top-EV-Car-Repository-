@@ -28,8 +28,8 @@
     this.pill.classList.add('is-ready');
   };
   Spring.prototype.render = function () {
-    this.pill.style.width = Math.max(this.w, 0) + 'px';
-    this.pill.style.transform = 'translateX(' + this.x + 'px)';
+    this.pill.style.width = Math.max(this.w, 0).toFixed(2) + 'px';
+    this.pill.style.transform = 'translate3d(' + this.x.toFixed(2) + 'px, 0, 0)';
   };
   Spring.prototype.run = function () {
     var self = this;
@@ -61,21 +61,24 @@
   /* Only links that point to a section on this page take part in scroll-spy */
   var sections = [];
   allLinks.forEach(function (a) {
+    var hrefAttr = a.getAttribute('href') || '';
     var hash = a.hash;
-    var samePage = a.pathname === window.location.pathname ||
-                   (a.getAttribute('href').charAt(0) === '#');
+    var samePage = hrefAttr.charAt(0) === '#' || a.pathname === window.location.pathname;
     if (hash && samePage) {
       var el = document.getElementById(hash.slice(1));
       if (el && !sections.some(function (s) { return s.id === el.id; })) { sections.push(el); }
     }
   });
 
+  var isBrandPage = document.documentElement.hasAttribute('data-brand');
   var currentId = null;
   function setActive(id, instant) {
     if (id === currentId && !instant) { return; }
     currentId = id;
     allLinks.forEach(function (a) {
-      var on = a.hash === '#' + id && sections.some(function (s) { return s.id === id; });
+      var hrefAttr = a.getAttribute('href') || '';
+      var isCarsTarget = isBrandPage && !sections.length && hrefAttr.slice(-5) === '#cars';
+      var on = isCarsTarget || (a.hash === '#' + id && sections.some(function (s) { return s.id === id; }));
       if (on) { a.setAttribute('aria-current', 'true'); } else { a.removeAttribute('aria-current'); }
     });
     springs.forEach(function (sp) {
@@ -116,11 +119,21 @@
       var active = sp.links.filter(function (a) { return a.getAttribute('aria-current') === 'true'; })[0];
       sp.target(active, true);
     });
-  });
+  }, { passive: true });
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(function () { if (currentId) { setActive(currentId, true); } });
+    document.fonts.ready.then(function () {
+      if (currentId) {
+        setActive(currentId, true);
+      } else if (isBrandPage) {
+        setActive('cars', true);
+      }
+    });
   }
 
   spy();
-  if (!currentId && sections.length) { setActive(sections[0].id, true); }
+  if (!currentId && sections.length) {
+    setActive(sections[0].id, true);
+  } else if (!currentId && isBrandPage) {
+    setActive('cars', true);
+  }
 })();

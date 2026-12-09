@@ -27,11 +27,11 @@
     }
 
     if (preloader) {
-      if (!cfg.enabled || SiteAnim.isReducedMotion() || document.readyState === 'complete') {
-        dismissPreloader();
+      if (!cfg.enabled || SiteAnim.isReducedMotion() || document.readyState !== 'loading') {
+        global.requestAnimationFrame(dismissPreloader);
       } else {
-        global.addEventListener('load', dismissPreloader, { once: true });
-        maxTimer = global.setTimeout(dismissPreloader, cfg.maxDurationMs);
+        document.addEventListener('DOMContentLoaded', dismissPreloader, { once: true });
+        maxTimer = global.setTimeout(dismissPreloader, Math.min(cfg.maxDurationMs, 350));
       }
     }
 
@@ -55,7 +55,7 @@
     });
 
     SiteAnim.registerCleanup(function () {
-      global.removeEventListener('load', dismissPreloader);
+      document.removeEventListener('DOMContentLoaded', dismissPreloader);
       global.clearTimeout(maxTimer);
       global.clearTimeout(removeTimer);
     });
