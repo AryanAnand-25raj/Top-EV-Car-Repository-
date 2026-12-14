@@ -30,7 +30,7 @@ html.theme-transition .modal-dialog {
 /* 1. Scroll-reveal ([data-reveal]) */
 .js [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 10px, 0);
+  transform: translate3d(0, 16px, 0);
   transition: opacity var(--anim-reveal) var(--anim-ease) var(--stagger, 0ms),
               transform var(--anim-reveal) var(--anim-ease) var(--stagger, 0ms);
 }
@@ -38,6 +38,40 @@ html.theme-transition .modal-dialog {
 .js [data-reveal].is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
+}
+
+/* Section progression gives long editorial pages a clear sense of pace.
+   Classes are added only when IntersectionObserver is available, so content
+   remains fully visible as a graceful fallback. */
+.js .scroll-section .section-header {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+  transition: opacity 520ms var(--anim-ease), transform 520ms var(--anim-ease);
+}
+
+.js .scroll-section.has-entered .section-header {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.section-header::after {
+  content: "";
+  display: block;
+  width: clamp(2.5rem, 6vw, 4.5rem);
+  height: 2px;
+  margin-top: var(--space-3);
+  background-color: var(--primary);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 620ms var(--anim-ease) 80ms;
+}
+
+.scroll-section.has-entered .section-header::after {
+  transform: scaleX(1);
+}
+
+.scroll-section.is-in-view .section-header h2 {
+  color: var(--text);
 }
 
 .js [data-tilt].is-visible {
@@ -792,9 +826,14 @@ body.page-is-leaving main {
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .js [data-reveal],
-  .js [data-split-text] .split-word {
+  .js [data-split-text] .split-word,
+  .js .scroll-section .section-header {
     opacity: 1;
     transform: none;
+    transition: none;
+  }
+  .section-header::after {
+    transform: scaleX(1);
     transition: none;
   }
   .site-preloader,
