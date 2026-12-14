@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Web Platform APIs &amp; Modern Browser Features Lab</title>
+  <meta name="description" content="Interactive production-grade showcase implementing Baseline 2025/2026 browser APIs, Navigation API, View Transitions, Popovers, Web Components, WebGPU, WebXR, Built-in AI, OPFS, Cookie Store, and the 149 MDN Web APIs inventory." />
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml" />
+  <script>try{var t=localStorage.getItem('wp-theme');var isDark=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',isDark);document.documentElement.setAttribute('data-theme',isDark?'dark':'light');var a=localStorage.getItem('wp-accent');if(a==='terracotta'||a==='cobalt'||a==='mono'||a==='teal')document.documentElement.setAttribute('data-accent',a);}catch(e){}</script>
+  <script>
+    window.tailwind = {
+      config: {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              page: 'var(--bg-page)',
+              surface: 'var(--bg-surface)',
+              subtle: 'var(--bg-subtle)',
+              ink: 'var(--text-ink)',
+              'ink-muted': 'var(--text-ink-muted)',
+              'ink-faint': 'var(--text-ink-faint)',
+              line: 'var(--border-line)',
+              'line-strong': 'var(--border-line-strong)',
+              accent: 'var(--bg-accent)',
+              'accent-hover': 'var(--bg-accent-hover)',
+              'on-accent': 'var(--text-on-accent)'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script type="speculationrules">
+  {
+    "prefetch": [
+      {
+        "source": "list",
+        "urls": ["home.html", "tata-motors.html"]
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap" />
+  <link rel="stylesheet" href="assets/css/web-platform.css" />
+</head>
+<body class="bg-page text-ink">
+  <a class="skip-link" href="#main">Skip to main content</a>
+  <div id="aria-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="wp-topbar bg-surface border-b border-line dark:shadow-none">
+    <div class="wp-container wp-topbar-inner">
+      <a class="wp-brand" href="#overview">
+        <span class="wp-brand-mark" aria-hidden="true">WP</span>
+        <span>Web Platform Lab</span>
+      </a>
+      <nav aria-label="Primary sections">
+        <ul class="wp-nav-links" id="wp-nav-links">
+          <li><a href="#overview" data-route="overview" aria-current="true">Dashboard</a></li>
+          <li><a href="#routing" data-route="routing">Routing</a></li>
+          <li><a href="#ui-motion" data-route="ui-motion">UI &amp; Motion</a></li>
+          <li><a href="#graphics-ai" data-route="graphics-ai">Graphics &amp; AI</a></li>
+          <li><a href="#network-media" data-route="network-media">Network</a></li>
+          <li><a href="#storage-security" data-route="storage-security">Storage &amp; Security</a></li>
+          <li><a href="#inventory" data-route="inventory">149 APIs</a></li>
+        </ul>
+      </nav>
+      <div class="wp-topbar-actions">
+        <span class="wp-badge wp-badge--neutral" id="wp-scroll-readout" aria-live="off">0%</span>
+        <label for="wp-accent-select" class="visually-hidden">Brand accent</label>
+        <select id="wp-accent-select" class="wp-select bg-subtle border-line-strong text-ink" aria-label="Accent color theme">
+          <option value="teal">Forest Teal</option>
+          <option value="terracotta">Warm Terracotta</option>
+          <option value="cobalt">Classic Cobalt</option>
+          <option value="mono">Pure Monochrome</option>
+        </select>
+        <button type="button" class="wp-btn" id="wp-theme-toggle" aria-pressed="false" aria-label="Toggle light/dark mode">Dark Mode</button>
+        <div class="sound-control">
+          <button class="wp-btn sound-icon-btn" id="ui-sound-toggle" type="button" aria-label="Sound on/off" aria-pressed="true" data-sound="toggle">
+            <svg class="icon-sound-on" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            <svg class="icon-sound-off" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>
+          </button>
+          <button class="wp-btn sound-vol-btn" id="ui-sound-vol-btn" type="button" aria-label="Sound volume" aria-expanded="false" aria-controls="sound-popover" data-sound="none">&#9662;</button>
+          <div class="sound-popover" id="sound-popover" hidden>
+            <label class="sound-popover-label" for="sound-volume-slider"><span>Volume</span><span id="sound-volume-value">75%</span></label>
+            <input type="range" id="sound-volume-slider" min="0.1" max="1" step="0.05" value="0.75" />
+            <label class="sound-popover-label" for="sound-profile-select">Sound Style</label>
+            <select id="sound-profile-select" class="sound-profile-select" data-sound="none">
+              <option value="automotive">Automotive Tactile</option>
+              <option value="ev-chime">EV Harmonic Chime</option>
+              <option value="mechanical">Mechanical Switch</option>
+              <option value="studio">Studio Soft Tap</option>
+            </select>
+          </div>
+        </div>
+        <a class="wp-btn" href="home.html">EV Directory</a>
+      </div>
+    </div>
+    <div class="wp-scroll-strip" aria-hidden="true">
+      <div class="wp-scroll-strip-fill" id="wp-scroll-fill"></div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero + Live Browser Capability & Baseline Summary Dashboard -->
+    <section class="wp-hero" id="overview" aria-labelledby="hero-heading">
+      <div class="wp-container">
+        <span class="wp-eyebrow">Baseline 2025 &bull; Baseline 2026 &bull; Late-2026 Platform Lab</span>
+        <h1 id="hero-heading" class="tracking-tight text-ink">Web Platform APIs &amp; Modern Browser Workbench</h1>
+        <p class="wp-lead">
+          Live interactive testbed covering Navigation API routing, View Transitions, Popover &amp; Invoker Commands, Scoped Custom Element Registries, CSS scroll-driven &amp; WAAPI motion, EditContext, WebGPU/WebGL 2, WebXR, Chrome Built-in AI, <code>fetchLater()</code>, WebSockets/bfcache, ES module Workers, <code>scheduler.yield()</code>, OPFS, Cookie Store, Passkeys, Trusted Types, and all 149 MDN Web APIs.
+        </p>
+
+        <div class="wp-stats-grid" id="wp-dashboard-stats" aria-label="Browser capability summary">
+          <div class="wp-stat-card">
+            <span class="wp-stat-val" id="stat-supported">--</span>
+            <span class="wp-stat-label">Supported out of 149 MDN APIs</span>
+          </div>
+          <div class="wp-stat-card">
+            <span class="wp-stat-val" id="stat-fallbacks">--</span>
+            <span class="wp-stat-label">Core lab modules on fallback</span>
+          </div>
+          <div class="wp-stat-card">
+            <span class="wp-stat-val" id="stat-lcp">--</span>
+            <span class="wp-stat-label">Largest Contentful Paint (LCP)</span>
+          </div>
+          <div class="wp-stat-card">
+            <span class="wp-stat-val" id="stat-hw">--</span>
+            <span class="wp-stat-label">Threads / Memory / Secure Context</span>
+          </div>
+        </div>
+
+        <div class="wp-btn-row" role="group" aria-label="Baseline readiness probes">
+          <button type="button" class="wp-btn wp-btn-primary" id="btn-run-probes">Re-run All Platform Probes</button>
+          <button type="button" class="wp-btn" id="btn-lcp-read">Read LCP &amp; Resource Telemetry</button>
+          <button type="button" class="wp-btn" id="btn-audit-json">Copy Capability Report JSON</button>
+        </div>
+        <pre class="wp-log" id="log-dashboard" aria-live="polite">Initializing live browser capability probes...</pre>
+      </div>
+    </section>
+
+    <!-- Section 1: Navigation, Routing, Speculation Rules & View Transitions -->
+    <section class="wp-section" id="routing" aria-labelledby="routing-heading">
+      <div class="wp-container">
+        <span class="wp-eyebrow">1. Navigation, Routing &amp; Transitions</span>
+        <h2 id="routing-heading">SPA Navigation API, View Transitions &amp; Speculation Rules</h2>
+        <div class="wp-grid">
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>Navigation API SPA Router</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-nav-api">Checking...</span>
+            </div>
+            <p class="wp-note">Captures route links, same-document form submits via <code>NavigateEvent.formData</code>, and deferred <code>event.scroll()</code> with History API fallback.</p>
+            <div class="wp-btn-row">
+              <a class="wp-btn" href="#routing?tab=specs" data-spa-route="specs">Route: Specs</a>
+              <a class="wp-btn" href="#routing?tab=timeline" data-spa-route="timeline">Route: Timeline</a>
+              <a class="wp-btn" href="#routing?tab=activation" data-spa-route="activation">Route: Activation</a>
+            </div>
+            <form id="spa-route-form" action="#routing" method="get" class="wp-btn-row">
+              <label for="spa-note-input" class="visually-hidden">SPA route note</label>
+              <input id="spa-note-input" name="note" class="wp-input" type="text" value="Baseline 2026 route payload" />
+              <button type="submit" class="wp-btn wp-btn-primary">Intercept Submit</button>
+            </form>
+            <pre class="wp-log" id="log-navigation">Ready for Navigation API interception or pushState fallback.</pre>
+          </article>
+
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>View Transition API &amp; Named Morph</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-vt-api">Checking...</span>
+            </div>
+            <p class="wp-note">Morphs elements with <code>view-transition-class: wp-card-morph</code> and circular <code>clip-path</code> WAAPI reveals (reduced-motion safe, zero <code>display: contents</code>).</p>
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn wp-btn-primary" id="btn-vt-toggle">Morph Layout State</button>
+              <button type="button" class="wp-btn" id="btn-vt-circle">Circular Clip Reveal</button>
+            </div>
+            <div class="wp-morph-grid" id="vt-morph-grid">
+              <div class="wp-morph-tile wp-morph-tile--a"><strong>Baseline 2025</strong><div class="wp-note">Same-doc VT (Oct 2025)</div></div>
+              <div class="wp-morph-tile wp-morph-tile--b"><strong>Baseline 2026</strong><div class="wp-note">Navigation API (Jan 2026)</div></div>
+              <div class="wp-morph-tile wp-morph-tile--c"><strong>Cross-Doc VT</strong><div class="wp-note">@view-transition auto</div></div>
+            </div>
+            <pre class="wp-log" id="log-vt">Waiting for transition trigger...</pre>
+          </article>
+
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>Speculation Rules API</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-speculation">Checking...</span>
+            </div>
+            <p class="wp-note">Embedded <code>&lt;script type="speculationrules"&gt;</code> prefetches <code>home.html</code> and <code>tata-motors.html</code> on supporting engines without extra JS.</p>
+            <button type="button" class="wp-btn" id="btn-spec-inspect">Inspect Live Speculation Rules</button>
+            <pre class="wp-log" id="log-speculation">Click Inspect to view active rule status &amp; deliveryType metrics.</pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Declarative UI, Component Isolation & Motion -->
+    <section class="wp-section wp-section-alt" id="ui-motion" aria-labelledby="ui-heading">
+      <div class="wp-container">
+        <span class="wp-eyebrow">2. Declarative UI, Components &amp; Motion</span>
+        <h2 id="ui-heading">Popovers, Invoker Commands, Web Components, Motion &amp; EditContext</h2>
+        <div class="wp-grid">
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>Popover API &amp; Invoker Commands</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-popover">Checking...</span>
+            </div>
+            <p class="wp-note">Uses <code>popover="auto" | "hint" | "manual"</code> and Invoker Commands (<code>command</code>/<code>commandfor</code>) with <code>popovertarget</code> fallback.</p>
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn wp-btn-primary" popovertarget="pop-auto" popovertargetaction="toggle" commandfor="pop-auto" command="toggle-popover">Auto Popover</button>
+              <button type="button" class="wp-btn" popovertarget="pop-hint" popovertargetaction="toggle" commandfor="pop-hint" command="toggle-popover">Hint Tooltip</button>
+              <button type="button" class="wp-btn" popovertarget="pop-manual" popovertargetaction="toggle" commandfor="pop-manual" command="toggle-popover">Manual Panel</button>
+              <button type="button" class="wp-btn" id="btn-open-dialog" commandfor="wp-demo-dialog" command="show-modal">Open &lt;dialog&gt;</button>
+            </div>
+            <pre class="wp-log" id="log-popover">Interact with popovers or dialog to inspect ToggleEvent.oldState / newState.</pre>
+
+            <div id="pop-auto" popover="auto">
+              <h4>Auto Popover (Top Layer)</h4>
+              <p class="wp-note">Supports light dismiss (Esc or outside click) and closes other non-nested auto popovers.</p>
+            </div>
+            <div id="pop-hint" popover="hint">
+              <h4>Hint Popover (Chrome 133+)</h4>
+              <p class="wp-note">Preserves active auto popovers while showing non-modal hint content.</p>
+            </div>
+            <div id="pop-manual" popover="manual">
+              <h4>Manual Popover</h4>
+              <p class="wp-note">Stays open until explicitly dismissed via button or JS.</p>
+              <button type="button" class="wp-btn wp-btn-primary" popovertarget="pop-manual" popovertargetaction="hide" commandfor="pop-manual" command="hide-popover">Close Manual Popover</button>
+            </div>
+            <dialog id="wp-demo-dialog" aria-labelledby="wp-dialog-title">
+              <h4 id="wp-dialog-title">Declarative Modal Dialog</h4>
+              <p class="wp-note">Triggered via Invoker Commands (<code>command="show-modal"</code>) with clean JS fallback.</p>
+              <button type="button" class="wp-btn wp-btn-primary" id="btn-close-dialog" commandfor="wp-demo-dialog" command="close">Close Dialog</button>
+            </dialog>
+          </article>
+
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>Web Components &amp; Scoped Registries</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-webcomponents">Checking...</span>
+            </div>
+            <p class="wp-note">Custom <code>&lt;wp-baseline-card&gt;</code> element using Shadow DOM, <code>&lt;template&gt;</code>, <code>&lt;slot&gt;</code>, <code>CustomStateSet</code>, and Scoped CustomElementRegistry.</p>
+            <template id="wp-card-template">
+              <div class="wc-box">
+                <strong class="wc-title"><slot name="title">Shadow Component</slot></strong>
+                <div class="wc-body"><slot>Encapsulated slot content</slot></div>
+              </div>
+            </template>
+            <wp-baseline-card id="wc-demo-card" status="active">
+              <span slot="title">&lt;wp-baseline-card&gt; Live Instance</span>
+              <span>Shadow DOM + &lt;slot&gt; projected content cleanly isolated.</span>
+            </wp-baseline-card>
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn" id="btn-wc-toggle-state">Toggle CustomStateSet</button>
+              <button type="button" class="wp-btn" id="btn-wc-scoped">Test Scoped Registry</button>
+            </div>
+            <pre class="wp-log" id="log-webcomponents">Waiting for CustomStateSet or Scoped CustomElementRegistry check...</pre>
+          </article>
+
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>WAAPI, Scroll-Driven &amp; CSS Math</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-motion">Checking...</span>
+            </div>
+            <p class="wp-note">CSS <code>scroll()</code>/<code>view()</code> timelines paired with <code>element.animate()</code> and CSS typed arithmetic (<code>abs()</code>/<code>sign()</code>).</p>
+            <div class="wp-motion-stage">
+              <div class="wp-motion-box" id="waapi-target">WAAPI</div>
+              <div class="wp-math-bar" aria-label="CSS abs and sign calculated bar"></div>
+            </div>
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn wp-btn-primary" id="btn-waapi-play">Play / Pulse</button>
+              <button type="button" class="wp-btn" id="btn-waapi-reverse">Reverse</button>
+              <button type="button" class="wp-btn" id="btn-waapi-speed">2x Speed</button>
+            </div>
+            <pre class="wp-log" id="log-motion">Ready to run Web Animations API controls.</pre>
+          </article>
+
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>EditContext API Rich Text Pad</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-editcontext">Checking...</span>
+            </div>
+            <p class="wp-note">Uses native <code>new EditContext()</code> when supported (Chromium 121+), with <code>contenteditable</code> + <code>beforeinput</code> fallback on Firefox/Safari.</p>
+            <div id="edit-pad" class="wp-edit-pad" tabindex="0" role="textbox" aria-multiline="true" aria-label="EditContext rich text pad">Type here to test native IME &amp; textupdate events...</div>
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn" id="btn-edit-detach">Detach editContext = null</button>
+              <button type="button" class="wp-btn" id="btn-edit-reattach">Reattach Pad</button>
+            </div>
+            <pre class="wp-log" id="log-editcontext">Waiting for input in the text pad...</pre>
+          </article>
+
+          <article class="wp-card wp-card--span wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>Choosing the Right Approach or Library</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-scroll-guide">Checking...</span>
+            </div>
+            <p class="wp-note">Match your motion requirement to the lightest native primitive first, stepping up to compositor timelines, custom <code>rAF</code> loops, or GSAP ScrollTrigger only when needed.</p>
+            <div class="wp-table-wrap">
+              <table class="wp-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Approach / Tool</th>
+                    <th scope="col">Mechanism</th>
+                    <th scope="col">Best Use Case</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>IntersectionObserver</strong></td>
+                    <td>Fires callback when visibility crosses a threshold</td>
+                    <td>Fade-ins, slide-ups, lazy animations, staggered card grids</td>
+                  </tr>
+                  <tr>
+                    <td><strong>WAAPI (ViewTimeline / ScrollTimeline)</strong></td>
+                    <td>Native compositor-thread timeline linked to scroll</td>
+                    <td>Progress bars, scroll-scrubbed scales, rotations, and clip-path reveals</td>
+                  </tr>
+                  <tr>
+                    <td><strong>scroll + requestAnimationFrame</strong></td>
+                    <td>Syncs custom JS math to the browser's repaint cycle</td>
+                    <td>Scroll-direction headers, custom parallax, canvas/WebGL camera scrubbing</td>
+                  </tr>
+                  <tr>
+                    <td><strong>GSAP (ScrollTrigger)</strong></td>
+                    <td>External JS animation engine with pinning &amp; scrubbing</td>
+                    <td>Complex timelines, pinned horizontal scroll sections, SVG morphing</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="wp-btn-row" role="group" aria-label="Compare animation patterns">
+              <button type="button" class="wp-btn wp-btn-primary" data-approach="io">Pattern: IntersectionObserver</button>
+              <button type="button" class="wp-btn" data-approach="waapi">Pattern: WAAPI ScrollTimeline</button>
+              <button type="button" class="wp-btn" data-approach="raf">Pattern: scroll + rAF</button>
+              <button type="button" class="wp-btn" data-approach="gsap">Pattern: GSAP ScrollTrigger</button>
+            </div>
+            <div class="wp-btn-row" role="group" aria-label="Scroll demo controls">
+              <button type="button" class="wp-btn" id="btn-scrub-scroll">Scroll Demo Box</button>
+              <span class="wp-badge wp-badge--neutral" id="wp-scrub-pct">Scrub: 0%</span>
+            </div>
+            <div class="wp-scrub-stage">
+              <div class="wp-scrub-bar" id="wp-scrub-bar"></div>
+              <div class="wp-scrub-box" id="wp-scrub-box" tabindex="0" aria-label="Scrollable timeline scrub container">
+                <strong>Scroll inside this box</strong> to drive the bar above with native <code>ScrollTimeline</code> (compositor thread) or <code>scroll + requestAnimationFrame</code> fallback.
+                <div class="wp-scrub-spacer">Keep scrolling down inside this preview container to observe smooth scrub progress from 0% to 100%.</div>
+              </div>
+            </div>
+            <pre class="wp-log" id="log-motion-guide">Select an approach above or scroll the preview box to compare execution.</pre>
+          </article>
+
+          <article class="wp-card wp-card--span wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>Key Performance &amp; Accessibility Rules</h3>
+              <span class="wp-badge wp-badge--ok" id="badge-a11y-perf">Compositor-Only + Reduced Motion Ready</span>
+            </div>
+            <div class="wp-table-wrap">
+              <table class="wp-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Rule</th>
+                    <th scope="col">Enforcement in This Site</th>
+                    <th scope="col">Live Browser State</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Animate compositor properties only</strong></td>
+                    <td>Animations stick strictly to <code>transform</code> (translate, scale, rotate), <code>opacity</code>, and <code>clip-path</code> (including spring pill &amp; View Transition reveals) — avoiding per-frame <code>top</code>, <code>left</code>, <code>width</code>, or <code>height</code> layout recalculations.</td>
+                    <td><span class="wp-badge wp-badge--ok">0 Layout Animations</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Respect motion preferences</strong></td>
+                    <td>Checks <code>window.matchMedia("(prefers-reduced-motion: reduce)").matches</code> in JS alongside <code>@media (prefers-reduced-motion: reduce)</code> in CSS to disable large translations, loops, and parallax shifts.</td>
+                    <td><span class="wp-badge wp-badge--neutral" id="badge-rm-live">Reduced Motion: Off</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Graphics, Spatial Web & On-Device AI -->
+    <section class="wp-section" id="graphics-ai" aria-labelledby="graphics-heading">
+      <div class="wp-container">
+        <span class="wp-eyebrow">3. Graphics, Spatial Web &amp; On-Device AI</span>
+        <h2 id="graphics-heading">WebGPU / WebGL 2 Pipeline, WebXR &amp; Chrome Built-in AI</h2>
+        <div class="wp-grid">
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>WebGPU Scene (WebGL 2 / 2D Fallback)</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-webgpu">Checking...</span>
+            </div>
+            <canvas id="gpu-canvas" class="wp-canvas" width="480" height="220" aria-label="Interactive GPU geometry canvas"></canvas>
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn wp-btn-primary" id="btn-gpu-toggle">Pause / Resume Render</button>
+              <button type="button" class="wp-btn" id="btn-gpu-info">Inspect Adapter</button>
+            </div>
+            <pre class="wp-log" id="log-webgpu">Probing navigator.gpu and WebGL 2 availability...</pre>
+          </article>
+
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>WebXR Device API</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-webxr">Checking...</span>
+            </div>
+            <p class="wp-note">Probes <code>navigator.xr</code> (<code>inline</code>, <code>immersive-vr</code>, <code>immersive-ar</code>), flags legacy <code>getVRDisplays()</code> deprecation, and tests inline pose tracking.</p>
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn wp-btn-primary" id="btn-xr-probe">Probe XR Hardware</button>
+              <button type="button" class="wp-btn" id="btn-xr-inline">Start Inline Session Check</button>
+            </div>
+            <pre class="wp-log" id="log-webxr">Click Probe XR Hardware to inspect WebXR modules &amp; session support.</pre>
+          </article>
+
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>Built-in AI (Prompt, Summarizer, Writer, Translator)</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-ai">Checking...</span>
+            </div>
+            <label for="ai-input" class="visually-hidden">Text for built-in AI tools</label>
+            <textarea id="ai-input" class="wp-textarea">WebGPU and Navigation API reached broad cross-browser milestones across 2025 and 2026 while progressive enhancements retain graceful fallbacks.</textarea>
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn wp-btn-primary" id="btn-ai-prompt">Prompt API</button>
+              <button type="button" class="wp-btn" id="btn-ai-summarize">Summarize</button>
+              <button type="button" class="wp-btn" id="btn-ai-rewrite">Rewrite</button>
+              <button type="button" class="wp-btn" id="btn-ai-translate">Detect &amp; Translate</button>
+            </div>
+            <pre class="wp-log" id="log-ai">Probing Chrome Built-in AI and WebNN readiness...</pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Networking, Concurrency & Real-Time Media -->
+    <section class="wp-section wp-section-alt" id="network-media" aria-labelledby="network-heading">
+      <div class="wp-container">
+        <span class="wp-eyebrow">4. Networking, Concurrency &amp; Real-Time Media</span>
+        <h2 id="network-heading">Fetch, fetchLater(), WebSockets, Module Workers &amp; Task Scheduling</h2>
+        <div class="wp-grid">
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>Fetch, fetchLater(), URL &amp; URLPattern</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-fetch">Checking...</span>
+            </div>
+            <p class="wp-note">Tests live JSON fetching, deferred exit beacons via <code>fetchLater()</code> (with <code>sendBeacon</code> fallback), and <code>URLPattern</code> route parsing.</p>
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn wp-btn-primary" id="btn-fetch-run">Run Fetch &amp; URLPattern</button>
+              <button type="button" class="wp-btn" id="btn-fetch-later">Queue fetchLater() Beacon</button>
+            </div>
+            <pre class="wp-log" id="log-fetch">Click Run Fetch &amp; URLPattern to test same-origin assets and route matching.</pre>
+          </article>
+
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>WebSockets &amp; bfcache Lifecycle</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-ws">Checking...</span>
+            </div>
+            <p class="wp-note">Manages socket lifecycle and closes active sockets cleanly inside <code>pagehide</code> so back/forward cache (bfcache) stays eligible.</p>
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn wp-btn-primary" id="btn-ws-test">Test Socket Lifecycle</button>
+              <button type="button" class="wp-btn" id="btn-ws-close">Close Socket Cleanly</button>
+            </div>
+            <pre class="wp-log" id="log-ws">No open WebSocket holding bfcache locks.</pre>
+          </article>
+
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>ES Module Web Worker &amp; scheduler.yield()</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-worker">Checking...</span>
+            </div>
+            <p class="wp-note">Executes prime + SHA-256 work inside an ES module Worker (<code>Uint8Array</code> hex/base64) and compares <code>scheduler.yield()</code> task chunking.</p>
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn wp-btn-primary" id="btn-worker-run">Run Module Worker</button>
+              <button type="button" class="wp-btn" id="btn-scheduler-yield">Run scheduler.yield() Task</button>
+            </div>
+            <pre class="wp-log" id="log-worker">Worker idle. Ready for off-thread benchmark.</pre>
+          </article>
+
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>WebTransport, WebCodecs &amp; WebRTC</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-realtime">Checking...</span>
+            </div>
+            <p class="wp-note">Live capability checks for HTTP/3 QUIC streams (<code>WebTransport</code>), hardware codecs (<code>VideoDecoder</code> AV1/H.264), and <code>RTCPeerConnection</code>.</p>
+            <button type="button" class="wp-btn wp-btn-primary" id="btn-media-diag">Run Real-Time Diagnostics</button>
+            <pre class="wp-log" id="log-media">Click to probe WebTransport, WebCodecs, and WebRTC stack.</pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Client-Side Storage, PWA, Device & Security -->
+    <section class="wp-section" id="storage-security" aria-labelledby="storage-heading">
+      <div class="wp-container">
+        <span class="wp-eyebrow">5. Client-Side Storage, PWA Utilities &amp; Security</span>
+        <h2 id="storage-heading">OPFS, IndexedDB, Cookie Store, Passkeys &amp; DOM XSS Guards</h2>
+        <div class="wp-grid">
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>OPFS, IndexedDB &amp; Cookie Store API</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-storage">Checking...</span>
+            </div>
+            <label for="storage-note-input" class="visually-hidden">Persistence note</label>
+            <input id="storage-note-input" class="wp-input" type="text" value="Baseline 2026 local-first persistence note" />
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn wp-btn-primary" id="btn-opfs-save">Write OPFS File</button>
+              <button type="button" class="wp-btn" id="btn-idb-save">Save IndexedDB</button>
+              <button type="button" class="wp-btn" id="btn-cookie-set">Test CookieStore</button>
+            </div>
+            <pre class="wp-log" id="log-storage">Ready to benchmark OPFS, IndexedDB, localStorage, and Cookie Store API.</pre>
+          </article>
+
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>PWA, Device Utilities &amp; Observers</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-pwa">Checking...</span>
+            </div>
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn" id="btn-sw-check">Service Worker</button>
+              <button type="button" class="wp-btn" id="btn-clip-copy">Clipboard Copy</button>
+              <button type="button" class="wp-btn" id="btn-fullscreen">Fullscreen</button>
+              <button type="button" class="wp-btn" id="btn-wakelock">Wake Lock</button>
+              <button type="button" class="wp-btn" id="btn-share">Web Share</button>
+              <button type="button" class="wp-btn" id="btn-notify">Notify Check</button>
+            </div>
+            <div class="wp-observer-box" id="wp-observer-box">
+              Resize this dashed container horizontally to observe live <code>ResizeObserver</code> &amp; <code>IntersectionObserver</code> updates.
+            </div>
+            <pre class="wp-log" id="log-pwa">Observing visibility, resize, and intersection state...</pre>
+          </article>
+
+          <article class="wp-card wp-view-reveal">
+            <div class="wp-card-head">
+              <h3>Passkeys (WebAuthn), Trusted Types &amp; Sanitizer</h3>
+              <span class="wp-badge wp-badge--neutral" id="badge-security">Checking...</span>
+            </div>
+            <label for="xss-input" class="visually-hidden">Untrusted HTML snippet</label>
+            <input id="xss-input" class="wp-input" type="text" value='&lt;b&gt;Safe Bold&lt;/b&gt; &lt;img src=x onerror="alert(1)"&gt; &lt;script&gt;evil()&lt;/script&gt;' />
+            <div class="wp-btn-row">
+              <button type="button" class="wp-btn wp-btn-primary" id="btn-passkey-probe">Probe Passkey Support</button>
+              <button type="button" class="wp-btn" id="btn-sanitize-html">Run Trusted Types / Sanitizer</button>
+            </div>
+            <pre class="wp-log" id="log-security">Ready to test platform authenticator readiness and HTML sanitization.</pre>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 6: Searchable 149 MDN Web APIs Directory -->
+    <section class="wp-section wp-section-alt" id="inventory" aria-labelledby="inventory-heading">
+      <div class="wp-container">
+        <span class="wp-eyebrow">6. Complete Directory Inventory</span>
+        <h2 id="inventory-heading">All 149 MDN Web APIs (A–X) with Live Browser Support</h2>
+        <p class="wp-note" id="inventory-count-note">Showing 149 of 149 documented Web APIs.</p>
+
+        <div class="wp-filter-bar" role="search" aria-label="Filter MDN Web APIs">
+          <div>
+            <label for="api-search" class="visually-hidden">Search APIs by name</label>
+            <input id="api-search" class="wp-input" type="search" placeholder="Search APIs (e.g. WebGPU, Navigation, OPFS, Cookie)..." />
+          </div>
+          <div>
+            <label for="api-letter-filter" class="visually-hidden">Filter by letter group</label>
+            <select id="api-letter-filter" class="wp-select">
+              <option value="all">All Letter Groups (A–X)</option>
+            </select>
+          </div>
+          <div>
+            <label for="api-status-filter" class="visually-hidden">Filter by browser support</label>
+            <select id="api-status-filter" class="wp-select">
+              <option value="all">All Support Statuses</option>
+              <option value="supported">Supported in This Browser</option>
+              <option value="unsupported">Unsupported / Context-Gated</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="wp-inventory-grid" id="wp-inventory-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wp-footer">
+    <div class="wp-container wp-footer-inner">
+      <span>Web Platform APIs &amp; Modern Browser Features Reference &bull; Progressive Enhancement Lab</span>
+      <a href="home.html">Return to Indian Auto Insights &rarr;</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/sound.js" defer></script>
+  <script src="assets/js/web-platform/mdn-inventory.js" defer></script>
+  <script src="assets/js/web-platform/app.js" defer></script>
+</body>
+</html>

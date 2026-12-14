@@ -11,7 +11,7 @@ An editorial, multi-page static directory covering **21 electric car manufacture
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
 - [Design System](#design-system)
-- [Animations & Motion Controls](#animations--motion-controls)
+- [Animations, Performance & Audio Feedback](#animations-performance--audio-feedback)
 - [Accessibility](#accessibility)
 - [Deployment](#deployment)
 - [Contributing](#contributing)
@@ -33,9 +33,12 @@ All data, pages, and assets run directly in any browser over `file://` or any st
   - Dedicated static overview page (`<slug>.html`) and dedicated Electric Vehicles catalog (`<slug>-ev.html`) for all **21 brands** (`tata-motors.html` / `tata-motors-ev.html` plus 20 additional manufacturers), plus reusable `brand.html` / `brand-ev.html` templates driven by `assets/js/brands-data.js`.
   - Each overview page includes breadcrumbs, brand summary, typewriter model cycling, marquee ticker, **Quick Facts**, EV lineup cards, horizontal range snapshot, brand-specific **Highlights** carousel, **Official Exterior Colors**, **FAQ** accordion, **Contact & Official Brand Channels** with validated `#contact-form`, **Notes & Data Sources** modal, and regulatory disclaimer (`Prices and specifications checked on 2026-12-07`, with unconfirmed data explicitly marked `TBA` or `Not available`).
   - Each `-ev.html` page includes interactive price-band and battery-size filters, deep-linked model cards (`#model-<id>`), variants & pricing tables, full technical specification tables, exterior paint swatches, and photo galleries.
-- **Consistent Floating Navigation & Brand-Scoped Palettes**:
-  - Preserves the site's Indigo/Teal/Slate official theme, floating pill header (`.island`), mobile bottom dock (`.dock`), and site footer across every page.
-  - Scopes each manufacturer's brand color tokens inside `<main>` and `.modal-backdrop` via `[data-brand="<slug>"]` in `assets/css/brand-page.css`.
+- **Brand-Matched Floating Navigation & Page Palettes**:
+  - `home.html`, `index.html`, `privacy.html`, `terms.html`, and `404.html` preserve the site's Indigo/Teal/Slate official theme with the floating pill header (`.island`) and mobile bottom dock (`.dock`).
+  - Brand & EV pages (`html[data-brand="<slug>"]` in `assets/css/brand-page.css`) apply each manufacturer's official-inspired light/dark color palette across the floating `.island` navbar, mobile `.dock`, drawer, main content, modals, and footer.
+- **Automotive UI Interaction Sounds (`assets/js/sound.js`)**:
+  - Optional Web Audio API micro-sounds (`primary`, `secondary`, `brand`, `ev`, `toggle`, `accordion`, `drawer`, `success`, `error`, plus `data-sound="none"` opt-out) requiring zero audio files (`3,592` bytes gzipped).
+  - Defaults **OFF** on first visit and under `prefers-reduced-motion: reduce`, with a navbar speaker toggle (`#ui-sound-toggle`), adjustable volume popover (`#sound-popover`), dismissible `"Enable click sounds?"` prompt, `60 ms` throttle, `localStorage` persistence, and automatic suspend on hidden tabs.
 - **Dark & Light Themes**: Follows OS `prefers-color-scheme` on first visit, persists choice in `localStorage`, and applies pre-paint via inline `<head>` script to avoid flash of unstyled theme.
 - **SEO & Static Readiness**: Open Graph tags, Twitter Card metadata, canonical URLs, `robots.txt`, `sitemap.xml` (45 HTML entries), `privacy.html`, `terms.html`, `404.html`, and `Top_car.html` redirect.
 
@@ -71,7 +74,7 @@ All data, pages, and assets run directly in any browser over `file://` or any st
 | --- | --- |
 | Markup | Semantic HTML5 (`50` static HTML pages) |
 | Styling | Vanilla CSS (`styles.css`, `brand-page.css`, `animations.css`) |
-| Scripting | Modular Vanilla JavaScript (`22` scripts in `assets/js/`, classic `<script defer>`) |
+| Scripting | Modular Vanilla JavaScript (`23` scripts in `assets/js/`, classic `<script defer>`) |
 | Assets | Locally hosted `.jpg` photos and `.svg` favicon (`51` files in `assets/images/`) |
 | Build Step | None (works offline over `file://` and on static hosts) |
 
@@ -89,12 +92,13 @@ All data, pages, and assets run directly in any browser over `file://` or any st
 ├── 404.html / Top_car.html     # Custom 404 page and legacy URL redirect
 ├── assets/
 │   ├── css/
-│   │   ├── styles.css          # Core Indigo/Teal/Slate tokens, floating navbar, dock, forms & layout
-│   │   ├── brand-page.css      # Scoped [data-brand] official brand palettes, spec tables & swatches
+│   │   ├── styles.css          # Core Indigo/Teal/Slate tokens, floating navbar, dock, sound UI, forms & layout
+│   │   ├── brand-page.css      # Root [data-brand] official brand palettes (incl. navbar/dock/footer) & spec tables
 │   │   └── animations.css      # Scroll reveals, frosted navbar state, carousel, marquee & transitions
 │   ├── js/
-│   │   ├── main.js             # Back-to-top button and client-side contact form validation
-│   │   ├── nav.js              # Floating navbar spring-pill and active link sync
+│   │   ├── main.js             # Back-to-top button and client-side contact form validation + audio feedback
+│   │   ├── sound.js            # Web Audio API UI interaction sound engine, config map, toggle & volume popover
+│   │   ├── nav.js              # Floating navbar GPU spring-pill, active brand page highlight & scroll-spy
 │   │   ├── welcome.js          # Welcome card toast, chime & navigation
 │   │   ├── brands-data.js      # Registry of 20 manufacturer EV datasets
 │   │   ├── brand-page.js       # Brand page filters, interactive model rendering & fallbacks
@@ -132,7 +136,7 @@ npx serve .
 
 ## Design System
 
-The site's core chrome (header, mobile dock, footer, and `home.html`) uses one primary brand hue (Indigo) with slate-tinted neutrals and a teal status accent (`assets/css/styles.css`), while each manufacturer page applies scoped official-inspired brand tokens to `<main>` and `.modal-backdrop` (`assets/css/brand-page.css`).
+The site's core pages (`home.html`, `index.html`, `privacy.html`, `terms.html`, `404.html`) use one primary brand hue (Indigo) with slate-tinted neutrals and a teal status accent (`assets/css/styles.css`), while each manufacturer page applies official-inspired brand tokens at `html[data-brand="<slug>"]` (`assets/css/brand-page.css`) across the floating navbar, dock, main content, modals, and footer.
 
 | Token | Light | Dark | Used for |
 | --- | --- | --- | --- |
@@ -152,13 +156,14 @@ The site's core chrome (header, mobile dock, footer, and `home.html`) uses one p
 - **Typography**: `Fraunces` for headings and `Source Sans 3` for body text (`display=swap`), with system font fallbacks and fluid `clamp()` sizing.
 - **Spacing & Radius**: `4px`/`8px` spacing scale, `8px` (`--radius`) on cards, buttons, and inputs, and pill radius (`--radius-pill: 999px`) on the `.island` navbar and `.dock`.
 
-## Animations & Motion Controls
+## Animations, Performance & Audio Feedback
 
-All motion scripts under `assets/js/animations/` use `transform` and `opacity` transitions, guard DOM hooks cleanly, and respect `prefers-reduced-motion: reduce`:
+All motion scripts under `assets/js/animations/` animate GPU-composited `transform` and `opacity` properties, pause off-screen loops via `IntersectionObserver` and `visibilitychange`, avoid per-frame layout reads/style recalculations, and respect `prefers-reduced-motion: reduce`:
 
-- **Scroll Reveals & Progress**: One-shot `IntersectionObserver` reveals, staggered card entrances, split-text heading reveals, and top reading-progress bar.
-- **Navbar & Page Transitions**: Frosted scroll state (`.island.is-scrolled`), hide-on-scroll-down / show-on-scroll-up behavior, spring-pill hover indicator, and View Transitions API page fades with fallback.
-- **Interactive Modules**: Branded preloader, parallax orbital accent, lightweight hero canvas, pauseable typewriter & marquee ticker, number counters, keyboard/touch-enabled Highlights carousel, modal focus traps, FAQ accordions, and fine-pointer-only card tilt, magnetic buttons, and cursor follower.
+- **Scroll Reveals & Progress**: One-shot `IntersectionObserver` reveals, staggered card entrances, split-text heading reveals, cached scroll measurement in horizontal strips, and GPU `will-change` reading-progress bar.
+- **Navbar & Page Transitions**: Frosted scroll state (`.island.is-scrolled`), hide-on-scroll-down / show-on-scroll-up behavior, GPU `translate3d` spring-pill indicator (with active `Cars` link highlight on brand pages), and View Transitions API page fades with offline `file://` fallback.
+- **Interactive Modules**: Fast preloader dismissal (`DOMContentLoaded` + `350 ms` cap), parallax orbital accent, lightweight hero canvas (cached theme tokens via `MutationObserver`), off-screen paused typewriter & marquee ticker, timer-based Highlights carousel, modal focus traps, reflow-free FAQ accordions, and batched `rAF` card tilt, magnetic buttons, and settled-idle cursor follower.
+- **UI Sound Controls (`assets/js/sound.js`)**: Lazily creates an `AudioContext` on user gesture (never autoplays on load), supports `data-sound="primary|secondary|brand|ev|toggle|none"` overrides, persists mute/volume in `localStorage`, and exposes `window.SiteSound.config` for tuning or disabling individual cues.
 
 ## Accessibility
 

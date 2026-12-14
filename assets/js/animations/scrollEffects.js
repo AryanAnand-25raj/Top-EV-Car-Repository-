@@ -17,6 +17,26 @@
     var reduced = SiteAnim.isReducedMotion();
     var cleanups = [];
 
+    /* 0. Section progression: give each content chapter a quiet entrance and
+       an active state as it reaches the reading zone.  This is intentionally
+       one-shot for the entrance, while the active class may move as the user
+       scrolls between sections. */
+    var sections = Array.prototype.slice.call(document.querySelectorAll('main > .section'));
+    var sectionObserver = null;
+    if (sections.length && !reduced && 'IntersectionObserver' in global) {
+      sections.forEach(function (section) { section.classList.add('scroll-section'); });
+      sectionObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in-view', 'has-entered');
+          } else {
+            entry.target.classList.remove('is-in-view');
+          }
+        });
+      }, { rootMargin: '-12% 0px -46% 0px', threshold: 0.01 });
+      sections.forEach(function (section) { sectionObserver.observe(section); });
+    }
+
     /* 1. Top reading-progress bar */
     var bar = null;
     if (cfg.progressBar && !reduced) {
@@ -133,6 +153,10 @@
       global.removeEventListener('scroll', onScroll);
       global.removeEventListener('resize', onResize);
       global.removeEventListener('load', onResize);
+      if (sectionObserver) { sectionObserver.disconnect(); }
+      sections.forEach(function (section) {
+        section.classList.remove('scroll-section', 'is-in-view', 'has-entered');
+      });
     });
 
     /* 4. Optional lazy-loaded Lenis smooth scroll (off by default in config.js) */
