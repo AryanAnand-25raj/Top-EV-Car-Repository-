@@ -796,7 +796,8 @@ html[data-brand="vayve-mobility"][data-theme="dark"] {
   cursor: pointer;
   transition: background-color var(--duration) var(--ease),
               border-color var(--duration) var(--ease),
-              color var(--duration) var(--ease);
+              color var(--duration) var(--ease),
+              transform 140ms var(--ease);
 }
 
 .filter-btn:hover {
@@ -824,11 +825,24 @@ html[data-brand="vayve-mobility"][data-theme="dark"] {
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  transition: border-color var(--duration) var(--ease);
+  box-shadow: var(--shadow-card, none);
+  transition: border-color var(--duration) var(--ease),
+              box-shadow 220ms var(--ease),
+              transform 220ms var(--ease);
 }
 
 .ev-card:hover {
   border-color: var(--evo-teal);
+  box-shadow: var(--shadow-card-hover, none);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .filter-btn:active {
+    transform: translate3d(0, 1px, 0) scale(0.985);
+  }
+  .ev-card:hover {
+    transform: translate3d(0, -3px, 0);
+  }
 }
 
 .ev-card[hidden] {

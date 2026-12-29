@@ -11,6 +11,8 @@
     this.pill = list.querySelector('.spring-pill');
     this.links = Array.prototype.slice.call(list.querySelectorAll('a[data-nav]'));
     this.x = 0; this.w = 0; this.vx = 0; this.vw = 0; this.tx = 0; this.tw = 0;
+    this.listW = 0;
+    this.radius = list.classList.contains('dock-links') ? '6px' : '999px';
     this.raf = null; this.last = 0; this.placed = false;
   }
   Spring.prototype.target = function (link, instant) {
@@ -18,6 +20,7 @@
     var lr = this.list.getBoundingClientRect();
     var r = link.getBoundingClientRect();
     if (!r.width) { return; }
+    this.listW = lr.width;
     this.tx = r.left - lr.left;
     this.tw = r.width;
     if (instant || !this.placed || reduce.matches) { this.snap(); } else { this.run(); }
@@ -28,8 +31,9 @@
     this.pill.classList.add('is-ready');
   };
   Spring.prototype.render = function () {
-    this.pill.style.width = Math.max(this.w, 0).toFixed(2) + 'px';
-    this.pill.style.transform = 'translate3d(' + this.x.toFixed(2) + 'px, 0, 0)';
+    var left = Math.max(this.x, 0);
+    var right = Math.max(this.listW - (this.x + Math.max(this.w, 0)), 0);
+    this.pill.style.clipPath = 'inset(0 ' + right.toFixed(2) + 'px 0 ' + left.toFixed(2) + 'px round ' + this.radius + ')';
   };
   Spring.prototype.run = function () {
     var self = this;
