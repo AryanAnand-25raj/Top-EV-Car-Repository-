@@ -61,17 +61,17 @@ Verification:
 ## Task 2 — Create workspace
 Dependencies: Task 1
 
-- [ ] 2.1 Create `apps/client`
-- [ ] 2.2 Create `apps/server`
-- [ ] 2.3 Create `packages/shared`
-- [ ] 2.4 Create `scripts/`
-- [ ] 2.5 Add workspace scripts
-- [ ] 2.6 Add `.editorconfig`/`.gitignore`/env examples
-- [ ] 2.7 Lock dependencies
+- [x] 2.1 Create `apps/client` (`@top-ev/client` Vite + React 19 + TypeScript + Vitest)
+- [x] 2.2 Create `apps/server` (`@top-ev/server` Express 5 + Mongoose + TypeScript + Vitest/Supertest)
+- [x] 2.3 Create `packages/shared` (`@top-ev/shared` TypeScript + Zod)
+- [x] 2.4 Create `scripts/` (`build-catalog-manifest.mjs`, `validate-catalog.mjs`)
+- [x] 2.5 Add workspace scripts (`build`, `typecheck`, `lint`, `test`, `validate:catalog`, `dev:server`, `dev:client`)
+- [x] 2.6 Add `.editorconfig`/`.gitignore`/env examples (`.editorconfig`, `.gitignore`, `.env.example`, `apps/client/.env.example`, `apps/server/.env.example`)
+- [x] 2.7 Lock dependencies (`package-lock.json` locked across 395 workspace packages)
 
 Verification:
-- [ ] Clean install succeeds
-- [ ] Workspace scripts execute
+- [x] Clean install succeeds (`npm install` exit 0)
+- [x] Workspace scripts execute (`validate:catalog`, `build`, `typecheck`, `lint`, `test` all exit 0)
 
 ---
 

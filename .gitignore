@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment files (never commit real secrets)
+.env
+.env.local
+.env.*.local
+apps/client/.env
+apps/client/.env.local
+apps/server/.env
+apps/server/.env.local
+
+# Logs & OS artifacts
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Test artifacts
+playwright-report/
+test-results/
+
+# Private/non-redistributable raw 3D source models
+models-private/

@@ -1,0 +1,33 @@
+{
+  "name": "top-ev-car-repository",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cinematic MERN EV Rebuild of Indian Auto Insights (21 brands, 51 verified models)",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build:manifest": "node scripts/build-catalog-manifest.mjs",
+    "validate:catalog": "node scripts/validate-catalog.mjs",
+    "dev:server": "npm --workspace @top-ev/server run dev",
+    "dev:client": "npm --workspace @top-ev/client run dev",
+    "build:shared": "npm --workspace @top-ev/shared run build",
+    "build:server": "npm --workspace @top-ev/server run build",
+    "build:client": "npm --workspace @top-ev/client run build",
+    "build": "npm run build:shared && npm run build:server && npm run build:client",
+    "typecheck": "npm --workspace @top-ev/shared run typecheck && npm --workspace @top-ev/server run typecheck && npm --workspace @top-ev/client run typecheck",
+    "lint": "eslint packages apps --max-warnings=0",
+    "test": "npm --workspace @top-ev/shared run test && npm --workspace @top-ev/server run test && npm --workspace @top-ev/client run test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "eslint": "^9.22.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.0.0",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.9"
+  }
+}
