@@ -1,197 +1,368 @@
-# Top-EV-Car-Repository-
+# Top EV Car Repository — Cinematic MERN Rebuild
 
-An editorial, multi-page static directory covering **21 electric car manufacturers in India** (**Indian Auto Insights**), with dedicated manufacturer overview pages, detailed Electric Vehicle (EV) variant and specification hubs, model-specific local imagery, brand-inspired scoped color themes, and accessible vanilla JavaScript animations.
+> This README is the implementation source of truth.
+>
+> A task may only be marked complete after implementation AND verification.
+> Do not skip dependencies.
+> Record blockers explicitly.
 
-## Table of Contents
+---
 
-- [About](#about)
-- [Features](#features)
-- [Covered Manufacturers & Dedicated Pages](#covered-manufacturers--dedicated-pages)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Design System](#design-system)
-- [Animations, Performance & Audio Feedback](#animations-performance--audio-feedback)
-- [Accessibility](#accessibility)
-- [Deployment](#deployment)
-- [Contributing](#contributing)
-- [License](#license)
-- [Contact](#contact)
+## Preservation Baseline Record
 
-## About
+- **Original Branch / Commit (`origin/main`):** `main` at `97a5511` (`Merge pull request #9 from AryanAnand-25raj/sound`)
+- **Preservation Tag (origin/main baseline):** `legacy-static-baseline` (`97a5511`)
+- **Preservation Branch & Tag (full working snapshot including `web-platform-showcase`):** `preserve/legacy-static` / `legacy-static-snapshot` (`92cbf89`)
+- **Active Rebuild Branch:** `feat/cinematic-mern-rebuild`
+- **Preserved Static Directory:** `legacy-static/` (`137` legacy files verified present, `0` missing; original `README.md` archived at `legacy-static/README.md`)
+- **Baseline Screenshots:** `docs/baseline-screenshots/index.png`, `docs/baseline-screenshots/home.png`, `docs/baseline-screenshots/tata-motors.png`, `docs/baseline-screenshots/tata-motors-ev.png`
 
-**Indian Auto Insights** catalogs electric passenger vehicles available or announced in India across **21 automotive manufacturers**. From the entry welcome page (`index.html`) and main catalog (`home.html`), every manufacturer card opens a dedicated brand overview page (`<slug>.html`) and links onward to a dedicated EV models & specifications page (`<slug>-ev.html`) containing variant tables, claimed range figures labeled by test standard (`ARAI/MIDC`, `WLTP`, `NEDC`), battery options, charging metrics, exterior color swatches, and photo galleries.
+---
 
-All data, pages, and assets run directly in any browser over `file://` or any static host (such as GitHub Pages) with zero build tools or backend dependencies.
+## Mandatory Verbatim Disclaimers
 
-## Features
+- **Header:** `Fan project, not linked to the brands.`
+- **Under specifications:** `Price, year and mileage are examples.`
 
-- **Welcome Card & Main Directory**:
-  - `index.html`: Entry welcome card with synthesized Web Audio API chime notification (respecting browser autoplay rules and `localStorage` mute state) and smooth transition into `home.html`.
-  - `home.html`: Main EV directory featuring a hero canvas, 21 clickable manufacturer cards with locally hosted model photos, horizontal range snapshot strip, **Highlights** carousel, **About** counters, **FAQ** accordion, **Contact** section (with client-side form validation and repository details), and CTA banner.
-- **42 Dedicated Brand & EV Specification Pages (`<slug>.html` & `<slug>-ev.html`)**:
-  - Dedicated static overview page (`<slug>.html`) and dedicated Electric Vehicles catalog (`<slug>-ev.html`) for all **21 brands** (`tata-motors.html` / `tata-motors-ev.html` plus 20 additional manufacturers), plus reusable `brand.html` / `brand-ev.html` templates driven by `assets/js/brands-data.js`.
-  - Each overview page includes breadcrumbs, brand summary, typewriter model cycling, marquee ticker, **Quick Facts**, EV lineup cards, horizontal range snapshot, brand-specific **Highlights** carousel, **Official Exterior Colors**, **FAQ** accordion, **Contact & Official Brand Channels** with validated `#contact-form`, **Notes & Data Sources** modal, and regulatory disclaimer (`Prices and specifications checked on 2026-12-07`, with unconfirmed data explicitly marked `TBA` or `Not available`).
-  - Each `-ev.html` page includes interactive price-band and battery-size filters, deep-linked model cards (`#model-<id>`), variants & pricing tables, full technical specification tables, exterior paint swatches, and photo galleries.
-- **Brand-Matched Floating Navigation & Page Palettes**:
-  - `home.html`, `index.html`, `privacy.html`, `terms.html`, and `404.html` preserve the site's Indigo/Teal/Slate official theme with the floating pill header (`.island`) and mobile bottom dock (`.dock`).
-  - Brand & EV pages (`html[data-brand="<slug>"]` in `assets/css/brand-page.css`) apply each manufacturer's official-inspired light/dark color palette across the floating `.island` navbar, mobile `.dock`, drawer, main content, modals, and footer.
-- **Automotive UI Interaction Sounds (`assets/js/sound.js`)**:
-  - Optional Web Audio API micro-sounds (`primary`, `secondary`, `brand`, `ev`, `toggle`, `accordion`, `drawer`, `success`, `error`, plus `data-sound="none"` opt-out) requiring zero audio files (`3,592` bytes gzipped).
-  - Defaults **OFF** on first visit and under `prefers-reduced-motion: reduce`, with a navbar speaker toggle (`#ui-sound-toggle`), adjustable volume popover (`#sound-popover`), dismissible `"Enable click sounds?"` prompt, `60 ms` throttle, `localStorage` persistence, and automatic suspend on hidden tabs.
-- **Dark & Light Themes**: Follows OS `prefers-color-scheme` on first visit, persists choice in `localStorage`, and applies pre-paint via inline `<head>` script to avoid flash of unstyled theme.
-- **SEO & Static Readiness**: Open Graph tags, Twitter Card metadata, canonical URLs, `robots.txt`, `sitemap.xml` (45 HTML entries), `privacy.html`, `terms.html`, `404.html`, and `Top_car.html` redirect.
+---
 
-## Covered Manufacturers & Dedicated Pages
+## Task 0 — Preserve the existing project
+Dependencies: none
 
-| Manufacturer | Brand Overview Page | EV Variants & Specs Page |
-| --- | --- | --- |
-| Tata Motors (`TATA.ev`) | `tata-motors.html` | `tata-motors-ev.html` |
-| Mahindra Auto | `mahindra.html` | `mahindra-ev.html` |
-| Maruti Suzuki (`e Vitara`) | `maruti-suzuki.html` | `maruti-suzuki-ev.html` |
-| Toyota India | `toyota-india.html` | `toyota-india-ev.html` |
-| Hyundai India | `hyundai-india.html` | `hyundai-india-ev.html` |
-| MG Motor India | `mg-motor.html` | `mg-motor-ev.html` |
-| BYD India | `byd-india.html` | `byd-india-ev.html` |
-| Kia India | `kia-india.html` | `kia-india-ev.html` |
-| Citroen India | `citroen-india.html` | `citroen-india-ev.html` |
-| VinFast India | `vinfast-india.html` | `vinfast-india-ev.html` |
-| Tesla India | `tesla-india.html` | `tesla-india-ev.html` |
-| BMW India | `bmw-india.html` | `bmw-india-ev.html` |
-| Mercedes-Benz India | `mercedes-benz.html` | `mercedes-benz-ev.html` |
-| Audi India | `audi-india.html` | `audi-india-ev.html` |
-| Volvo India | `volvo-india.html` | `volvo-india-ev.html` |
-| Porsche India | `porsche-india.html` | `porsche-india-ev.html` |
-| MINI India | `mini-india.html` | `mini-india-ev.html` |
-| Jaguar India | `jaguar-india.html` | `jaguar-india-ev.html` |
-| Rolls-Royce India | `rolls-royce.html` | `rolls-royce-ev.html` |
-| Lotus Cars India | `lotus-cars.html` | `lotus-cars-ev.html` |
-| Vayve Mobility | `vayve-mobility.html` | `vayve-mobility-ev.html` |
+- [x] 0.1 Record current branch/commit (`main` @ `97a5511`; snapshot @ `92cbf89`)
+- [x] 0.2 Create preservation branch/tag (`preserve/legacy-static`, `legacy-static-baseline`, `legacy-static-snapshot`)
+- [x] 0.3 Preserve original static source under `legacy-static/` if migration requires it
+- [x] 0.4 Verify original files remain recoverable (`137/137` legacy files verified in `legacy-static/` + git tags/branch)
+- [x] 0.5 Record baseline screenshots where possible (`docs/baseline-screenshots/*.png` captured via headless Chrome)
 
-## Tech Stack
+Verification:
+- [x] Original project can still be inspected/restored
+- [x] No brand/model content has been silently deleted
 
-| Area | Technology |
-| --- | --- |
-| Markup | Semantic HTML5 (`50` static HTML pages) |
-| Styling | Vanilla CSS (`styles.css`, `brand-page.css`, `animations.css`) |
-| Scripting | Modular Vanilla JavaScript (`23` scripts in `assets/js/`, classic `<script defer>`) |
-| Assets | Locally hosted `.jpg` photos and `.svg` favicon (`51` files in `assets/images/`) |
-| Build Step | None (works offline over `file://` and on static hosts) |
+---
 
-## Project Structure
+## Task 1 — Audit and freeze catalog baseline
+Dependencies: Task 0
 
-```text
-.
-├── index.html                  # Welcome card entry with notification & Web Audio chime
-├── home.html                   # Main EV catalog (21 brand cards, Highlights, About, FAQ, Contact)
-├── tata-motors.html            # Tata Motors brand overview
-├── tata-motors-ev.html         # TATA.ev detailed models, variants & specs
-├── <brand>.html / <brand>-ev.html  # 40 dedicated pages for the remaining 20 manufacturers
-├── brand.html / brand-ev.html  # Reusable data-driven brand & EV page templates
-├── privacy.html / terms.html   # Legal notice placeholder pages
-├── 404.html / Top_car.html     # Custom 404 page and legacy URL redirect
-├── assets/
-│   ├── css/
-│   │   ├── styles.css          # Core Indigo/Teal/Slate tokens, floating navbar, dock, sound UI, forms & layout
-│   │   ├── brand-page.css      # Root [data-brand] official brand palettes (incl. navbar/dock/footer) & spec tables
-│   │   └── animations.css      # Scroll reveals, frosted navbar state, carousel, marquee & transitions
-│   ├── js/
-│   │   ├── main.js             # Back-to-top button and client-side contact form validation + audio feedback
-│   │   ├── sound.js            # Web Audio API UI interaction sound engine, config map, toggle & volume popover
-│   │   ├── nav.js              # Floating navbar GPU spring-pill, active brand page highlight & scroll-spy
-│   │   ├── welcome.js          # Welcome card toast, chime & navigation
-│   │   ├── brands-data.js      # Registry of 20 manufacturer EV datasets
-│   │   ├── brand-page.js       # Brand page filters, interactive model rendering & fallbacks
-│   │   └── animations/         # 17 modular animation scripts (config, theme, loader, navbar, reveal,
-│   │                           # parallax, typewriter, counter, carousel, hover, transitions, ui,
-│   │                           # scrollEffects, heroCanvas, svgAnim, textEffects, init)
-│   └── images/                 # 51 local EV model photos and favicon.svg
-├── sitemap.xml                 # XML sitemap covering 45 primary HTML URLs
-├── robots.txt                  # Search engine crawl rules
-├── LICENSE                     # MIT License
-└── README.md                   # Project documentation
-```
+- [ ] 1.1 Parse legacy brand registry
+- [ ] 1.2 Parse Tata page data
+- [ ] 1.3 Create verified catalog manifest
+- [ ] 1.4 Confirm 21 brands
+- [ ] 1.5 Confirm all audited model entries
+- [ ] 1.6 Add Mercedes discrepancy note
+- [ ] 1.7 Add verified-vs-illustrative field conventions
 
-## Getting Started
+Verification:
+- [ ] Catalog validator passes
+- [ ] No source entry is omitted
 
-### Prerequisites
+---
 
-- Git
-- Any modern web browser (Node.js is optional and only needed to run a local static server or `node --check`)
+## Task 2 — Create workspace
+Dependencies: Task 1
 
-### Installation
+- [ ] 2.1 Create `apps/client`
+- [ ] 2.2 Create `apps/server`
+- [ ] 2.3 Create `packages/shared`
+- [ ] 2.4 Create `scripts/`
+- [ ] 2.5 Add workspace scripts
+- [ ] 2.6 Add `.editorconfig`/`.gitignore`/env examples
+- [ ] 2.7 Lock dependencies
 
-```bash
-git clone https://github.com/AryanAnand-25raj/Top-EV-Car-Repository-.git
-cd Top-EV-Car-Repository-
-```
+Verification:
+- [ ] Clean install succeeds
+- [ ] Workspace scripts execute
 
-### Run locally
+---
 
-Open `index.html` or `home.html` directly in your browser (`file://`), or serve the repository locally with Node.js:
+## Task 3 — Build MERN backend foundation
+Dependencies: Task 2
 
-```bash
-npx serve .
-```
+- [ ] 3.1 Configure Express
+- [ ] 3.2 Configure MongoDB connection
+- [ ] 3.3 Add environment validation
+- [ ] 3.4 Add `/api/health`
+- [ ] 3.5 Add error middleware
+- [ ] 3.6 Add CORS allowlist
+- [ ] 3.7 Add request limits
 
-## Design System
+Verification:
+- [ ] API tests pass
+- [ ] Invalid configuration fails safely
 
-The site's core pages (`home.html`, `index.html`, `privacy.html`, `terms.html`, `404.html`) use one primary brand hue (Indigo) with slate-tinted neutrals and a teal status accent (`assets/css/styles.css`), while each manufacturer page applies official-inspired brand tokens at `html[data-brand="<slug>"]` (`assets/css/brand-page.css`) across the floating navbar, dock, main content, modals, and footer.
+---
 
-| Token | Light | Dark | Used for |
-| --- | --- | --- | --- |
-| `--bg` | `#F6F7FB` | `#0C0E17` | Page background |
-| `--bg-2` | `#ECEEF6` | `#141826` | Alternating bands and surface accents |
-| `--surface` | `#FFFFFF` | `#161B2B` | Cards, floating navbar, form inputs |
-| `--border` | `#D9DDEA` | `#262D42` | Dividers and 1px card hairlines |
-| `--border-strong` | `#7C8499` | `#6C7692` | Input outlines and controls |
-| `--text` | `#151A2E` | `#EEF0F7` | Headings |
-| `--text-2` | `#353D57` | `#C5CBDB` | Body copy |
-| `--text-muted` | `#5A6278` | `#9AA2B8` | Secondary captions and notes |
-| `--primary` | `#4338CA` | `#5256E0` | Primary buttons, focus indicators, rules |
-| `--primary-text` | `#4338CA` | `#A5B4FC` | Inline links |
-| `--accent` | `#0F766E` | `#2DD4BF` | Live status indicator and accents |
-| `--success` / `--warning` / `--danger` | `#047857` / `#92400E` / `#B91C1C` | `#34D399` / `#FBBF24` / `#F87171` | Validation and form feedback |
+## Task 4 — Implement domain schemas
+Dependencies: Task 3
 
-- **Typography**: `Fraunces` for headings and `Source Sans 3` for body text (`display=swap`), with system font fallbacks and fluid `clamp()` sizing.
-- **Spacing & Radius**: `4px`/`8px` spacing scale, `8px` (`--radius`) on cards, buttons, and inputs, and pill radius (`--radius-pill: 999px`) on the `.island` navbar and `.dock`.
+- [ ] 4.1 Brand schema
+- [ ] 4.2 Vehicle schema
+- [ ] 4.3 ModelAsset schema
+- [ ] 4.4 ExperienceProfile schema
+- [ ] 4.5 Shared validation schemas
+- [ ] 4.6 Provenance/status fields
 
-## Animations, Performance & Audio Feedback
+Verification:
+- [ ] Schema tests pass
+- [ ] Invalid records are rejected
 
-All motion scripts under `assets/js/animations/` animate GPU-composited `transform` and `opacity` properties, pause off-screen loops via `IntersectionObserver` and `visibilitychange`, avoid per-frame layout reads/style recalculations, and respect `prefers-reduced-motion: reduce`:
+---
 
-- **Scroll Reveals & Progress**: One-shot `IntersectionObserver` reveals, staggered card entrances, split-text heading reveals, cached scroll measurement in horizontal strips, and GPU `will-change` reading-progress bar.
-- **Navbar & Page Transitions**: Frosted scroll state (`.island.is-scrolled`), hide-on-scroll-down / show-on-scroll-up behavior, GPU `translate3d` spring-pill indicator (with active `Cars` link highlight on brand pages), and View Transitions API page fades with offline `file://` fallback.
-- **Interactive Modules**: Fast preloader dismissal (`DOMContentLoaded` + `350 ms` cap), parallax orbital accent, lightweight hero canvas (cached theme tokens via `MutationObserver`), off-screen paused typewriter & marquee ticker, timer-based Highlights carousel, modal focus traps, reflow-free FAQ accordions, and batched `rAF` card tilt, magnetic buttons, and settled-idle cursor follower.
-- **UI Sound Controls (`assets/js/sound.js`)**: Lazily creates an `AudioContext` on user gesture (never autoplays on load), supports `data-sound="primary|secondary|brand|ev|toggle|none"` overrides, persists mute/volume in `localStorage`, and exposes `window.SiteSound.config` for tuning or disabling individual cues.
+## Task 5 — Seed complete legacy catalog
+Dependencies: Task 4
 
-## Accessibility
+- [ ] 5.1 Seed 21 brands
+- [ ] 5.2 Seed every audited model
+- [ ] 5.3 Preserve aliases/spelling from source
+- [ ] 5.4 Flag illustrative values
+- [ ] 5.5 Seed discrepancy notes
 
-- Semantic `<header>`, `<nav>`, `<main>`, `<section>`, and `<footer>` landmarks across all pages
-- Keyboard-accessible links, accordions, carousel controls, modals with focus trapping, and visible focus outlines
-- "Skip to content" links on every page
-- Explicit test-cycle labeling (`ARAI/MIDC`, `WLTP`, `NEDC`) and descriptive `alt` attributes on all local car photos
-- Zero inline CSS (`style="..."`) and zero `!important` rules in stylesheets
+Verification:
+- [ ] Count comparison passes
+- [ ] Snapshot/fixture comparison passes
 
-## Deployment
+---
 
-1. Push changes to the `main` branch on GitHub.
-2. Open **Settings > Pages** and configure deployment from the `main` branch (`/` root).
-3. GitHub Pages serves `index.html` at the site root and resolves all static brand pages (`<slug>.html`, `<slug>-ev.html`) and local `assets/` paths directly.
+## Task 6 — Implement catalog API
+Dependencies: Task 5
 
-## Contributing
+- [ ] 6.1 `GET /api/brands`
+- [ ] 6.2 `GET /api/brands/:slug`
+- [ ] 6.3 `GET /api/vehicles`
+- [ ] 6.4 `GET /api/vehicles/:slug`
+- [ ] 6.5 Brand filtering
+- [ ] 6.6 `GET /api/experience/featured`
+- [ ] 6.7 `GET /api/model-assets/:vehicleSlug`
 
-1. Fork the repository.
-2. Create a feature branch: `git checkout -b feature/your-feature`
-3. Update specifications or assets (`assets/js/brands-data.js`, `assets/images/`, or dedicated pages) and verify syntax (`node --check`).
-4. Commit your changes: `git commit -m "Describe your update"`
-5. Push your branch and open a Pull Request.
+Verification:
+- [ ] Supertest coverage passes
+- [ ] Unknown resources return correct errors
 
-## License
+---
 
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+## Task 7 — Build React application shell
+Dependencies: Task 2, Task 6
 
-## Contact
+- [ ] 7.1 Vite + React + TypeScript
+- [ ] 7.2 Routing
+- [ ] 7.3 Global typography/layout
+- [ ] 7.4 Loading screen
+- [ ] 7.5 Start button
+- [ ] 7.6 Header disclaimer
+- [ ] 7.7 HUD shell
+- [ ] 7.8 Error/fallback states
 
-- Open an issue or pull request on [github.com/AryanAnand-25raj/Top-EV-Car-Repository-](https://github.com/AryanAnand-25raj/Top-EV-Car-Repository-/issues).
-- Or use the `#contact` form on `home.html` or any manufacturer page (`<slug>.html#contact`) to note spec, variant, or pricing updates.
+Verification:
+- [ ] Client tests pass
+- [ ] Production build passes
+
+---
+
+## Task 8 — Add R3F/Three foundation
+Dependencies: Task 7
+
+- [ ] 8.1 Canvas root
+- [ ] 8.2 Environment lighting
+- [ ] 8.3 GLB loader abstraction
+- [ ] 8.4 Model normalization
+- [ ] 8.5 Asset cache/preloading
+- [ ] 8.6 Suspense boundaries
+- [ ] 8.7 Non-WebGL fallback
+
+Verification:
+- [ ] One test model renders
+- [ ] No duplicate uncontrolled asset loads
+
+---
+
+## Task 9 — Add model optimization pipeline
+Dependencies: Task 8
+
+- [ ] 9.1 Install glTF Transform locally
+- [ ] 9.2 Create `optimize-models` script
+- [ ] 9.3 Add texture resizing
+- [ ] 9.4 Add compression strategy
+- [ ] 9.5 Verify optimized output visually
+- [ ] 9.6 Record source/creator/license
+
+Verification:
+- [ ] Optimized model loads
+- [ ] Attribution record exists
+- [ ] Visual regression is acceptable
+
+---
+
+## Task 10 — Build cinematic hero
+Dependencies: Task 8, Task 9
+
+- [ ] 10.1 Tunnel geometry
+- [ ] 10.2 Animated water
+- [ ] 10.3 PBR surfaces
+- [ ] 10.4 Emissive fixtures
+- [ ] 10.5 Selective bloom
+- [ ] 10.6 Reflection strategy
+- [ ] 10.7 Color grading/tone mapping
+- [ ] 10.8 Atmospheric depth
+- [ ] 10.9 Responsive quality tiers
+
+Verification:
+- [ ] Desktop scene works
+- [ ] Mobile quality tier works
+- [ ] No severe reflection recursion/performance issue
+
+---
+
+## Task 11 — Integrate Lenis + GSAP
+Dependencies: Task 10
+
+- [ ] 11.1 Lenis integration
+- [ ] 11.2 ScrollTrigger integration
+- [ ] 11.3 Single synchronized timing loop
+- [ ] 11.4 Shared normalized progress
+- [ ] 11.5 Scroll cleanup on unmount
+- [ ] 11.6 Reduced-motion bypass
+
+Verification:
+- [ ] No double-RAF behavior
+- [ ] Scroll position and GSAP stay synchronized
+
+---
+
+## Task 12 — Implement gear selector and car transitions
+Dependencies: Task 11
+
+- [ ] 12.1 SVG H pattern
+- [ ] 12.2 Gear nodes 1–6
+- [ ] 12.3 Vehicle-to-slot configuration
+- [ ] 12.4 Active dot path animation
+- [ ] 12.5 Keyboard selection
+- [ ] 12.6 Touch selection
+- [ ] 12.7 Exactly 3 speed streaks
+- [ ] 12.8 Vehicle-specific streak color
+- [ ] 12.9 `scaleX(1) -> scaleX(0)`
+- [ ] 12.10 Exact `0.08s` stagger
+
+Verification:
+- [ ] All gears reachable
+- [ ] Catalog remains scalable past six cars
+- [ ] Transition timing test/manual verification passes
+
+---
+
+## Task 13 — Implement speedometer and HUD
+Dependencies: Task 11
+
+- [ ] 13.1 Needle uses `-120 + p*240`
+- [ ] 13.2 Number uses `Math.round(p*420)`
+- [ ] 13.3 `km/h` label
+- [ ] 13.4 Decorative/not actual vehicle-speed semantics
+- [ ] 13.5 Responsive HUD layout
+
+Verification:
+- [ ] `p=0 => -120deg / 0 km/h`
+- [ ] `p=.5 => 0deg / 210 km/h`
+- [ ] `p=1 => 120deg / 420 km/h`
+
+---
+
+## Task 14 — Build detail chapters
+Dependencies: Task 11, Task 12
+
+- [ ] 14.1 Per-vehicle chapter data
+- [ ] 14.2 Camera target per chapter
+- [ ] 14.3 One feature/caption per chapter
+- [ ] 14.4 Validate copy against actual model
+- [ ] 14.5 Never use ICE claims for EVs without factual basis
+- [ ] 14.6 Rarity → mileage → price ordering
+- [ ] 14.7 Mark illustrative values
+
+Verification:
+- [ ] No shared incorrect caption leakage
+- [ ] Exact specs disclaimer is visible
+
+---
+
+## Task 15 — Build drive sequence
+Dependencies: Task 14
+
+- [ ] 15.1 Tunnel departure
+- [ ] 15.2 Exterior transition
+- [ ] 15.3 Top-down sea-road shot
+- [ ] 15.4 Dealership approach
+- [ ] 15.5 Dealership-door endpoint
+- [ ] 15.6 Seamless showroom handoff
+
+Verification:
+- [ ] Camera discontinuities are eliminated
+- [ ] Sequence survives resize/mobile fallback
+
+---
+
+## Task 16 — Build showroom and spec sheet
+Dependencies: Task 15
+
+- [ ] 16.1 Turntables
+- [ ] 16.2 Floating labels
+- [ ] 16.3 Thin connector lines
+- [ ] 16.4 Name/price UI
+- [ ] 16.5 Selection without full reload
+- [ ] 16.6 Spec sheet
+- [ ] 16.7 "Back to showroom"
+- [ ] 16.8 Browser navigation behavior
+- [ ] 16.9 Model credit visibility
+
+Verification:
+- [ ] Selection works keyboard/mouse/touch
+- [ ] Back action restores showroom state
+
+---
+
+## Task 17 — Accessibility, resilience and performance
+Dependencies: Tasks 10–16
+
+- [ ] 17.1 `prefers-reduced-motion`
+- [ ] 17.2 Reduced-quality mobile scene
+- [ ] 17.3 Semantic DOM controls
+- [ ] 17.4 Focus handling
+- [ ] 17.5 Contrast audit
+- [ ] 17.6 Canvas-independent critical content
+- [ ] 17.7 Lazy-load secondary GLBs
+- [ ] 17.8 DPR/performance adaptation
+- [ ] 17.9 Network bundle audit
+- [ ] 17.10 Memory leak audit
+
+Verification:
+- [ ] Keyboard-only critical path passes
+- [ ] Reduced-motion critical path passes
+- [ ] Mobile smoke test passes
+
+---
+
+## Task 18 — Credits, CI and deployment
+Dependencies: all previous tasks
+
+- [ ] 18.1 Credits section
+- [ ] 18.2 Every GLB has creator/source/license
+- [ ] 18.3 Client CI
+- [ ] 18.4 Server CI
+- [ ] 18.5 Unit tests
+- [ ] 18.6 API tests
+- [ ] 18.7 Playwright critical flows
+- [ ] 18.8 Production client build
+- [ ] 18.9 Production server build
+- [ ] 18.10 GitHub Pages Vite base configured
+- [ ] 18.11 Backend deployed separately
+- [ ] 18.12 Production CORS configured
+- [ ] 18.13 Client API URL configured
+- [ ] 18.14 End-to-end production smoke test
+
+---
+
+## Definition of Done
+
+- [ ] Every task above is checked
+- [ ] Every verification item is checked
+- [ ] No unresolved blocker is hidden
+- [ ] No unverifiable model license is treated as approved
+- [ ] No original brand/model was lost
+- [ ] Exact legal/demo disclaimers remain visible
