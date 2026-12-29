@@ -44,17 +44,17 @@ Verification:
 ## Task 1 — Audit and freeze catalog baseline
 Dependencies: Task 0
 
-- [ ] 1.1 Parse legacy brand registry
-- [ ] 1.2 Parse Tata page data
-- [ ] 1.3 Create verified catalog manifest
-- [ ] 1.4 Confirm 21 brands
-- [ ] 1.5 Confirm all audited model entries
-- [ ] 1.6 Add Mercedes discrepancy note
-- [ ] 1.7 Add verified-vs-illustrative field conventions
+- [x] 1.1 Parse legacy brand registry (`scripts/build-catalog-manifest.mjs` -> `legacy-static/assets/js/brands-data.js`)
+- [x] 1.2 Parse Tata page data (`legacy-static/data/brands/tata.json` cross-checked against `legacy-static/tata-motors-ev.html`)
+- [x] 1.3 Create verified catalog manifest (`data/verified-catalog-manifest.json` & `docs/catalog-audit-discrepancies.md`)
+- [x] 1.4 Confirm 21 brands
+- [x] 1.5 Confirm all audited model entries (`51` verified entries)
+- [x] 1.6 Add Mercedes discrepancy note (`5 EQ body styles` summary vs. `4` verified model objects)
+- [x] 1.7 Add verified-vs-illustrative field conventions
 
 Verification:
-- [ ] Catalog validator passes
-- [ ] No source entry is omitted
+- [x] Catalog validator passes (`node scripts/validate-catalog.mjs` -> `PASS`)
+- [x] No source entry is omitted (`21/21` brands, `51/51` models, all legacy images verified on disk)
 
 ---
 
