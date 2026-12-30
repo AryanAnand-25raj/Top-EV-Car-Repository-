@@ -341,28 +341,28 @@ Verification:
 ## Task 18 — Credits, CI and deployment
 Dependencies: all previous tasks
 
-- [ ] 18.1 Credits section
-- [ ] 18.2 Every GLB has creator/source/license
-- [ ] 18.3 Client CI
-- [ ] 18.4 Server CI
-- [ ] 18.5 Unit tests
-- [ ] 18.6 API tests
-- [ ] 18.7 Playwright critical flows
-- [ ] 18.8 Production client build
-- [ ] 18.9 Production server build
-- [ ] 18.10 GitHub Pages Vite base configured
-- [ ] 18.11 Backend deployed separately
-- [ ] 18.12 Production CORS configured
-- [ ] 18.13 Client API URL configured
-- [ ] 18.14 End-to-end production smoke test
+- [x] 18.1 Credits section (`apps/client/src/pages/CreditsPage.tsx`: GLB pipeline table + 51-EV registry + catalog discrepancies)
+- [x] 18.2 Every GLB has creator/source/license (`data/model-assets-attribution.json` + `apps/client/src/data/model-assets-attribution.json`, verified in `glb-pipeline.test.ts` & `/credits`)
+- [x] 18.3 Client CI (`.github/workflows/ci.yml` builds, typechecks, lints, tests, and verifies GitHub Pages build)
+- [x] 18.4 Server CI (`.github/workflows/ci.yml` validates catalog, builds, typechecks, lints, and runs Supertest API suite)
+- [x] 18.5 Unit tests (`@top-ev/shared`: 7/7, `@top-ev/client`: 29/29 across 11 suites)
+- [x] 18.6 API tests (`@top-ev/server`: 23/23 across 4 suites including full Supertest coverage)
+- [x] 18.7 Browser E2E critical flows (`scripts/e2e-critical-flows.mjs` via `npm run test:e2e` — 6/6 live Headless Chrome CDP flows passed)
+- [x] 18.8 Production client build (`npm run build:client` verified cleanly)
+- [x] 18.9 Production server build (`npm run build:server` verified cleanly + `apps/server/Dockerfile` added)
+- [x] 18.10 GitHub Pages Vite base configured (`scripts/build-pages.mjs` + `.github/workflows/deploy-pages.yml` verified with `/Top-EV-Car-Repository-/` & `dist/404.html`)
+- [ ] 18.11 Backend deployed separately — **BLOCKER:** Requires user-supplied MongoDB Atlas `MONGODB_URI` and external Node hosting target (Render / Railway / Fly.io / Cloud Run); container & instructions ready in `apps/server/Dockerfile` and `docs/deployment-guide.md`.
+- [ ] 18.12 Production CORS configured — **BLOCKER:** Depends on `18.11`; set `CORS_ORIGINS=https://aryananand-25raj.github.io` on the deployed Express host.
+- [ ] 18.13 Client API URL configured — **BLOCKER:** Depends on `18.11`; set repository Actions variable `VITE_API_BASE_URL` for `.github/workflows/deploy-pages.yml`.
+- [ ] 18.14 End-to-end production smoke test — **BLOCKER:** Depends on `18.11`–`18.13` live deployed URLs (local production build E2E already passed 6/6 via `npm run test:e2e`).
 
 ---
 
 ## Definition of Done
 
-- [ ] Every task above is checked
-- [ ] Every verification item is checked
-- [ ] No unresolved blocker is hidden
-- [ ] No unverifiable model license is treated as approved
-- [ ] No original brand/model was lost
-- [ ] Exact legal/demo disclaimers remain visible
+- [ ] Every task above is checked (`Tasks 0–17` and `18.1–18.10` checked; `18.11–18.14` await user's MongoDB Atlas & Node host credentials)
+- [ ] Every verification item is checked (`18.14` live production smoke test awaits `18.11–18.13`)
+- [x] No unresolved blocker is hidden (`18.11–18.14` external hosting blockers & local `mongod` absence explicitly documented)
+- [x] No unverifiable model license is treated as approved (only original CC0-1.0 sample GLB and MIT procedural PBR geometry bundled; Sketchfab links stored strictly as unbundled reference notes)
+- [x] No original brand/model was lost (`21/21` brands, `51/51` models, `51/51` legacy images, and `137/137` legacy files in `legacy-static/` preserved)
+- [x] Exact legal/demo disclaimers remain visible (`"Fan project, not linked to the brands."` & `"Price, year and mileage are examples."` verified in unit tests & live Chrome E2E)

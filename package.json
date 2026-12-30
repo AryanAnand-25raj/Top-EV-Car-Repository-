@@ -18,10 +18,13 @@
     "build:shared": "npm --workspace @top-ev/shared run build",
     "build:server": "npm --workspace @top-ev/server run build",
     "build:client": "npm --workspace @top-ev/client run build",
+    "build:pages": "node scripts/build-pages.mjs",
     "build": "npm run build:shared && npm run build:server && npm run build:client",
     "typecheck": "npm --workspace @top-ev/shared run typecheck && npm --workspace @top-ev/server run typecheck && npm --workspace @top-ev/client run typecheck",
     "lint": "eslint packages apps --max-warnings=0",
-    "test": "npm --workspace @top-ev/shared run test && npm --workspace @top-ev/server run test && npm --workspace @top-ev/client run test"
+    "test": "npm --workspace @top-ev/shared run test && npm --workspace @top-ev/server run test && npm --workspace @top-ev/client run test",
+    "test:smoke": "node scripts/browser-smoke-test.mjs",
+    "test:e2e": "node scripts/e2e-critical-flows.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",

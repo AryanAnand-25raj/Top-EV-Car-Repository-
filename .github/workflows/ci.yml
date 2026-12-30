@@ -1,0 +1,43 @@
+name: CI — Validate, Build, Lint & Test
+
+on:
+  push:
+    branches: [main, feat/cinematic-mern-rebuild]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Shared + Server + Client CI
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Validate frozen 21-brand / 51-EV catalog manifest
+        run: npm run validate:catalog
+
+      - name: Build shared, server, and client workspaces
+        run: npm run build
+
+      - name: Typecheck all workspaces
+        run: npm run typecheck
+
+      - name: Lint with zero warnings
+        run: npm run lint
+
+      - name: Run unit, schema, API (Supertest), and React component tests
+        run: npm run test
+
+      - name: Verify GitHub Pages subpath production build
+        run: npm run build:pages

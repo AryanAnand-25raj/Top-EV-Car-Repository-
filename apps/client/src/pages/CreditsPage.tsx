@@ -1,8 +1,22 @@
 import { MANDATORY_DISCLAIMERS } from '@top-ev/shared';
 import { useCatalog } from '../context/CatalogContext.js';
+import glbAttributionManifest from '../data/model-assets-attribution.json';
+
+interface GlbPipelineAsset {
+  id: string;
+  source: string;
+  creator: string;
+  license: string;
+  attributionText: string;
+  outputFile: string;
+  inputBytes: number;
+  outputBytes: number;
+  compressionRatio: number;
+}
 
 export function CreditsPage() {
   const { modelAssets, brands, vehicles, discrepancies } = useCatalog();
+  const glbAssets = (glbAttributionManifest.assets ?? []) as GlbPipelineAsset[];
 
   return (
     <section className="page-container" aria-labelledby="credits-heading">
@@ -11,9 +25,46 @@ export function CreditsPage() {
         Credits & Licenses
       </h1>
       <p className="lead-copy">
-        {MANDATORY_DISCLAIMERS.header} Every 3D asset, legacy vehicle record ({brands.length} brands
-        / {vehicles.length} models), and catalog discrepancy is tracked transparently below.
+        {MANDATORY_DISCLAIMERS.header} Every optimized GLB file, procedural 3D fallback, legacy
+        vehicle record ({brands.length} brands / {vehicles.length} models), and catalog discrepancy
+        is tracked transparently below.
       </p>
+
+      <div className="surface-panel" style={{ marginTop: 24, overflowX: 'auto' }}>
+        <h2 className="section-heading" style={{ fontSize: '1.6rem' }}>
+          Optimized GLB Asset Pipeline ({glbAssets.length})
+        </h2>
+        <p className="lead-copy" style={{ fontSize: '0.88rem', marginTop: 6 }}>
+          Pipeline: {glbAttributionManifest.pipeline.tool} ·{' '}
+          {glbAttributionManifest.pipeline.geometryStrategy}
+        </p>
+        <table className="data-table" data-testid="glb-credits-table">
+          <thead>
+            <tr>
+              <th>Asset ID</th>
+              <th>Creator</th>
+              <th>Source</th>
+              <th>License</th>
+              <th>Optimized Size</th>
+              <th>Attribution</th>
+            </tr>
+          </thead>
+          <tbody>
+            {glbAssets.map((asset) => (
+              <tr key={asset.id}>
+                <td>{asset.id}</td>
+                <td>{asset.creator}</td>
+                <td>{asset.source}</td>
+                <td>{asset.license}</td>
+                <td>
+                  {asset.outputBytes.toLocaleString()} B ({asset.compressionRatio}% saved)
+                </td>
+                <td>{asset.attributionText}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
 
       <div className="surface-panel" style={{ marginTop: 24 }}>
         <h2 className="section-heading" style={{ fontSize: '1.6rem' }}>

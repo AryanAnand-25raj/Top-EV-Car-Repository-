@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0.0",
+  "pipeline": {
+    "tool": "@gltf-transform/core + @gltf-transform/functions",
+    "maxTextureDimension": 2048,
+    "geometryStrategy": "dedup + weld + KHR_mesh_quantization + prune",
+    "textureEncoderAvailable": true
+  },
+  "assets": [
+    {
+      "id": "ev-silhouette-sample",
+      "source": "procedural-generated-sample",
+      "creator": "Top EV Car Repository (Original Procedural Geometry)",
+      "license": "CC0-1.0",
+      "redistributionAllowed": true,
+      "attributionText": "Original procedural EV silhouette generated locally via scripts/generate-sample-ev-glb.mjs and optimized with glTF Transform.",
+      "inputFile": "apps/client/public/models/raw/ev-silhouette-sample.glb",
+      "outputFile": "apps/client/public/models/optimized/ev-silhouette-sample.opt.glb",
+      "publicUrl": "/models/optimized/ev-silhouette-sample.opt.glb",
+      "inputBytes": 11364,
+      "outputBytes": 5908,
+      "savedBytes": 5456,
+      "compressionRatio": 48.01,
+      "meshCount": 8,
+      "materialCount": 5,
+      "textureCount": 0,
+      "textureStrategy": "no-embedded-textures",
+      "extensionsUsed": [
+        "KHR_mesh_quantization"
+      ],
+      "optimizedAt": "2026-12-30T10:04:38.081Z"
+    }
+  ]
+}
