@@ -215,16 +215,16 @@ Verification:
 ## Task 11 — Integrate Lenis + GSAP
 Dependencies: Task 10
 
-- [ ] 11.1 Lenis integration
-- [ ] 11.2 ScrollTrigger integration
-- [ ] 11.3 Single synchronized timing loop
-- [ ] 11.4 Shared normalized progress
-- [ ] 11.5 Scroll cleanup on unmount
-- [ ] 11.6 Reduced-motion bypass
+- [x] 11.1 Lenis integration (`apps/client/src/experience/animation/scroll-coordinator.ts`: `Lenis({ autoRaf: false, smoothWheel: true, lerp: 0.09 })`)
+- [x] 11.2 ScrollTrigger integration (`gsap.registerPlugin(ScrollTrigger)` + `ScrollTrigger.create({ scrub: true })`)
+- [x] 11.3 Single synchronized timing loop (`lenis.on('scroll', ScrollTrigger.update)`, `gsap.ticker.add(t => lenis.raf(t * 1000))`, `gsap.ticker.lagSmoothing(0)`)
+- [x] 11.4 Shared normalized progress (`useExperienceScroll.ts`: ref-based 60fps progress `p ∈ [0, 1]` for R3F + synced HUD state)
+- [x] 11.5 Scroll cleanup on unmount (`destroy()` removes GSAP ticker callback, kills ScrollTrigger, destroys Lenis, unbinds listeners)
+- [x] 11.6 Reduced-motion bypass (skips Lenis completely when `prefers-reduced-motion` is active; reads native scroll progress directly)
 
 Verification:
-- [ ] No double-RAF behavior
-- [ ] Scroll position and GSAP stay synchronized
+- [x] No double-RAF behavior (`scroll-coordinator.test.ts` verifies `autoRaf: false`, `hasInternalRaf === false`, single GSAP ticker registration)
+- [x] Scroll position and GSAP stay synchronized (`scroll-coordinator.test.ts` — 3/3 passed; client total 14/14 passed)
 
 ---
 
