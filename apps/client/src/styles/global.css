@@ -789,6 +789,13 @@ select {
 .letter-rise-title {
   display: flex;
   flex-wrap: wrap;
+  column-gap: 0.28em;
+  row-gap: 0.04em;
+}
+
+.letter-rise-word {
+  display: inline-flex;
+  white-space: nowrap;
 }
 
 .letter-rise-mask {
@@ -1027,6 +1034,148 @@ select {
   .spec-sheet-hero {
     grid-template-columns: 1fr;
   }
+}
+
+/* 21-Brand Flagship Dock, H-Gate Banks & Showroom Wing Tabs */
+.gear-bank-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.gear-bank-tab {
+  padding: 4px 0;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.72);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+.gear-bank-tab:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.gear-bank-tab.active {
+  color: #030712;
+  background: var(--accent-color);
+  border-color: var(--accent-color);
+}
+
+.hierarchy-stat-rare dd {
+  color: var(--accent-color);
+}
+
+.experience-bottom-dock {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.brand-flagship-strip {
+  pointer-events: auto;
+  flex: 1 1 320px;
+  min-width: 240px;
+  max-width: 580px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(8, 12, 20, 0.82);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.brand-flagship-strip-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.brand-flagship-pills {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.brand-flagship-pills::-webkit-scrollbar {
+  height: 4px;
+}
+
+.brand-flagship-pills::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.brand-flagship-pills::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+.brand-flagship-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.72);
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+
+.brand-flagship-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.brand-flagship-pill.active {
+  color: var(--text-primary);
+  background: var(--accent-soft);
+  border-color: var(--accent-color);
+}
+
+.brand-flagship-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.brand-flagship-brand {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+
+.brand-flagship-model {
+  font-weight: 600;
+}
+
+.showroom-bank-overlay {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  z-index: 30;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 @media (max-width: 960px) {

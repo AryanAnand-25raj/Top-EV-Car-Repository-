@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MANDATORY_DISCLAIMERS } from '@top-ev/shared';
 import { useCatalog } from '../context/CatalogContext.js';
 import { detectWebGLSupport, resolveAssetUrl } from '../lib/assets.js';
+import { FLAGSHIP_BANKS } from '../data/brand-flagships.js';
 import { SpecSheetOverlay } from '../components/showroom/SpecSheetOverlay.js';
 
 const LazyShowroomCanvas3D = lazy(() =>
@@ -19,7 +20,16 @@ function detectTier(): 'high' | 'mobile' {
 export function ShowroomPage() {
   const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
-  const { featured, vehicles, brands, modelAssets, reducedMotion } = useCatalog();
+  const {
+    featured,
+    allBrandFlagships,
+    activeBank,
+    setActiveBank,
+    vehicles,
+    brands,
+    modelAssets,
+    reducedMotion,
+  } = useCatalog();
   const qualityTier = useMemo(() => detectTier(), []);
   const webglSupported = useMemo(() => detectWebGLSupport(), []);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -64,17 +74,35 @@ export function ShowroomPage() {
 
   const fallbackBanner = (
     <div className="showroom-2d-fallback-banner">
-      <p className="eyebrow">2D Editorial Showroom Floor</p>
+      <p className="eyebrow">2D Editorial Showroom Floor · 21 Brand Flagships</p>
       <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-        Select any EV turntable below to open its live specification sheet in place.
+        Select any brand flagship turntable below to open its live specification sheet in place.
       </p>
     </div>
   );
 
   return (
     <section aria-labelledby="showroom-heading" data-testid="showroom-page">
-      {/* Interactive 3D Rotating Turntable Showroom Stage (lazy-loaded only on WebGL browsers) */}
+      {/* Interactive 3D Rotating Turntable Showroom Stage with Bank I-IV Floor Selector */}
       <div className="showroom-stage-wrapper">
+        <div
+          className="showroom-bank-overlay"
+          role="group"
+          aria-label="Select 3D showroom turntable gallery wing"
+        >
+          {FLAGSHIP_BANKS.map((bank) => (
+            <button
+              key={bank.id}
+              type="button"
+              className={`chapter-step-pill${activeBank === bank.id ? ' active' : ''}`}
+              aria-pressed={activeBank === bank.id}
+              onClick={() => setActiveBank(bank.id)}
+            >
+              {bank.shortLabel}
+            </button>
+          ))}
+        </div>
+
         {webglSupported ? (
           <Suspense fallback={fallbackBanner}>
             <LazyShowroomCanvas3D
@@ -90,7 +118,7 @@ export function ShowroomPage() {
         )}
       </div>
 
-      {/* Semantic Accessible Showroom Floor Rail (Keyboard / Mouse / Touch / Screen Reader) */}
+      {/* Semantic Accessible Showroom Floor Rail — All 21 Brand Flagships */}
       <div className="page-container" style={{ paddingTop: 28 }}>
         <div
           style={{
@@ -102,7 +130,9 @@ export function ShowroomPage() {
           }}
         >
           <div>
-            <p className="eyebrow">Digital EV Showroom · 6 Turntables</p>
+            <p className="eyebrow">
+              Digital EV Showroom · All {allBrandFlagships.length} Brand Flagships
+            </p>
             <h1
               id="showroom-heading"
               className="display-heading"
@@ -118,7 +148,7 @@ export function ShowroomPage() {
         </div>
 
         <div className="catalog-grid">
-          {featured.map(({ gearSlot, vehicle, brand }) => (
+          {allBrandFlagships.map(({ vehicle, brand, profile }, idx) => (
             <article key={vehicle.slug} className="vehicle-card">
               <div className="vehicle-card-media">
                 <img
@@ -129,7 +159,12 @@ export function ShowroomPage() {
               </div>
               <div className="vehicle-card-body">
                 <div className="badge-row">
-                  <span className="badge">Turntable {gearSlot}</span>
+                  <span
+                    className="badge"
+                    style={{ borderColor: profile.transitionColor, color: profile.transitionColor }}
+                  >
+                    Flagship {idx + 1} of {allBrandFlagships.length}
+                  </span>
                   <span className="badge badge-verified">{brand.name}</span>
                 </div>
                 <h2 className="vehicle-card-title">{vehicle.name}</h2>

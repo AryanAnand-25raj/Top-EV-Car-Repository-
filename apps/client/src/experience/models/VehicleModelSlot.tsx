@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useState } from 'react';
 import type { BrandDTO, ModelAssetDTO, VehicleDTO } from '@top-ev/shared';
 import type * as THREE from 'three';
 import { disposeObject3D, vehicleGlbCache } from '../assets/glb-loader.js';
+import { FLAGSHIP_BY_VEHICLE_SLUG } from '../../data/brand-flagships.js';
 import { ProceduralEV } from './ProceduralEV.js';
 
 export interface VehicleModelSlotProps {
@@ -92,14 +93,17 @@ export function VehicleModelSlot({
     return modelAsset.optimizedGlb || modelAsset.localGlb || null;
   }, [modelAsset]);
 
-  const paintColor = brand.theme.primary || '#1e293b';
-  const resolvedAccent = accentColor || brand.theme.accent || '#38bdf8';
+  const flagshipCfg = FLAGSHIP_BY_VEHICLE_SLUG.get(vehicle.slug);
+  const paintColor = flagshipCfg?.bodyPaint || brand.theme.primary || '#1e293b';
+  const resolvedAccent =
+    accentColor || flagshipCfg?.transitionColor || brand.theme.accent || '#38bdf8';
 
   const fallbackMesh = (
     <ProceduralEV
       bodyStyle={vehicle.bodyStyle}
       paintColor={paintColor}
       accentColor={resolvedAccent}
+      archetype={flagshipCfg?.archetype}
       wheelSpeed={wheelSpeed}
       animateMotion={animateMotion}
     />

@@ -9,8 +9,8 @@ export interface LetterRiseTitleProps {
 
 /**
  * Giant editorial title that animates letter-by-letter out of an overflow mask
- * whenever the active EV changes, while preserving a single accessible heading
- * string for screen readers.
+ * grouped strictly by word so words never break awkwardly mid-word, while
+ * preserving a single clean accessible heading string for screen readers.
  */
 export function LetterRiseTitle({
   text,
@@ -48,13 +48,19 @@ export function LetterRiseTitle({
     };
   }, [text, reducedMotion]);
 
+  const words = text.split(' ');
+
   return (
     <h1 ref={containerRef} className={`${className} letter-rise-title`} aria-label={text}>
-      {Array.from(text).map((char, idx) => (
-        <span key={`${idx}-${char}`} className="letter-rise-mask" aria-hidden="true">
-          <span data-letter-char="" className="letter-rise-char">
-            {char === ' ' ? '\u00A0' : char}
-          </span>
+      {words.map((word, wIdx) => (
+        <span key={`${wIdx}-${word}`} className="letter-rise-word" aria-hidden="true">
+          {Array.from(word).map((char, cIdx) => (
+            <span key={`${wIdx}-${cIdx}-${char}`} className="letter-rise-mask">
+              <span data-letter-char="" className="letter-rise-char">
+                {char}
+              </span>
+            </span>
+          ))}
         </span>
       ))}
     </h1>

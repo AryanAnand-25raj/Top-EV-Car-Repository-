@@ -12,9 +12,9 @@ export interface DetailChapterOverlayProps {
 }
 
 /**
- * Displays per-vehicle detail chapter captions (one feature per chapter) alongside
- * the strict Rarity -> Mileage -> Price display hierarchy with explicit illustrative
- * markers and the mandatory verbatim specifications disclaimer.
+ * Editorial detail-chapter overlay displaying ONE zoomed-in component and
+ * punchy EV-accurate quote per chapter, paired with strict Rare-First ->
+ * Mileage -> Price hierarchy and the mandatory verbatim specs disclaimer.
  */
 export function DetailChapterOverlay({
   vehicle,
@@ -25,8 +25,8 @@ export function DetailChapterOverlay({
   const state = getActiveDetailChapter(vehicle, progress);
 
   const rarityValue =
-    vehicle.display.rarity || `${vehicle.brandName} ${vehicle.bodyStyle} (illustrative)`;
-  const mileageValue = vehicle.display.mileageExample || '1,500 km (example odometer)';
+    vehicle.display.rarity || `${vehicle.brandName} Flagship`;
+  const mileageValue = vehicle.display.mileageExample || '1,240 km';
   const priceValue =
     vehicle.display.priceExample ||
     vehicle.legacyDetails.startingPrice ||
@@ -35,10 +35,10 @@ export function DetailChapterOverlay({
   return (
     <aside
       className="detail-chapter-dock"
-      aria-label={`${vehicle.name} detail chapters and illustrative highlights`}
+      aria-label={`${vehicle.name} detail chapters and rarity-first highlights`}
       data-testid="detail-chapter-overlay"
     >
-      {/* Chapter selector pills */}
+      {/* Chapter jump pills (Headlights / Electric Drive / Taillight) */}
       <div className="chapter-stepper" role="group" aria-label="Vehicle detail chapters">
         {chapters.map((ch, idx) => {
           const active = state.inDetailPhase && state.chapterIndex === idx;
@@ -57,27 +57,30 @@ export function DetailChapterOverlay({
         })}
       </div>
 
-      {/* Single active chapter caption (one feature per chapter) */}
+      {/* One detail per chapter: zoomed part name + punchy editorial statement */}
       {state.chapter && (
         <div className="chapter-caption-card" data-testid="active-chapter-card" aria-live="polite">
           <div className="badge-row" style={{ marginBottom: 8 }}>
             <span className="badge badge-verified">
-              Chapter {state.chapterIndex + 1} of {state.chapterCount}
+              0{state.chapterIndex + 1} / 0{state.chapterCount}
             </span>
-            <span className="badge">{state.chapter.provenance}</span>
+            <span className="badge">{state.chapter.part}</span>
           </div>
-          <p className="chapter-part-label">{state.chapter.part}</p>
           <p className="chapter-caption-text" data-testid="active-chapter-caption">
-            {state.chapter.caption}
+            &ldquo;{state.chapter.caption}&rdquo;
           </p>
         </div>
       )}
 
-      {/* Strict Rarity -> Mileage -> Price hierarchy with explicit illustrative markers */}
+      {/* Rare first, mileage second, price last — frames big prices with flagship rarity */}
       <dl className="hierarchy-stats-strip" data-testid="rarity-mileage-price-list">
-        <div className="hierarchy-stat-item" data-stat-key="rarity" data-stat-order="1">
+        <div
+          className="hierarchy-stat-item hierarchy-stat-rare"
+          data-stat-key="rarity"
+          data-stat-order="1"
+        >
           <dt>
-            Rarity <span className="illustrative-tag">Illustrative</span>
+            Rare <span className="illustrative-tag">Illustrative</span>
           </dt>
           <dd>{rarityValue}</dd>
         </div>

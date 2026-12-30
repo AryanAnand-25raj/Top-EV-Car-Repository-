@@ -159,43 +159,56 @@ async function main() {
 
     const cdp = new CdpSession(ws);
     await cdp.send('Runtime.enable');
+    await cdp.send('Page.enable');
 
     // Flow 1: Verbatim header disclaimer & Loading Screen Start button
     await cdp.waitFor(
-      `document.body.innerText.includes('Fan project, not linked to the brands.') && document.querySelector('button.btn-primary')`,
-      'Loading screen + Start button'
+      `document.body.innerText.includes('Fan project, not linked to the brands.') && document.querySelector('button.btn-primary') && !document.querySelector('button.btn-primary').disabled`,
+      'Loading screen + enabled Start button'
     );
     await cdp.eval(`document.querySelector('button.btn-primary').click()`);
     await cdp.waitFor(`!document.querySelector('.loading-screen')`, 'Loading screen dismissal');
     console.log('[e2e] 1/6 PASS — Loading screen Start dismissed cleanly; verbatim header disclaimer visible');
 
-    // Flow 2: Experience HUD — Speedometer, Detail Chapters, H-pattern Gear Selector -> shift to Gear 2 (Porsche Taycan)
+    // Flow 2: Experience HUD — 21-Brand Flagship Strip + H-pattern Gear 2 (Porsche Taycan)
     await cdp.waitFor(
-      `document.querySelector('[data-testid="speedometer-hud"]') && document.querySelector('[data-testid="h-pattern-svg"]')`,
-      'Experience HUD controls'
+      `document.querySelector('[data-testid="speedometer-hud"]') && document.querySelector('[data-testid="h-pattern-svg"]') && document.querySelectorAll('.brand-flagship-pill').length === 21`,
+      'Experience HUD + 21 Brand Flagships'
     );
     await cdp.eval(`document.querySelector('[data-gear-slot="2"]').click()`);
     await cdp.waitFor(
       `document.querySelector('h1')?.getAttribute('aria-label')?.includes('Taycan')`,
       'Gear 2 -> Porsche Taycan'
     );
-    console.log('[e2e] 2/6 PASS — H-pattern Gear 2 shifted to Porsche Taycan with Speedometer & Detail Chapters');
+    await new Promise((r) => setTimeout(r, 450));
+    const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+    const shotPath = path.join(ROOT, 'docs', 'verification-screenshots', 'desktop-experience-active.png');
+    fs.mkdirSync(path.dirname(shotPath), { recursive: true });
+    fs.writeFileSync(shotPath, Buffer.from(shot.data, 'base64'));
+    await cdp.eval(
+      `Array.from(document.querySelectorAll('.brand-flagship-pill')).find(b => b.textContent.includes('Harrier.ev')).click()`
+    );
+    await cdp.waitFor(
+      `document.querySelector('h1')?.getAttribute('aria-label')?.includes('Harrier.ev')`,
+      '21-Brand Strip -> Tata Harrier.ev'
+    );
+    console.log('[e2e] 2/6 PASS — All 21 brand flagships present; H-gate Gear 2 & Tata Harrier.ev switch verified');
 
     // Flow 3: Navigate to Showroom & open in-place Spec Sheet without reload
     await cdp.eval(`Array.from(document.querySelectorAll('nav a')).find(a => a.textContent.trim() === 'Showroom').click()`);
     await cdp.waitFor(`document.querySelector('[data-testid="showroom-page"]')`, 'Showroom route');
     await cdp.eval(
-      `Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Inspect BYD Seal')).click()`
+      `Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Inspect BYD Sealion 7')).click()`
     );
     await cdp.waitFor(`document.querySelector('[data-testid="spec-sheet-overlay"]')`, 'In-place Spec Sheet overlay');
     const showroomUrl = await cdp.eval(`window.location.pathname`);
     const hasSpecsDisclaimer = await cdp.eval(
       `document.querySelector('[data-testid="spec-sheet-disclaimer"]')?.textContent?.includes('Price, year and mileage are examples.')`
     );
-    if (showroomUrl !== '/showroom/byd-seal' || !hasSpecsDisclaimer) {
+    if (showroomUrl !== '/showroom/byd-sealion-7' || !hasSpecsDisclaimer) {
       throw new Error(`Unexpected showroom spec state: path=${showroomUrl}, disclaimer=${hasSpecsDisclaimer}`);
     }
-    console.log('[e2e] 3/6 PASS — Showroom in-place Spec Sheet synced to /showroom/byd-seal with verbatim disclaimer');
+    console.log('[e2e] 3/6 PASS — Showroom in-place Spec Sheet synced to /showroom/byd-sealion-7 with verbatim disclaimer');
 
     // Flow 4: Back to showroom restores /showroom cleanly
     await cdp.eval(

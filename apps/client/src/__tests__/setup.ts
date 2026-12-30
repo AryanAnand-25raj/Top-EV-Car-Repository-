@@ -1,3 +1,6 @@
+import { afterEach } from 'vitest';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
 if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
   Object.defineProperty(window, 'matchMedia', {
     writable: true,
@@ -23,3 +26,7 @@ if (typeof window !== 'undefined' && typeof window.ResizeObserver !== 'function'
   }
   window.ResizeObserver = ResizeObserverStub;
 }
+
+afterEach(() => {
+  ScrollTrigger.killAll();
+});

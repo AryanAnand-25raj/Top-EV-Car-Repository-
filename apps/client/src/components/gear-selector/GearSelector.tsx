@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import type { GearSlot, VehicleDTO } from '@top-ev/shared';
 import type { FeaturedExperienceEntry } from '../../lib/api.js';
+import { FLAGSHIP_BANKS, type FlagshipBankId } from '../../data/brand-flagships.js';
 
 export interface GearNodeCoord {
   slot: GearSlot;
@@ -57,6 +58,8 @@ export interface GearSelectorProps {
   allVehicles: VehicleDTO[];
   activeSlot: GearSlot;
   onSelectSlot: (slot: GearSlot) => void;
+  activeBank?: FlagshipBankId;
+  onSelectBank?: (bank: FlagshipBankId) => void;
   onAssignVehicle?: (slot: GearSlot, vehicleSlug: string) => void;
   accentColor: string;
   reducedMotion?: boolean;
@@ -68,6 +71,8 @@ export function GearSelector({
   allVehicles,
   activeSlot,
   onSelectSlot,
+  activeBank = 0,
+  onSelectBank,
   onAssignVehicle,
   accentColor,
   reducedMotion = false,
@@ -101,7 +106,7 @@ export function GearSelector({
 
     const waypoints = computeHGateWaypoints(fromSlot, activeSlot);
     const tl = gsap.timeline();
-    const segmentDuration = 0.14;
+    const segmentDuration = 0.13;
     for (const pt of waypoints) {
       tl.to(dot, {
         attr: { cx: pt.x, cy: pt.y },
@@ -162,7 +167,7 @@ export function GearSelector({
   return (
     <aside className="gear-selector-panel" aria-label="6-speed H-pattern EV gear selector">
       <div className="gear-selector-header">
-        <span className="gear-selector-title">H-Gate · Keys 1–6</span>
+        <span className="gear-selector-title">H-Gate · 1–6</span>
         {onAssignVehicle && (
           <button
             type="button"
@@ -170,10 +175,28 @@ export function GearSelector({
             aria-expanded={drawerOpen}
             onClick={() => setDrawerOpen((prev) => !prev)}
           >
-            {drawerOpen ? 'Close Swap' : `Swap Slot ${activeSlot}`}
+            {drawerOpen ? 'Close' : `Swap Slot ${activeSlot}`}
           </button>
         )}
       </div>
+
+      {/* 4-Bank Flagship Roster Switcher covering ALL 21 Brands */}
+      {onSelectBank && (
+        <div className="gear-bank-tabs" role="group" aria-label="Switch 21-brand flagship bank">
+          {FLAGSHIP_BANKS.map((bank) => (
+            <button
+              key={bank.id}
+              type="button"
+              className={`gear-bank-tab${activeBank === bank.id ? ' active' : ''}`}
+              aria-pressed={activeBank === bank.id}
+              title={bank.title}
+              onClick={() => onSelectBank(bank.id)}
+            >
+              {bank.shortLabel.replace('Bank ', '')}
+            </button>
+          ))}
+        </div>
+      )}
 
       <div
         className="gear-gate-stage"
@@ -189,11 +212,11 @@ export function GearSelector({
           aria-hidden="true"
           data-testid="h-pattern-svg"
         >
-          {/* H-pattern channels: 3 vertical columns + 1 neutral horizontal bar */}
+          {/* H-pattern channels: 3 vertical columns + 1 neutral horizontal bridge */}
           <path
             d="M 24 20 L 24 88 M 68 20 L 68 88 M 112 20 L 112 88 M 24 54 L 112 54"
             fill="none"
-            stroke="rgba(148, 163, 184, 0.35)"
+            stroke="rgba(148, 163, 184, 0.36)"
             strokeWidth="3.5"
             strokeLinecap="round"
           />
@@ -213,7 +236,7 @@ export function GearSelector({
             />
           ))}
 
-          {/* Animated active shifter knob traveling along H-gate channels */}
+          {/* Animated active shifter dot sliding along H-gate channels */}
           <circle
             ref={activeDotRef}
             data-testid="gear-active-dot"

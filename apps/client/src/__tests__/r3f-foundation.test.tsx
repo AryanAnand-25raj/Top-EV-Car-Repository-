@@ -89,6 +89,6 @@ describe('Task 8 — R3F/Three foundation: model normalization, deduplicated cac
     );
 
     expect(screen.getByText(/WebGL is unavailable in this browser/i)).toBeTruthy();
-    expect(screen.getByRole('heading', { name: /Ioniq 5/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Rolls-Royce Spectre/i })).toBeTruthy();
   });
 });

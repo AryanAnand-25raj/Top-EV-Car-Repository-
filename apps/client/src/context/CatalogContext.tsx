@@ -13,12 +13,23 @@ import {
   type FeaturedExperienceEntry,
 } from '../lib/api.js';
 import { ambientAudio } from '../lib/audio.js';
+import {
+  BRAND_FLAGSHIP_ROSTER,
+  PRIMARY_21_BRAND_FLAGSHIPS,
+  type FlagshipBankId,
+} from '../data/brand-flagships.js';
 
 export interface CatalogContextValue {
   brands: BrandDTO[];
   vehicles: VehicleDTO[];
   modelAssets: ModelAssetDTO[];
+  /** Active 6-gear bank entries currently loaded in the H-pattern shifter */
   featured: FeaturedExperienceEntry[];
+  /** All 21 brands' #1 flagship EVs (one top car per verified brand) */
+  allBrandFlagships: FeaturedExperienceEntry[];
+  activeBank: FlagshipBankId;
+  setActiveBank: (bank: FlagshipBankId) => void;
+  selectFlagshipByVehicleSlug: (vehicleSlug: string) => void;
   discrepancies: DiscrepancyNoteDTO[];
   dataSource: 'api' | 'snapshot';
   loading: boolean;
@@ -45,11 +56,74 @@ function detectInitialReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function buildBankedEntries(
+  bundle: CatalogBundle
+): Record<FlagshipBankId, FeaturedExperienceEntry[]> {
+  const brandBySlug = new Map(bundle.brands.map((b) => [b.slug, b]));
+  const vehicleBySlug = new Map(bundle.vehicles.map((v) => [v.slug, v]));
+  const assetBySlug = new Map(bundle.modelAssets.map((a) => [a.vehicleSlug, a]));
+
+  const banks: Record<FlagshipBankId, FeaturedExperienceEntry[]> = {
+    0: [],
+    1: [],
+    2: [],
+    3: [],
+  };
+
+  for (const cfg of BRAND_FLAGSHIP_ROSTER) {
+    const vehicle = vehicleBySlug.get(cfg.vehicleSlug);
+    const brand = vehicle ? brandBySlug.get(vehicle.brandSlug) : undefined;
+    if (!vehicle || !brand) continue;
+
+    const enrichedVehicle: VehicleDTO = {
+      ...vehicle,
+      display: {
+        ...vehicle.display,
+        rarity: cfg.rarityLabel,
+        mileageExample: cfg.mileageExample,
+        priceExample: vehicle.legacyDetails.startingPrice || vehicle.display.priceExample,
+        isIllustrative: true,
+      },
+    };
+
+    banks[cfg.bank].push({
+      gearSlot: cfg.gearSlot,
+      vehicle: enrichedVehicle,
+      brand: {
+        ...brand,
+        theme: {
+          primary: cfg.bodyPaint,
+          accent: cfg.transitionColor,
+        },
+      },
+      modelAsset: assetBySlug.get(cfg.vehicleSlug) ?? null,
+      profile: {
+        vehicleSlug: vehicle.slug,
+        gearSlot: cfg.gearSlot,
+        transitionColor: cfg.transitionColor,
+        cameraKeyframes: [],
+        featured: true,
+        provenance: 'illustrative',
+        status: 'verified',
+      },
+    });
+  }
+
+  for (const bankId of [0, 1, 2, 3] as FlagshipBankId[]) {
+    banks[bankId].sort((a, b) => a.gearSlot - b.gearSlot);
+  }
+
+  return banks;
+}
+
 export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const initialBundle = useMemo(() => getSnapshotCatalogBundle(), []);
   const hasRemoteApi = Boolean((import.meta.env.VITE_API_BASE_URL || '').trim());
   const [bundle, setBundle] = useState<CatalogBundle>(initialBundle);
-  const [featured, setFeatured] = useState<FeaturedExperienceEntry[]>(initialBundle.featured);
+  const [bankedFeatured, setBankedFeatured] = useState<
+    Record<FlagshipBankId, FeaturedExperienceEntry[]>
+  >(() => buildBankedEntries(initialBundle));
+  const [activeBank, setActiveBank] = useState<FlagshipBankId>(0);
   const [loading, setLoading] = useState<boolean>(hasRemoteApi);
   const [error, setError] = useState<string | null>(null);
   const [hasStarted, setHasStarted] = useState<boolean>(false);
@@ -63,7 +137,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     try {
       const loaded = await loadCatalogBundle();
       setBundle(loaded);
-      setFeatured(loaded.featured);
+      setBankedFeatured(buildBankedEntries(loaded));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load EV catalog.');
     } finally {
@@ -88,6 +162,22 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       ambientAudio.dispose();
     };
   }, []);
+
+  const featured = useMemo(() => bankedFeatured[activeBank] ?? [], [bankedFeatured, activeBank]);
+
+  const allBrandFlagships = useMemo(() => {
+    const flat = [
+      ...bankedFeatured[0],
+      ...bankedFeatured[1],
+      ...bankedFeatured[2],
+      ...bankedFeatured[3],
+    ];
+    const bySlug = new Map(flat.map((e) => [e.vehicle.slug, e]));
+    return PRIMARY_21_BRAND_FLAGSHIPS.flatMap((cfg) => {
+      const found = bySlug.get(cfg.vehicleSlug);
+      return found ? [found] : [];
+    });
+  }, [bankedFeatured]);
 
   const activeEntry = useMemo(() => {
     return featured.find((entry) => entry.gearSlot === activeGearSlot) ?? featured[0] ?? null;
@@ -123,6 +213,13 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     setReducedMotion((prev) => !prev);
   }, []);
 
+  const selectFlagshipByVehicleSlug = useCallback((vehicleSlug: string) => {
+    const cfg = BRAND_FLAGSHIP_ROSTER.find((item) => item.vehicleSlug === vehicleSlug);
+    if (!cfg) return;
+    setActiveBank(cfg.bank);
+    setActiveGearSlot(cfg.gearSlot);
+  }, []);
+
   const assignVehicleToGearSlot = useCallback(
     (slot: GearSlot, vehicleSlug: string) => {
       const vehicle = bundle.vehicles.find((v) => v.slug === vehicleSlug);
@@ -131,8 +228,9 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       if (!brand) return;
       const modelAsset = bundle.modelAssets.find((a) => a.vehicleSlug === vehicleSlug) ?? null;
 
-      setFeatured((prev) => {
-        const existingSlot = prev.find((e) => e.gearSlot === slot);
+      setBankedFeatured((prev) => {
+        const currentBankList = prev[activeBank] ?? [];
+        const existingSlot = currentBankList.find((e) => e.gearSlot === slot);
         const replacement: FeaturedExperienceEntry = {
           gearSlot: slot,
           vehicle,
@@ -141,7 +239,8 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
           profile: {
             vehicleSlug: vehicle.slug,
             gearSlot: slot,
-            transitionColor: brand.theme.accent || existingSlot?.profile.transitionColor || '#38bdf8',
+            transitionColor:
+              brand.theme.accent || existingSlot?.profile.transitionColor || '#38bdf8',
             cameraKeyframes: existingSlot?.profile.cameraKeyframes ?? [],
             showroomPosition: existingSlot?.profile.showroomPosition,
             featured: true,
@@ -149,14 +248,18 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
             status: 'verified',
           },
         };
-        return prev
+        const updatedBank = currentBankList
           .filter((e) => e.gearSlot !== slot)
           .concat(replacement)
           .sort((a, b) => a.gearSlot - b.gearSlot);
+        return {
+          ...prev,
+          [activeBank]: updatedBank,
+        };
       });
       setActiveGearSlot(slot);
     },
-    [bundle.brands, bundle.modelAssets, bundle.vehicles]
+    [activeBank, bundle.brands, bundle.modelAssets, bundle.vehicles]
   );
 
   const value = useMemo<CatalogContextValue>(
@@ -165,6 +268,10 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
       vehicles: bundle.vehicles,
       modelAssets: bundle.modelAssets,
       featured,
+      allBrandFlagships,
+      activeBank,
+      setActiveBank,
+      selectFlagshipByVehicleSlug,
       discrepancies: bundle.discrepancies,
       dataSource: bundle.source,
       loading,
@@ -184,6 +291,9 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     [
       bundle,
       featured,
+      allBrandFlagships,
+      activeBank,
+      selectFlagshipByVehicleSlug,
       loading,
       error,
       hasStarted,

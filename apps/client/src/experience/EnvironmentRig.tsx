@@ -6,63 +6,75 @@ export interface EnvironmentRigProps {
 }
 
 /**
- * Self-contained procedural studio/tunnel IBL using drei Lightformers.
- * Avoids external HDRI network dependencies so reflections render identically
- * offline, in CI, and in production.
+ * Self-contained automotive studio & flooded-tunnel IBL lighting rig using
+ * wide overhead softboxes, cool/warm horizon specular strips, and dedicated
+ * hero key/fill lights so curved metallic EV bodywork gleams cleanly offline.
  */
 export function EnvironmentRig({
   accentColor = '#38bdf8',
-  intensity = 0.85,
+  intensity = 1.55,
 }: EnvironmentRigProps) {
   return (
     <>
-      <ambientLight intensity={0.28} color="#c7d8f0" />
+      <ambientLight intensity={0.42} color="#dce7f7" />
+      <hemisphereLight args={['#e2ecff', '#162033', 0.65]} />
       <directionalLight
-        position={[6, 10, 6]}
-        intensity={1.35}
-        color="#f1f5f9"
+        position={[6, 10, -7]}
+        intensity={2.2}
+        color="#f8fafc"
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <directionalLight position={[-6, 4, -5]} intensity={0.75} color={accentColor} />
+      <directionalLight position={[-7, 5, 6]} intensity={1.15} color="#cbd5e1" />
+      <pointLight position={[3.2, 2.2, -3.5]} intensity={6.5} distance={14} color="#ffffff" />
+      <pointLight position={[-3.5, 1.8, 3.2]} intensity={4.5} distance={14} color={accentColor} />
 
       <Environment resolution={256} frames={1} environmentIntensity={intensity}>
-        {/* Overhead tunnel linear strip */}
+        {/* Wide overhead softbox creating crisp metallic hood & roofline speculars */}
         <Lightformer
           form="rect"
-          intensity={3.5}
-          color="#f8fafc"
-          position={[0, 6, 0]}
+          intensity={5.5}
+          color="#ffffff"
+          position={[0, 6.2, 0]}
           rotation={[Math.PI / 2, 0, 0]}
-          scale={[2.2, 24, 1]}
+          scale={[4.5, 26, 1]}
         />
-        {/* Cool cyan side key */}
+        {/* Front 3/4 sculptural key strip */}
         <Lightformer
           form="rect"
-          intensity={2.2}
+          intensity={3.6}
+          color="#eef6ff"
+          position={[6.5, 3.2, -6.5]}
+          rotation={[0, -Math.PI * 0.72, 0]}
+          scale={[10, 2.8, 1]}
+        />
+        {/* Side accent color reflection strip */}
+        <Lightformer
+          form="rect"
+          intensity={2.6}
           color={accentColor}
-          position={[8, 2.5, 2]}
+          position={[8, 2.4, 2]}
           rotation={[0, -Math.PI / 2, 0]}
-          scale={[14, 2.4, 1]}
+          scale={[16, 2.2, 1]}
         />
-        {/* Warm opposite rim */}
+        {/* Opposite brushed-steel silver rim */}
         <Lightformer
           form="rect"
-          intensity={1.6}
-          color="#cbd5e1"
-          position={[-8, 2.5, -2]}
+          intensity={2.4}
+          color="#e2e8f0"
+          position={[-8, 2.6, -2]}
           rotation={[0, Math.PI / 2, 0]}
-          scale={[14, 2.2, 1]}
+          scale={[16, 2.2, 1]}
         />
         {/* Subtle floor bounce */}
         <Lightformer
           form="ring"
-          intensity={0.7}
-          color="#1e293b"
+          intensity={1.1}
+          color="#334155"
           position={[0, -3, 0]}
           rotation={[-Math.PI / 2, 0, 0]}
-          scale={[16, 16, 1]}
+          scale={[18, 18, 1]}
         />
       </Environment>
     </>

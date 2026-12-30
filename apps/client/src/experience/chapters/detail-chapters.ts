@@ -1,4 +1,8 @@
 import type { DetailChapterDTO, VehicleDTO } from '@top-ev/shared';
+import {
+  buildFlagshipChapters,
+  FLAGSHIP_BY_VEHICLE_SLUG,
+} from '../../data/brand-flagships.js';
 
 export const DETAIL_PHASE_START = 0.14;
 export const DETAIL_PHASE_END = 0.62;
@@ -25,51 +29,47 @@ export interface ActiveChapterState {
 }
 
 /**
- * Returns verified, vehicle-specific detail chapters.
- * Uses the vehicle's seeded `detailChapters` when present, or derives clean,
- * EV-accurate chapters solely from that vehicle's verified legacy attributes
- * (never sharing another model's captions or ICE claims).
+ * Returns verified, vehicle-specific detail chapters calibrated to the sculpted
+ * 3D vehicle orientation (`-Z` front headlights, side electric drive, `+Z` rear lightbar).
+ * Preserves punchy 1-detail-per-chapter editorial copy with zero ICE claims.
  */
 export function resolveVehicleChapters(vehicle: VehicleDTO): DetailChapterDTO[] {
-  if (vehicle.detailChapters.length > 0) {
-    return vehicle.detailChapters;
+  const flagship = FLAGSHIP_BY_VEHICLE_SLUG.get(vehicle.slug);
+  if (flagship) {
+    return buildFlagshipChapters(vehicle.slug, flagship.powertrainCaption);
   }
 
   const batteryText = vehicle.legacyDetails.batterySummary
-    ? `${vehicle.legacyDetails.batterySummary} electric battery configuration.`
+    ? `${vehicle.legacyDetails.batterySummary} electric battery architecture.`
     : `Dedicated all-electric ${vehicle.bodyStyle.toLowerCase()} powertrain.`;
 
   const rangeText = vehicle.legacyDetails.rangeSummary
-    ? `Claimed legacy catalog range of ${vehicle.legacyDetails.rangeSummary}.`
+    ? `${vehicle.legacyDetails.rangeSummary} claimed range.`
     : `Verified Indian-market ${vehicle.brandName} EV architecture.`;
-
-  const noteText =
-    vehicle.legacyDetails.note ||
-    `${vehicle.brandName} ${vehicle.name} — ${vehicle.bodyStyle} silhouette preserved from catalog audit.`;
 
   return [
     {
-      id: `${vehicle.slug}-silhouette`,
-      part: `${vehicle.bodyStyle} Proportion`,
-      caption: noteText,
-      cameraPosition: [2.8, 1.05, 3.2],
-      cameraTarget: [0.15, 0.72, 1.55],
-      provenance: 'legacy-verified',
+      id: `${vehicle.slug}-headlights`,
+      part: 'Headlights',
+      caption: `Four squares of light. ${vehicle.name} LED optics.`,
+      cameraPosition: [1.95, 0.92, -4.05],
+      cameraTarget: [0.18, 0.64, -2.05],
+      provenance: 'illustrative',
     },
     {
-      id: `${vehicle.slug}-battery`,
-      part: 'Electric Powertrain',
+      id: `${vehicle.slug}-powertrain`,
+      part: 'Electric Drive',
       caption: batteryText,
-      cameraPosition: [4.2, 1.22, 0.25],
-      cameraTarget: [0, 0.64, 0],
+      cameraPosition: [3.75, 1.16, -0.35],
+      cameraTarget: [0.0, 0.58, 0.0],
       provenance: 'legacy-verified',
     },
     {
-      id: `${vehicle.slug}-range`,
-      part: 'Range & Architecture',
-      caption: rangeText,
-      cameraPosition: [-3.0, 1.3, -2.9],
-      cameraTarget: [0, 0.74, -0.45],
+      id: `${vehicle.slug}-taillight`,
+      part: 'Taillight',
+      caption: `One line, end to end. ${rangeText}`,
+      cameraPosition: [0.35, 1.04, 4.2],
+      cameraTarget: [0.0, 0.72, 2.05],
       provenance: 'legacy-verified',
     },
   ];

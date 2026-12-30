@@ -69,9 +69,13 @@ describe('Task 17 — Accessibility, Contrast, Reduced Motion & Canvas-Independe
     fireEvent.click(motionBtn);
     expect(motionBtn.getAttribute('aria-pressed')).toBe('true');
 
-    // 5. Shift gear via keyboard digit '2' -> Porsche Taycan
+    // 5. Shift gear via keyboard digit '2' -> Porsche Taycan, then select Tata flagship from 21-brand strip
     fireEvent.keyDown(window, { key: '2' });
     expect(await screen.findByRole('heading', { name: /Porsche Taycan/i })).toBeTruthy();
+
+    expect(screen.getByTestId('brand-flagship-strip')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Tata Motors.*Harrier\.ev/i }));
+    expect(await screen.findByRole('heading', { name: /Harrier\.ev/i })).toBeTruthy();
 
     // 6. Navigate to Showroom via header link
     const nav = screen.getByRole('navigation', { name: /Primary navigation/i });
@@ -79,7 +83,7 @@ describe('Task 17 — Accessibility, Contrast, Reduced Motion & Canvas-Independe
     expect(await screen.findByTestId('showroom-page')).toBeTruthy();
 
     // 7. Open spec sheet in-place and dismiss via Escape
-    fireEvent.click(await screen.findByRole('button', { name: /Inspect BYD Seal/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /Inspect BYD Sealion 7/i }));
     expect(await screen.findByTestId('spec-sheet-overlay')).toBeTruthy();
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => {

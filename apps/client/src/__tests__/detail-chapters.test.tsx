@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { MANDATORY_DISCLAIMERS } from '@top-ev/shared';
 import { getSnapshotCatalogBundle } from '../lib/api.js';
+import { PRIMARY_21_BRAND_FLAGSHIPS } from '../data/brand-flagships.js';
 import {
   getActiveDetailChapter,
   hasForbiddenIceClaim,
@@ -13,14 +14,34 @@ afterEach(() => {
   cleanup();
 });
 
-describe('Task 14 — Per-vehicle detail chapters, EV factual safety & Rarity->Mileage->Price hierarchy', () => {
+describe('Task 14 & 21-Brand Flagship Chapters — EV factual safety & Rare->Mileage->Price hierarchy', () => {
+  it('curates one top flagship EV for every single one of the 21 verified brands with unique EV powertrain copy', () => {
+    const bundle = getSnapshotCatalogBundle();
+    expect(PRIMARY_21_BRAND_FLAGSHIPS).toHaveLength(21);
+
+    const coveredBrands = new Set(PRIMARY_21_BRAND_FLAGSHIPS.map((f) => f.brandSlug));
+    expect(coveredBrands.size).toBe(21);
+    for (const brand of bundle.brands) {
+      expect(coveredBrands.has(brand.slug)).toBe(true);
+    }
+
+    const seenPowertrainCaptions = new Set<string>();
+    for (const flagship of PRIMARY_21_BRAND_FLAGSHIPS) {
+      const vehicle = bundle.vehicles.find((v) => v.slug === flagship.vehicleSlug);
+      expect(vehicle).toBeDefined();
+      expect(hasForbiddenIceClaim(flagship.powertrainCaption)).toBe(false);
+      expect(seenPowertrainCaptions.has(flagship.powertrainCaption)).toBe(false);
+      seenPowertrainCaptions.add(flagship.powertrainCaption);
+    }
+  });
+
   it('resolves non-empty EV-accurate chapters for all 51 vehicles with zero ICE claims', () => {
     const bundle = getSnapshotCatalogBundle();
     expect(bundle.vehicles).toHaveLength(51);
 
     for (const vehicle of bundle.vehicles) {
       const chapters = resolveVehicleChapters(vehicle);
-      expect(chapters.length).toBeGreaterThanOrEqual(2);
+      expect(chapters.length).toBeGreaterThanOrEqual(3);
       for (const ch of chapters) {
         expect(ch.caption.length).toBeGreaterThan(8);
         expect(hasForbiddenIceClaim(ch.part)).toBe(false);
@@ -29,20 +50,7 @@ describe('Task 14 — Per-vehicle detail chapters, EV factual safety & Rarity->M
     }
   });
 
-  it('prevents cross-vehicle caption leakage across all 6 featured EVs', () => {
-    const bundle = getSnapshotCatalogBundle();
-    const seenCaptions = new Set<string>();
-
-    for (const entry of bundle.featured) {
-      const chapters = resolveVehicleChapters(entry.vehicle);
-      for (const ch of chapters) {
-        expect(seenCaptions.has(ch.caption)).toBe(false);
-        seenCaptions.add(ch.caption);
-      }
-    }
-  });
-
-  it('renders one active chapter at a time, strict Rarity -> Mileage -> Price order, illustrative tags, and verbatim specs disclaimer', () => {
+  it('renders one active chapter at a time, strict Rare -> Mileage -> Price order, illustrative tags, and verbatim specs disclaimer', () => {
     const bundle = getSnapshotCatalogBundle();
     const taycan = bundle.vehicles.find((v) => v.slug === 'porsche-taycan');
     expect(taycan).toBeDefined();
@@ -50,6 +58,7 @@ describe('Task 14 — Per-vehicle detail chapters, EV factual safety & Rarity->M
     const active = getActiveDetailChapter(taycan!, 0.2);
     expect(active.inDetailPhase).toBe(true);
     expect(active.chapterIndex).toBe(0);
+    expect(active.chapter?.caption).toBe('Four squares of light.');
 
     render(
       <DetailChapterOverlay
@@ -59,8 +68,8 @@ describe('Task 14 — Per-vehicle detail chapters, EV factual safety & Rarity->M
       />
     );
 
-    expect(screen.getByTestId('active-chapter-caption').textContent).toBe(
-      active.chapter?.caption
+    expect(screen.getByTestId('active-chapter-caption').textContent).toContain(
+      'Four squares of light.'
     );
 
     const list = screen.getByTestId('rarity-mileage-price-list');

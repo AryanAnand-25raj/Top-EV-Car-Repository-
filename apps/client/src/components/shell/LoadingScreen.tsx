@@ -8,7 +8,7 @@ export interface LoadingScreenProps {
 
 export function LoadingScreen({ onStart }: LoadingScreenProps) {
   const { brands, vehicles, loading, startExperience } = useCatalog();
-  const progress = loading ? 62 : 100;
+  const progress = loading ? 88 : 100;
 
   const handleStart = (withAudio: boolean) => {
     startExperience(withAudio);
@@ -24,12 +24,16 @@ export function LoadingScreen({ onStart }: LoadingScreenProps) {
     >
       <div className="loading-card">
         <p className="eyebrow">Top EV Car Repository · India</p>
-        <h1 id="loading-screen-title" className="display-heading" style={{ fontSize: 'clamp(2.2rem, 5vw, 3.6rem)' }}>
+        <h1
+          id="loading-screen-title"
+          className="display-heading"
+          style={{ fontSize: 'clamp(2.2rem, 5vw, 3.6rem)' }}
+        >
           Electric Showcase
         </h1>
         <p className="lead-copy" style={{ marginInline: 'auto' }}>
-          Explore {brands.length} verified EV brands and {vehicles.length} electric models in an
-          interactive tunnel, coastal drive, and digital showroom.
+          Explore all {brands.length} verified EV brand flagships and {vehicles.length} electric
+          models across the flooded tunnel, coastal sea road, and 3D showroom.
         </p>
 
         <div
@@ -45,7 +49,7 @@ export function LoadingScreen({ onStart }: LoadingScreenProps) {
 
         <p className="loading-meta">
           {loading
-            ? 'Loading verified EV catalog...'
+            ? `Ready (${brands.length} brands · ${vehicles.length} models) — syncing live API...`
             : `Ready — ${brands.length} brands · ${vehicles.length} models verified`}
         </p>
 
@@ -54,7 +58,6 @@ export function LoadingScreen({ onStart }: LoadingScreenProps) {
             type="button"
             className="btn-primary"
             onClick={() => handleStart(false)}
-            disabled={loading}
           >
             <Play size={16} aria-hidden="true" />
             Start
@@ -63,7 +66,6 @@ export function LoadingScreen({ onStart }: LoadingScreenProps) {
             type="button"
             className="btn-secondary"
             onClick={() => handleStart(true)}
-            disabled={loading}
           >
             <Volume2 size={16} aria-hidden="true" />
             Start with Ambient Audio
