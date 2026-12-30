@@ -1,5 +1,6 @@
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { PerformanceMonitor } from '@react-three/drei';
 import * as THREE from 'three';
 import { detectWebGLSupport } from '../lib/assets.js';
 import { ErrorBoundary } from '../components/shell/ErrorBoundary.js';
@@ -23,6 +24,22 @@ export function detectQualityTier(): QualityTier {
   return narrow || lowCores ? 'mobile' : 'high';
 }
 
+export function useResponsiveQualityTier(override?: QualityTier): QualityTier {
+  const [tier, setTier] = useState<QualityTier>(() => override ?? detectQualityTier());
+
+  useEffect(() => {
+    if (override) {
+      setTier(override);
+      return;
+    }
+    const handleResize = () => setTier(detectQualityTier());
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => window.removeEventListener('resize', handleResize);
+  }, [override]);
+
+  return tier;
+}
+
 export function CanvasRoot({
   children,
   className,
@@ -31,13 +48,38 @@ export function CanvasRoot({
   cameraFov = 38,
   fallback,
 }: CanvasRootProps) {
+  const resolvedTier = useResponsiveQualityTier(qualityTier);
   const [webglReady, setWebglReady] = useState<boolean>(() => detectWebGLSupport());
   const [contextLost, setContextLost] = useState(false);
-  const resolvedTier = useMemo(() => qualityTier ?? detectQualityTier(), [qualityTier]);
+  const [adaptiveMaxDpr, setAdaptiveMaxDpr] = useState<number>(
+    resolvedTier === 'high' ? 1.75 : 1.25
+  );
+  const [canvasEl, setCanvasEl] = useState<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     setWebglReady(detectWebGLSupport());
   }, []);
+
+  useEffect(() => {
+    setAdaptiveMaxDpr(resolvedTier === 'high' ? 1.75 : 1.25);
+  }, [resolvedTier]);
+
+  useEffect(() => {
+    if (!canvasEl) return;
+    const handleLost = (event: Event) => {
+      event.preventDefault();
+      setContextLost(true);
+    };
+    const handleRestored = () => {
+      setContextLost(false);
+    };
+    canvasEl.addEventListener('webglcontextlost', handleLost, false);
+    canvasEl.addEventListener('webglcontextrestored', handleRestored, false);
+    return () => {
+      canvasEl.removeEventListener('webglcontextlost', handleLost, false);
+      canvasEl.removeEventListener('webglcontextrestored', handleRestored, false);
+    };
+  }, [canvasEl]);
 
   if (!webglReady || contextLost) {
     return (
@@ -60,7 +102,7 @@ export function CanvasRoot({
       <div className={className} style={{ width: '100%', height: '100%', position: 'relative' }}>
         <Canvas
           shadows={resolvedTier === 'high'}
-          dpr={resolvedTier === 'high' ? [1, 1.75] : [1, 1.25]}
+          dpr={[1, adaptiveMaxDpr]}
           camera={{ position: cameraPosition, fov: cameraFov, near: 0.1, far: 240 }}
           gl={{
             antialias: true,
@@ -69,18 +111,13 @@ export function CanvasRoot({
             toneMappingExposure: 1.08,
           }}
           onCreated={({ gl }) => {
-            const canvas = gl.domElement;
-            const handleLost = (event: Event) => {
-              event.preventDefault();
-              setContextLost(true);
-            };
-            const handleRestored = () => {
-              setContextLost(false);
-            };
-            canvas.addEventListener('webglcontextlost', handleLost, false);
-            canvas.addEventListener('webglcontextrestored', handleRestored, false);
+            setCanvasEl(gl.domElement);
           }}
         >
+          <PerformanceMonitor
+            onDecline={() => setAdaptiveMaxDpr(1)}
+            onIncline={() => setAdaptiveMaxDpr(resolvedTier === 'high' ? 1.75 : 1.25)}
+          />
           <Suspense fallback={null}>{children}</Suspense>
         </Canvas>
       </div>

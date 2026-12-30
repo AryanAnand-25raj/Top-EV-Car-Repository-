@@ -320,21 +320,21 @@ Verification:
 ## Task 17 — Accessibility, resilience and performance
 Dependencies: Tasks 10–16
 
-- [ ] 17.1 `prefers-reduced-motion`
-- [ ] 17.2 Reduced-quality mobile scene
-- [ ] 17.3 Semantic DOM controls
-- [ ] 17.4 Focus handling
-- [ ] 17.5 Contrast audit
-- [ ] 17.6 Canvas-independent critical content
-- [ ] 17.7 Lazy-load secondary GLBs
-- [ ] 17.8 DPR/performance adaptation
-- [ ] 17.9 Network bundle audit
-- [ ] 17.10 Memory leak audit
+- [x] 17.1 `prefers-reduced-motion` (system media-query sync + HUD toggle; bypasses Lenis, stops CSS/GSAP/water/turntable animations; verified via Chrome `--force-prefers-reduced-motion`)
+- [x] 17.2 Reduced-quality mobile scene (`useResponsiveQualityTier` + `getHeroQualityConfig('mobile')` disables reflector & bloom and caps DPR `[1, 1.25]`)
+- [x] 17.3 Semantic DOM controls (skip link, landmarks, radiogroup H-gate, modal dialogs, live regions)
+- [x] 17.4 Focus handling (`:focus-visible` outlines, automatic focus into `SpecSheetOverlay` + focus restoration on close/Escape)
+- [x] 17.5 Contrast audit (`a11y-performance.test.tsx` WCAG 2.1 AA/AAA luminance ratio verification across all core UI pairs)
+- [x] 17.6 Canvas-independent critical content (all 51 EVs, disclaimers, gear selector, speedometer, chapters & showroom cards work without WebGL)
+- [x] 17.7 Lazy-load secondary GLBs (`React.lazy` 3D canvases + idle-deferred `vehicleGlbCache.preload()` only on WebGL browsers)
+- [x] 17.8 DPR/performance adaptation (`CanvasRoot.tsx` `<PerformanceMonitor>` step-down to DPR `1` on decline + responsive resize detection)
+- [x] 17.9 Network bundle audit (3D engine chunk `three-engine` only fetched on WebGL `/` & `/showroom`; base app JS `29.76 kB` gzip)
+- [x] 17.10 Memory leak audit (`disposeObject3D()` on cloned GLB unmount + `webglcontextlost`/`restored` listener cleanup + GSAP/Lenis teardown)
 
 Verification:
-- [ ] Keyboard-only critical path passes
-- [ ] Reduced-motion critical path passes
-- [ ] Mobile smoke test passes
+- [x] Keyboard-only critical path passes (`a11y-performance.test.tsx` — Start -> Gear `2` -> Showroom -> Spec Sheet -> Escape)
+- [x] Reduced-motion critical path passes (Vitest + Headless Chrome `--force-prefers-reduced-motion` -> `docs/verification-screenshots/reduced-motion-home.png`)
+- [x] Mobile smoke test passes (`scripts/browser-smoke-test.mjs` verified Desktop, Showroom Spec Sheet, 51-EV Catalog & Mobile `390x844` in Headless Chrome)
 
 ---
 

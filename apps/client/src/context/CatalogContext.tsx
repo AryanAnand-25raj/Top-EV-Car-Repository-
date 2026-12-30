@@ -47,9 +47,10 @@ function detectInitialReducedMotion(): boolean {
 
 export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const initialBundle = useMemo(() => getSnapshotCatalogBundle(), []);
+  const hasRemoteApi = Boolean((import.meta.env.VITE_API_BASE_URL || '').trim());
   const [bundle, setBundle] = useState<CatalogBundle>(initialBundle);
   const [featured, setFeatured] = useState<FeaturedExperienceEntry[]>(initialBundle.featured);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(hasRemoteApi);
   const [error, setError] = useState<string | null>(null);
   const [hasStarted, setHasStarted] = useState<boolean>(false);
   const [audioEnabled, setAudioEnabled] = useState<boolean>(false);

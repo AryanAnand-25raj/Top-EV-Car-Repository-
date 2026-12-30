@@ -1,18 +1,27 @@
-import { useCallback, useMemo, useRef } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useRef } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { MANDATORY_DISCLAIMERS } from '@top-ev/shared';
 import { useCatalog } from '../context/CatalogContext.js';
-import { resolveAssetUrl } from '../lib/assets.js';
-import { CanvasRoot, detectQualityTier } from '../experience/CanvasRoot.js';
-import { EnvironmentRig } from '../experience/EnvironmentRig.js';
-import { ShowroomScene } from '../experience/scenes/ShowroomScene.js';
+import { detectWebGLSupport, resolveAssetUrl } from '../lib/assets.js';
 import { SpecSheetOverlay } from '../components/showroom/SpecSheetOverlay.js';
+
+const LazyShowroomCanvas3D = lazy(() =>
+  import('../experience/ShowroomCanvas3D.js').then((m) => ({
+    default: m.ShowroomCanvas3D,
+  }))
+);
+
+function detectTier(): 'high' | 'mobile' {
+  if (typeof window === 'undefined') return 'high';
+  return window.innerWidth < 820 ? 'mobile' : 'high';
+}
 
 export function ShowroomPage() {
   const { slug } = useParams<{ slug?: string }>();
   const navigate = useNavigate();
   const { featured, vehicles, brands, modelAssets, reducedMotion } = useCatalog();
-  const qualityTier = useMemo(() => detectQualityTier(), []);
+  const qualityTier = useMemo(() => detectTier(), []);
+  const webglSupported = useMemo(() => detectWebGLSupport(), []);
   const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
 
   const selectedVehicle = useMemo(
@@ -53,31 +62,32 @@ export function ShowroomPage() {
     }, 0);
   }, [navigate]);
 
+  const fallbackBanner = (
+    <div className="showroom-2d-fallback-banner">
+      <p className="eyebrow">2D Editorial Showroom Floor</p>
+      <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+        Select any EV turntable below to open its live specification sheet in place.
+      </p>
+    </div>
+  );
+
   return (
     <section aria-labelledby="showroom-heading" data-testid="showroom-page">
-      {/* Interactive 3D Rotating Turntable Showroom Stage */}
+      {/* Interactive 3D Rotating Turntable Showroom Stage (lazy-loaded only on WebGL browsers) */}
       <div className="showroom-stage-wrapper">
-        <CanvasRoot
-          qualityTier={qualityTier}
-          cameraPosition={[0, 4.4, 9.6]}
-          cameraFov={42}
-          fallback={
-            <div className="showroom-2d-fallback-banner">
-              <p className="eyebrow">2D Editorial Showroom Floor</p>
-              <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                Select any EV turntable below to open its live specification sheet in place.
-              </p>
-            </div>
-          }
-        >
-          <EnvironmentRig accentColor="#38bdf8" intensity={0.95} />
-          <ShowroomScene
-            entries={featured}
-            selectedSlug={slug ?? null}
-            onSelectVehicle={(vSlug) => openSpecSheet(vSlug)}
-            reducedMotion={reducedMotion}
-          />
-        </CanvasRoot>
+        {webglSupported ? (
+          <Suspense fallback={fallbackBanner}>
+            <LazyShowroomCanvas3D
+              qualityTier={qualityTier}
+              entries={featured}
+              selectedSlug={slug ?? null}
+              onSelectVehicle={(vSlug) => openSpecSheet(vSlug)}
+              reducedMotion={reducedMotion}
+            />
+          </Suspense>
+        ) : (
+          fallbackBanner
+        )}
       </div>
 
       {/* Semantic Accessible Showroom Floor Rail (Keyboard / Mouse / Touch / Screen Reader) */}
@@ -93,7 +103,11 @@ export function ShowroomPage() {
         >
           <div>
             <p className="eyebrow">Digital EV Showroom · 6 Turntables</p>
-            <h1 id="showroom-heading" className="display-heading" style={{ fontSize: 'clamp(2rem, 4.5vw, 3.4rem)' }}>
+            <h1
+              id="showroom-heading"
+              className="display-heading"
+              style={{ fontSize: 'clamp(2rem, 4.5vw, 3.4rem)' }}
+            >
               Featured Floor Lineup
             </h1>
             <p className="specs-disclaimer">{MANDATORY_DISCLAIMERS.specifications}</p>

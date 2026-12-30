@@ -1,16 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useFrame } from '@react-three/fiber';
-import * as THREE from 'three';
-import type { VehicleDTO } from '@top-ev/shared';
 import { ArrowRight } from 'lucide-react';
 import { useCatalog } from '../context/CatalogContext.js';
-import { CanvasRoot, detectQualityTier } from '../experience/CanvasRoot.js';
-import { EnvironmentRig } from '../experience/EnvironmentRig.js';
-import { PostEffects } from '../experience/PostEffects.js';
-import { HeroTunnelScene } from '../experience/scenes/HeroTunnelScene.js';
-import { SeaRoadScene } from '../experience/scenes/SeaRoadScene.js';
-import { VehicleModelSlot } from '../experience/models/VehicleModelSlot.js';
+import { detectWebGLSupport, resolveAssetUrl } from '../lib/assets.js';
 import { useExperienceScroll } from '../experience/animation/useExperienceScroll.js';
 import {
   evaluateExperienceTimeline,
@@ -22,83 +14,15 @@ import { SpeedometerHud } from '../components/speedometer/SpeedometerHud.js';
 import { LetterRiseTitle } from '../components/speedometer/LetterRiseTitle.js';
 import { DetailChapterOverlay } from '../components/chapters/DetailChapterOverlay.js';
 
-function DriveCameraRig({
-  progressRef,
-  vehicle,
-  reducedMotion,
-}: {
-  progressRef: React.MutableRefObject<number>;
-  vehicle: VehicleDTO;
-  reducedMotion: boolean;
-}) {
-  const currentTarget = useMemo(() => new THREE.Vector3(0, 0.72, 0), []);
-  const desiredTarget = useMemo(() => new THREE.Vector3(0, 0.72, 0), []);
-  const desiredPos = useMemo(() => new THREE.Vector3(3.9, 1.45, 5.9), []);
+const LazyExperienceCanvas3D = lazy(() =>
+  import('../experience/ExperienceCanvas3D.js').then((m) => ({
+    default: m.ExperienceCanvas3D,
+  }))
+);
 
-  useFrame((state, delta) => {
-    const frame = evaluateExperienceTimeline(progressRef.current, vehicle);
-    desiredPos.set(
-      frame.cameraPosition[0],
-      frame.cameraPosition[1],
-      frame.cameraPosition[2]
-    );
-    desiredTarget.set(
-      frame.cameraTarget[0],
-      frame.cameraTarget[1],
-      frame.cameraTarget[2]
-    );
-
-    const factor = reducedMotion ? 1 : Math.min(1, delta * 5.2);
-    state.camera.position.lerp(desiredPos, factor);
-    currentTarget.lerp(desiredTarget, factor);
-    state.camera.lookAt(currentTarget);
-
-    if (state.camera instanceof THREE.PerspectiveCamera) {
-      const nextFov = THREE.MathUtils.lerp(state.camera.fov, frame.fov, factor);
-      if (Math.abs(nextFov - state.camera.fov) > 0.05) {
-        state.camera.fov = nextFov;
-        state.camera.updateProjectionMatrix();
-      }
-    }
-  });
-
-  return null;
-}
-
-function DrivingVehicleRig({
-  vehicleKey,
-  progressRef,
-  vehicle,
-  reducedMotion,
-  children,
-}: {
-  vehicleKey: string;
-  progressRef: React.MutableRefObject<number>;
-  vehicle: VehicleDTO;
-  reducedMotion: boolean;
-  children: React.ReactNode;
-}) {
-  const groupRef = useRef<THREE.Group | null>(null);
-  const shiftOffsetZRef = useRef<number>(0);
-
-  useEffect(() => {
-    shiftOffsetZRef.current = reducedMotion ? 0 : -4.2;
-  }, [vehicleKey, reducedMotion]);
-
-  useFrame((_state, delta) => {
-    if (!groupRef.current) return;
-    const frame = evaluateExperienceTimeline(progressRef.current, vehicle);
-    shiftOffsetZRef.current = THREE.MathUtils.lerp(
-      shiftOffsetZRef.current,
-      0,
-      reducedMotion ? 1 : Math.min(1, delta * 6.5)
-    );
-    groupRef.current.position.z = frame.vehicleZ + shiftOffsetZRef.current;
-    // Vehicle faces -Z when driving forward out of the tunnel toward the dealership
-    groupRef.current.rotation.y = Math.PI;
-  });
-
-  return <group ref={groupRef}>{children}</group>;
+function detectTier(): 'high' | 'mobile' {
+  if (typeof window === 'undefined') return 'high';
+  return window.innerWidth < 820 ? 'mobile' : 'high';
 }
 
 export function ExperiencePage() {
@@ -113,11 +37,38 @@ export function ExperiencePage() {
   } = useCatalog();
   const navigate = useNavigate();
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const qualityTier = useMemo(() => detectQualityTier(), []);
+  const qualityTier = useMemo(() => detectTier(), []);
+  const webglSupported = useMemo(() => detectWebGLSupport(), []);
   const { progressRef, progress, scrollToProgress } = useExperienceScroll(
     trackRef,
     reducedMotion
   );
+
+  // Lazily warm secondary verified GLBs only after idle when WebGL is supported
+  useEffect(() => {
+    if (!webglSupported) return;
+    const secondaryUrls = featured
+      .filter(
+        (entry) =>
+          entry.gearSlot !== activeGearSlot &&
+          entry.modelAsset &&
+          entry.modelAsset.source !== 'procedural-fallback'
+      )
+      .map((entry) => entry.modelAsset?.optimizedGlb || entry.modelAsset?.localGlb)
+      .filter((u): u is string => Boolean(u));
+
+    if (secondaryUrls.length === 0) return;
+
+    const timer = window.setTimeout(() => {
+      void import('../experience/assets/glb-loader.js').then(({ vehicleGlbCache }) => {
+        for (const url of secondaryUrls) {
+          vehicleGlbCache.preload(url);
+        }
+      });
+    }, 1200);
+
+    return () => window.clearTimeout(timer);
+  }, [featured, activeGearSlot, webglSupported]);
 
   if (!activeEntry) {
     return null;
@@ -125,6 +76,32 @@ export function ExperiencePage() {
 
   const { vehicle, brand, modelAsset, profile } = activeEntry;
   const frame = evaluateExperienceTimeline(progress, vehicle);
+
+  const staticBackdrop = (
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: `radial-gradient(circle at 50% 45%, color-mix(in srgb, ${profile.transitionColor} 18%, transparent), #04070e 70%)`,
+      }}
+    >
+      <img
+        src={resolveAssetUrl(vehicle.legacyDetails.image)}
+        alt={vehicle.legacyDetails.imageAlt}
+        style={{
+          width: 'min(760px, 86vw)',
+          maxHeight: '56vh',
+          objectFit: 'cover',
+          borderRadius: 18,
+          opacity: 0.42,
+          border: '1px solid rgba(148,163,184,0.2)',
+        }}
+      />
+    </div>
+  );
 
   return (
     <div
@@ -144,44 +121,24 @@ export function ExperiencePage() {
         }}
       >
         <div style={{ position: 'absolute', inset: 0 }}>
-          <CanvasRoot qualityTier={qualityTier} cameraPosition={[3.9, 1.45, 5.9]} cameraFov={38}>
-            <color attach="background" args={[frame.skyColor]} />
-            <fog attach="fog" args={[frame.skyColor, frame.fogNear, frame.fogFar]} />
-            <EnvironmentRig accentColor={profile.transitionColor} />
-            <HeroTunnelScene
-              accentColor={profile.transitionColor}
-              qualityTier={qualityTier}
-              animateMotion={!reducedMotion}
-              visible={frame.tunnelVisible}
-            />
-            <SeaRoadScene
-              accentColor={profile.transitionColor}
-              qualityTier={qualityTier}
-              animateMotion={!reducedMotion}
-              visible={frame.seaRoadVisible}
-            />
-            <DrivingVehicleRig
-              vehicleKey={`${activeGearSlot}-${vehicle.slug}`}
-              progressRef={progressRef}
-              vehicle={vehicle}
-              reducedMotion={reducedMotion}
-            >
-              <VehicleModelSlot
+          {webglSupported ? (
+            <Suspense fallback={staticBackdrop}>
+              <LazyExperienceCanvas3D
+                qualityTier={qualityTier}
+                frame={frame}
                 vehicle={vehicle}
                 brand={brand}
                 modelAsset={modelAsset}
-                accentColor={profile.transitionColor}
-                wheelSpeed={reducedMotion ? 0 : 1.15 + progress * 5.2}
-                animateMotion={!reducedMotion}
+                profile={profile}
+                vehicleKey={`${activeGearSlot}-${vehicle.slug}`}
+                progressRef={progressRef}
+                progress={progress}
+                reducedMotion={reducedMotion}
               />
-            </DrivingVehicleRig>
-            <DriveCameraRig
-              progressRef={progressRef}
-              vehicle={vehicle}
-              reducedMotion={reducedMotion}
-            />
-            <PostEffects qualityTier={qualityTier} reducedMotion={reducedMotion} />
-          </CanvasRoot>
+            </Suspense>
+          ) : (
+            staticBackdrop
+          )}
         </div>
 
         <SpeedStreaks
@@ -222,7 +179,6 @@ export function ExperiencePage() {
                   : vehicle.bodyStyle}
               </p>
 
-              {/* Stage quick-jump strip for keyboard, mobile & reduced-motion users */}
               <div
                 className="chapter-stepper"
                 style={{ marginTop: 12 }}

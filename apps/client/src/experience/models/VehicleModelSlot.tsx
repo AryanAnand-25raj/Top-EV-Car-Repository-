@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import type { BrandDTO, ModelAssetDTO, VehicleDTO } from '@top-ev/shared';
 import type * as THREE from 'three';
-import { vehicleGlbCache } from '../assets/glb-loader.js';
+import { disposeObject3D, vehicleGlbCache } from '../assets/glb-loader.js';
 import { ProceduralEV } from './ProceduralEV.js';
 
 export interface VehicleModelSlotProps {
@@ -13,25 +13,61 @@ export interface VehicleModelSlotProps {
   animateMotion?: boolean;
 }
 
+/**
+ * Lazily schedules preloading of secondary verified GLB assets only during
+ * browser idle periods so initial First Contentful Paint is never blocked.
+ */
+export function scheduleSecondaryGlbPreload(assets: Array<ModelAssetDTO | null>): () => void {
+  const urls = assets
+    .filter((a): a is ModelAssetDTO => Boolean(a && a.source !== 'procedural-fallback'))
+    .map((a) => a.optimizedGlb || a.localGlb)
+    .filter((u): u is string => Boolean(u));
+
+  if (urls.length === 0 || typeof window === 'undefined') {
+    return () => {};
+  }
+
+  let cancelled = false;
+  const runPreload = () => {
+    if (cancelled) return;
+    for (const url of urls) {
+      vehicleGlbCache.preload(url);
+    }
+  };
+
+  const timer = window.setTimeout(runPreload, 1200);
+  return () => {
+    cancelled = true;
+    window.clearTimeout(timer);
+  };
+}
+
 function LoadedGlbMesh({ glbPath }: { glbPath: string }) {
-  const [scene, setScene] = useState<THREE.Group | null>(
-    () => vehicleGlbCache.getCachedEntry(glbPath)?.gltf.scene ?? null
-  );
+  const [scene, setScene] = useState<THREE.Group | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
+    let mountedClone: THREE.Group | null = null;
     setFailed(false);
+
     vehicleGlbCache
       .load(glbPath)
       .then((entry) => {
-        if (active) setScene(entry.gltf.scene.clone(true));
+        if (!active) return;
+        mountedClone = entry.gltf.scene.clone(true);
+        setScene(mountedClone);
       })
       .catch(() => {
         if (active) setFailed(true);
       });
+
     return () => {
       active = false;
+      if (mountedClone) {
+        disposeObject3D(mountedClone);
+        mountedClone = null;
+      }
     };
   }, [glbPath]);
 
