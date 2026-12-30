@@ -11,6 +11,7 @@
   "scripts": {
     "build:manifest": "node scripts/build-catalog-manifest.mjs",
     "validate:catalog": "node scripts/validate-catalog.mjs",
+    "optimize:models": "node scripts/optimize-models.mjs",
     "seed": "node scripts/seed-db.mjs",
     "dev:server": "npm --workspace @top-ev/server run dev",
     "dev:client": "npm --workspace @top-ev/client run dev",
@@ -24,6 +25,9 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.22.0",
+    "@gltf-transform/core": "^4.1.0",
+    "@gltf-transform/extensions": "^4.1.0",
+    "@gltf-transform/functions": "^4.1.0",
     "eslint": "^9.22.0",
     "eslint-plugin-react-hooks": "^5.2.0",
     "globals": "^16.0.0",
