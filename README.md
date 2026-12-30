@@ -301,19 +301,19 @@ Verification:
 ## Task 16 — Build showroom and spec sheet
 Dependencies: Task 15
 
-- [ ] 16.1 Turntables
-- [ ] 16.2 Floating labels
-- [ ] 16.3 Thin connector lines
-- [ ] 16.4 Name/price UI
-- [ ] 16.5 Selection without full reload
-- [ ] 16.6 Spec sheet
-- [ ] 16.7 "Back to showroom"
-- [ ] 16.8 Browser navigation behavior
-- [ ] 16.9 Model credit visibility
+- [x] 16.1 Turntables (`apps/client/src/experience/scenes/ShowroomScene.tsx`: 6 rotating EV turntables with glowing perimeter rings)
+- [x] 16.2 Floating labels (`@react-three/drei` `<Html>` floating callouts above each turntable + accessible DOM floor rail)
+- [x] 16.3 Thin connector lines (`.showroom-callout-line` connecting floating callouts vertically to vehicles)
+- [x] 16.4 Name/price UI (brand, model name, and example price rendered per turntable & card)
+- [x] 16.5 Selection without full reload (syncs `/showroom/:slug` via React Router while showroom remains mounted)
+- [x] 16.6 Spec sheet (`apps/client/src/components/showroom/SpecSheetOverlay.tsx` with legacy specs, variants & verbatim disclaimer)
+- [x] 16.7 "Back to showroom" (in-place close button + Escape dismissal restoring focus to triggering button)
+- [x] 16.8 Browser navigation behavior (supports `/showroom/:slug` deep-linking & browser Back/Forward history)
+- [x] 16.9 Model credit visibility (`data-testid="spec-sheet-model-credits"` displaying creator, source, license & attribution)
 
 Verification:
-- [ ] Selection works keyboard/mouse/touch
-- [ ] Back action restores showroom state
+- [x] Selection works keyboard/mouse/touch (`showroom.test.tsx` — 2/2 passed; client total 27/27 passed)
+- [x] Back action restores showroom state (`Back to showroom` button & `Escape` key cleanly dismiss overlay without full reload)
 
 ---
 

@@ -39,6 +39,7 @@ export function AppRoutes() {
         <Routes>
           <Route path="/" element={<ExperiencePage />} />
           <Route path="/showroom" element={<ShowroomPage />} />
+          <Route path="/showroom/:slug" element={<ShowroomPage />} />
           <Route path="/catalog" element={<CatalogPage />} />
           <Route path="/vehicle/:slug" element={<VehicleDetailPage />} />
           <Route path="/credits" element={<CreditsPage />} />
