@@ -5,7 +5,8 @@ export type DatabaseState =
   | 'connected'
   | 'connecting'
   | 'disconnecting'
-  | 'uninitialized';
+  | 'uninitialized'
+  | 'in-memory-dev';
 
 const STATE_MAP: Record<number, DatabaseState> = {
   0: 'disconnected',

@@ -1,5 +1,7 @@
-import 'dotenv/config';
+import { loadServerDotenv } from '../config/load-env.js';
 import { parseServerEnv } from '../config/env.js';
+
+loadServerDotenv();
 import { connectDatabase, disconnectDatabase } from '../config/database.js';
 import {
   BrandModel,
@@ -98,6 +100,13 @@ const isMainModule =
 
 if (isMainModule) {
   (async () => {
+    if (!process.env.MONGODB_URI || !process.env.MONGODB_URI.trim()) {
+      console.error(
+        '[top-ev-seed] MONGODB_URI is not set. Copy .env.example to .env and set MONGODB_URI (MongoDB Atlas or local mongod) to seed MongoDB.\n' +
+          'Tip: For local development without MongoDB installed, you can skip `npm run seed` and run `npm run dev:server` directly (it loads all 21 brands & 51 EVs in memory).'
+      );
+      process.exit(1);
+    }
     const env = parseServerEnv(process.env);
     const dataset = buildSeedDataset();
     await connectDatabase(env.MONGODB_URI);
