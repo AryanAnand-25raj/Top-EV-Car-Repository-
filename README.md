@@ -161,17 +161,17 @@ Verification:
 ## Task 8 — Add R3F/Three foundation
 Dependencies: Task 7
 
-- [ ] 8.1 Canvas root
-- [ ] 8.2 Environment lighting
-- [ ] 8.3 GLB loader abstraction
-- [ ] 8.4 Model normalization
-- [ ] 8.5 Asset cache/preloading
-- [ ] 8.6 Suspense boundaries
-- [ ] 8.7 Non-WebGL fallback
+- [x] 8.1 Canvas root (`apps/client/src/experience/CanvasRoot.tsx`: ACESFilmic tone mapping, adaptive DPR, context-loss recovery)
+- [x] 8.2 Environment lighting (`apps/client/src/experience/EnvironmentRig.tsx`: procedural local `<Environment>` + `<Lightformer>` rig)
+- [x] 8.3 GLB loader abstraction (`apps/client/src/experience/assets/glb-loader.ts`: `VehicleGlbAssetCache` wrapping `GLTFLoader`)
+- [x] 8.4 Model normalization (`normalizeModel()` scaling to 4.65m target length, centered X/Z, grounded on `y = 0`)
+- [x] 8.5 Asset cache/preloading (in-flight Promise deduplication, `preload()`, and GPU geometry/material/texture disposal on clear)
+- [x] 8.6 Suspense boundaries (`apps/client/src/experience/models/VehicleModelSlot.tsx` + `<ProceduralEV />` PBR fallback)
+- [x] 8.7 Non-WebGL fallback (`detectWebGLSupport()` + `<NonWebGLFallback />` + `<ErrorBoundary>`)
 
 Verification:
-- [ ] One test model renders
-- [ ] No duplicate uncontrolled asset loads
+- [x] One test model renders (`ProceduralEV` + `VehicleModelSlot` mounted in `ExperiencePage` + normalized box verification)
+- [x] No duplicate uncontrolled asset loads (`apps/client/src/__tests__/r3f-foundation.test.tsx` — 3/3 passed; client total 7/7 passed)
 
 ---
 

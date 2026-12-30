@@ -11,11 +11,18 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.4",
     "@top-ev/shared": "*",
+    "gsap": "^3.12.7",
+    "lenis": "^1.3.1",
     "lucide-react": "^0.487.0",
+    "postprocessing": "^6.39.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.4.0",
+    "three": "^0.180.0",
     "zod": "^3.24.2"
   },
   "devDependencies": {
@@ -23,6 +30,7 @@
     "@testing-library/react": "^16.2.0",
     "@types/react": "^19.0.10",
     "@types/react-dom": "^19.0.4",
+    "@types/three": "^0.180.0",
     "@vitejs/plugin-react": "^4.3.4",
     "jsdom": "^26.0.0",
     "vite": "^6.2.2"
