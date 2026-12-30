@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -10,6 +10,8 @@ import { PostEffects } from '../experience/PostEffects.js';
 import { HeroTunnelScene } from '../experience/scenes/HeroTunnelScene.js';
 import { VehicleModelSlot } from '../experience/models/VehicleModelSlot.js';
 import { useExperienceScroll } from '../experience/animation/useExperienceScroll.js';
+import { GearSelector } from '../components/gear-selector/GearSelector.js';
+import { SpeedStreaks } from '../components/gear-selector/SpeedStreaks.js';
 
 function ScrollCameraRig({
   progressRef,
@@ -36,8 +38,48 @@ function ScrollCameraRig({
   return null;
 }
 
+function EnteringVehicleRig({
+  vehicleKey,
+  reducedMotion,
+  children,
+}: {
+  vehicleKey: string;
+  reducedMotion: boolean;
+  children: React.ReactNode;
+}) {
+  const groupRef = useRef<THREE.Group | null>(null);
+  const offsetZRef = useRef<number>(0);
+
+  useEffect(() => {
+    offsetZRef.current = reducedMotion ? 0 : -4.2;
+    if (groupRef.current) {
+      groupRef.current.position.z = offsetZRef.current;
+    }
+  }, [vehicleKey, reducedMotion]);
+
+  useFrame((_state, delta) => {
+    if (!groupRef.current) return;
+    offsetZRef.current = THREE.MathUtils.lerp(
+      offsetZRef.current,
+      0,
+      reducedMotion ? 1 : Math.min(1, delta * 6.5)
+    );
+    groupRef.current.position.z = offsetZRef.current;
+  });
+
+  return <group ref={groupRef}>{children}</group>;
+}
+
 export function ExperiencePage() {
-  const { activeEntry, featured, setActiveGearSlot, reducedMotion, vehicles } = useCatalog();
+  const {
+    activeEntry,
+    featured,
+    activeGearSlot,
+    setActiveGearSlot,
+    assignVehicleToGearSlot,
+    reducedMotion,
+    vehicles,
+  } = useCatalog();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const qualityTier = useMemo(() => detectQualityTier(), []);
   const { progressRef, progress } = useExperienceScroll(trackRef, reducedMotion);
@@ -75,18 +117,30 @@ export function ExperiencePage() {
               qualityTier={qualityTier}
               animateMotion={!reducedMotion}
             />
-            <VehicleModelSlot
-              vehicle={vehicle}
-              brand={brand}
-              modelAsset={modelAsset}
-              accentColor={profile.transitionColor}
-              wheelSpeed={reducedMotion ? 0 : 1.15 + progress * 3.5}
-              animateMotion={!reducedMotion}
-            />
+            <EnteringVehicleRig
+              vehicleKey={`${activeGearSlot}-${vehicle.slug}`}
+              reducedMotion={reducedMotion}
+            >
+              <VehicleModelSlot
+                vehicle={vehicle}
+                brand={brand}
+                modelAsset={modelAsset}
+                accentColor={profile.transitionColor}
+                wheelSpeed={reducedMotion ? 0 : 1.15 + progress * 3.5}
+                animateMotion={!reducedMotion}
+              />
+            </EnteringVehicleRig>
             <ScrollCameraRig progressRef={progressRef} reducedMotion={reducedMotion} />
             <PostEffects qualityTier={qualityTier} reducedMotion={reducedMotion} />
           </CanvasRoot>
         </div>
+
+        {/* Exactly 3 speed streaks in entering vehicle color with 0.08s stagger */}
+        <SpeedStreaks
+          triggerKey={`${activeGearSlot}-${vehicle.slug}`}
+          color={profile.transitionColor}
+          reducedMotion={reducedMotion}
+        />
 
         <div
           style={{
@@ -123,24 +177,15 @@ export function ExperiencePage() {
               pointerEvents: 'auto',
             }}
           >
-            <div
-              style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}
-              role="group"
-              aria-label="Select featured EV"
-            >
-              {featured.map((item) => (
-                <button
-                  key={item.gearSlot}
-                  type="button"
-                  className="hud-pill-btn"
-                  aria-pressed={item.gearSlot === activeEntry.gearSlot}
-                  onClick={() => setActiveGearSlot(item.gearSlot)}
-                >
-                  <span>{item.gearSlot}</span>
-                  <span>{item.vehicle.name}</span>
-                </button>
-              ))}
-            </div>
+            <GearSelector
+              featured={featured}
+              allVehicles={vehicles}
+              activeSlot={activeGearSlot}
+              onSelectSlot={setActiveGearSlot}
+              onAssignVehicle={assignVehicleToGearSlot}
+              accentColor={profile.transitionColor}
+              reducedMotion={reducedMotion}
+            />
 
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <Link to={`/vehicle/${vehicle.slug}`} className="btn-primary">

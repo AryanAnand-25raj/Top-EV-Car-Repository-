@@ -231,21 +231,21 @@ Verification:
 ## Task 12 — Implement gear selector and car transitions
 Dependencies: Task 11
 
-- [ ] 12.1 SVG H pattern
-- [ ] 12.2 Gear nodes 1–6
-- [ ] 12.3 Vehicle-to-slot configuration
-- [ ] 12.4 Active dot path animation
-- [ ] 12.5 Keyboard selection
-- [ ] 12.6 Touch selection
-- [ ] 12.7 Exactly 3 speed streaks
-- [ ] 12.8 Vehicle-specific streak color
-- [ ] 12.9 `scaleX(1) -> scaleX(0)`
-- [ ] 12.10 Exact `0.08s` stagger
+- [x] 12.1 SVG H pattern (`apps/client/src/components/gear-selector/GearSelector.tsx`: 3 vertical gates + central neutral channel)
+- [x] 12.2 Gear nodes 1–6 (accessible radiogroup with 6 buttons aligned to H-gate nodes)
+- [x] 12.3 Vehicle-to-slot configuration (`Swap Slot` drawer reassigns any of the 51 verified EVs into gears 1–6)
+- [x] 12.4 Active dot path animation (`computeHGateWaypoints()` animates glowing SVG dot through the central neutral channel via GSAP)
+- [x] 12.5 Keyboard selection (global `1`–`6` digit shortcuts + ArrowUp/Down/Left/Right navigation inside H-gate)
+- [x] 12.6 Touch selection (`touch-action: manipulation` buttons with immediate selection feedback)
+- [x] 12.7 Exactly 3 speed streaks (`apps/client/src/components/gear-selector/SpeedStreaks.tsx`: `SPEED_STREAK_COUNT = 3`)
+- [x] 12.8 Vehicle-specific streak color (uses `profile.transitionColor` per vehicle)
+- [x] 12.9 `scaleX(1) -> scaleX(0)` (with `transformOrigin: 'right center'` and `ease: 'power3.out'`)
+- [x] 12.10 Exact `0.08s` stagger (`SPEED_STREAK_STAGGER_SECONDS = 0.08`, delays `0.00s`, `0.08s`, `0.16s`)
 
 Verification:
-- [ ] All gears reachable
-- [ ] Catalog remains scalable past six cars
-- [ ] Transition timing test/manual verification passes
+- [x] All gears reachable (`gear-selector.test.tsx` tests mouse clicks, digit keys `1–6`, and arrow keys)
+- [x] Catalog remains scalable past six cars (`Swap Slot 1` verified reassigning `tata-nexon-ev` from all 51 EVs)
+- [x] Transition timing test/manual verification passes (`gear-selector.test.tsx` — 3/3 passed; client total 17/17 passed)
 
 ---
 
