@@ -11,6 +11,7 @@
   "scripts": {
     "build:manifest": "node scripts/build-catalog-manifest.mjs",
     "validate:catalog": "node scripts/validate-catalog.mjs",
+    "seed": "node scripts/seed-db.mjs",
     "dev:server": "npm --workspace @top-ev/server run dev",
     "dev:client": "npm --workspace @top-ev/client run dev",
     "build:shared": "npm --workspace @top-ev/shared run build",

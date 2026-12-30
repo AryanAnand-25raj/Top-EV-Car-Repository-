@@ -111,15 +111,15 @@ Verification:
 ## Task 5 — Seed complete legacy catalog
 Dependencies: Task 4
 
-- [ ] 5.1 Seed 21 brands
-- [ ] 5.2 Seed every audited model
-- [ ] 5.3 Preserve aliases/spelling from source
-- [ ] 5.4 Flag illustrative values
-- [ ] 5.5 Seed discrepancy notes
+- [x] 5.1 Seed 21 brands (`apps/server/src/seed/build-seed-data.ts` + `seed-database.ts` + `scripts/seed-db.mjs`)
+- [x] 5.2 Seed every audited model (`51` verified vehicles + `51` ModelAssets + `6` provisional featured ExperienceProfiles)
+- [x] 5.3 Preserve aliases/spelling from source (`Curvv.ev (Series X)`, `Citroën ëC3`, `Urban Cruiser EV (Ebella)`, etc.)
+- [x] 5.4 Flag illustrative values (`display.isIllustrative` + EV-accurate detail chapters with zero ICE claims)
+- [x] 5.5 Seed discrepancy notes (includes `mercedes-benz-model-count-mismatch`)
 
 Verification:
-- [ ] Count comparison passes
-- [ ] Snapshot/fixture comparison passes
+- [x] Count comparison passes (`apps/server/src/__tests__/seed.test.ts`: 21 brands, 51 vehicles, 4 Mercedes models, 6 gear slots)
+- [x] Snapshot/fixture comparison passes (100% parity with `data/verified-catalog-manifest.json` + Mongoose `.validateSync()` on all records; live MongoDB upsert ready via `npm run seed` once `MONGODB_URI` is supplied)
 
 ---
 
