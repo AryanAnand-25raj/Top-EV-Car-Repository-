@@ -801,6 +801,107 @@ select {
   will-change: transform, opacity;
 }
 
+/* Detail Chapters Overlay */
+.detail-chapter-dock {
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.chapter-stepper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chapter-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+  background: rgba(8, 12, 20, 0.78);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.chapter-step-pill.active {
+  color: var(--text-primary);
+  border-color: var(--accent-color);
+  background: var(--accent-soft);
+}
+
+.chapter-caption-card {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(8, 12, 20, 0.86);
+  backdrop-filter: blur(14px);
+}
+
+.chapter-part-label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent-color);
+}
+
+.chapter-caption-text {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  line-height: 1.18;
+  color: var(--text-primary);
+}
+
+.hierarchy-stats-strip {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(8, 12, 20, 0.82);
+  backdrop-filter: blur(12px);
+}
+
+.hierarchy-stat-item dt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.hierarchy-stat-item dd {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.illustrative-tag {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 0.56rem;
+  color: #fde68a;
+  background: rgba(245, 158, 11, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
 @media (max-width: 960px) {
   .hud-header {
     flex-wrap: wrap;

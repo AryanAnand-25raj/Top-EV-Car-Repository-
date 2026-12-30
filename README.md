@@ -268,17 +268,17 @@ Verification:
 ## Task 14 — Build detail chapters
 Dependencies: Task 11, Task 12
 
-- [ ] 14.1 Per-vehicle chapter data
-- [ ] 14.2 Camera target per chapter
-- [ ] 14.3 One feature/caption per chapter
-- [ ] 14.4 Validate copy against actual model
-- [ ] 14.5 Never use ICE claims for EVs without factual basis
-- [ ] 14.6 Rarity → mileage → price ordering
-- [ ] 14.7 Mark illustrative values
+- [x] 14.1 Per-vehicle chapter data (`apps/client/src/experience/chapters/detail-chapters.ts`: `resolveVehicleChapters()` for all 51 EVs)
+- [x] 14.2 Camera target per chapter (smooth camera position + lookAt target interpolation per active chapter in `ExperiencePage.tsx`)
+- [x] 14.3 One feature/caption per chapter (`apps/client/src/components/chapters/DetailChapterOverlay.tsx`: single active caption card + stepper pills)
+- [x] 14.4 Validate copy against actual model (no cross-vehicle caption reuse across featured EVs)
+- [x] 14.5 Never use ICE claims for EVs without factual basis (`FORBIDDEN_ICE_PATTERNS` automated check passes across all 51 vehicles)
+- [x] 14.6 Rarity → mileage → price ordering (enforced DOM hierarchy `[rarity, mileage, price]`)
+- [x] 14.7 Mark illustrative values (explicit `Illustrative` badges + verbatim `"Price, year and mileage are examples."` disclaimer)
 
 Verification:
-- [ ] No shared incorrect caption leakage
-- [ ] Exact specs disclaimer is visible
+- [x] No shared incorrect caption leakage (`detail-chapters.test.tsx` verifies unique captions & zero ICE claims across all 51 models)
+- [x] Exact specs disclaimer is visible (`detail-chapters.test.tsx` — 3/3 passed; client total 23/23 passed)
 
 ---
 

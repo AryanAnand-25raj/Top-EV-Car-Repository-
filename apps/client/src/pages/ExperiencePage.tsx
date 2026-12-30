@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { MANDATORY_DISCLAIMERS } from '@top-ev/shared';
+import type { VehicleDTO } from '@top-ev/shared';
 import { useCatalog } from '../context/CatalogContext.js';
 import { CanvasRoot, detectQualityTier } from '../experience/CanvasRoot.js';
 import { EnvironmentRig } from '../experience/EnvironmentRig.js';
@@ -14,27 +14,43 @@ import { GearSelector } from '../components/gear-selector/GearSelector.js';
 import { SpeedStreaks } from '../components/gear-selector/SpeedStreaks.js';
 import { SpeedometerHud } from '../components/speedometer/SpeedometerHud.js';
 import { LetterRiseTitle } from '../components/speedometer/LetterRiseTitle.js';
+import { DetailChapterOverlay } from '../components/chapters/DetailChapterOverlay.js';
+import { getActiveDetailChapter } from '../experience/chapters/detail-chapters.js';
 
 function ScrollCameraRig({
   progressRef,
+  vehicle,
   reducedMotion,
 }: {
   progressRef: React.MutableRefObject<number>;
+  vehicle: VehicleDTO;
   reducedMotion: boolean;
 }) {
-  const targetVec = useMemo(() => new THREE.Vector3(0, 0.72, 0), []);
-  const desiredPos = useMemo(() => new THREE.Vector3(), []);
+  const currentTarget = useMemo(() => new THREE.Vector3(0, 0.72, 0), []);
+  const desiredTarget = useMemo(() => new THREE.Vector3(0, 0.72, 0), []);
+  const desiredPos = useMemo(() => new THREE.Vector3(3.9, 1.45, 5.9), []);
 
   useFrame((state, delta) => {
     const p = progressRef.current;
-    const angle = 0.65 + p * 1.45;
-    const radius = 6.2 - p * 1.1;
-    const elevation = 1.45 + Math.sin(p * Math.PI) * 0.85;
+    const chapterState = getActiveDetailChapter(vehicle, p);
 
-    desiredPos.set(Math.sin(angle) * radius, elevation, Math.cos(angle) * radius);
-    const factor = reducedMotion ? 1 : Math.min(1, delta * 5.5);
+    if (chapterState.inDetailPhase && chapterState.chapter) {
+      const pos = chapterState.chapter.cameraPosition ?? [3.6, 1.25, 3.6];
+      const tgt = chapterState.chapter.cameraTarget ?? [0, 0.7, 0];
+      desiredPos.set(pos[0], pos[1], pos[2]);
+      desiredTarget.set(tgt[0], tgt[1], tgt[2]);
+    } else {
+      const angle = 0.65 + p * 1.45;
+      const radius = 6.2 - p * 1.1;
+      const elevation = 1.45 + Math.sin(p * Math.PI) * 0.85;
+      desiredPos.set(Math.sin(angle) * radius, elevation, Math.cos(angle) * radius);
+      desiredTarget.set(0, 0.72, 0);
+    }
+
+    const factor = reducedMotion ? 1 : Math.min(1, delta * 5.2);
     state.camera.position.lerp(desiredPos, factor);
-    state.camera.lookAt(targetVec);
+    currentTarget.lerp(desiredTarget, factor);
+    state.camera.lookAt(currentTarget);
   });
 
   return null;
@@ -84,7 +100,10 @@ export function ExperiencePage() {
   } = useCatalog();
   const trackRef = useRef<HTMLDivElement | null>(null);
   const qualityTier = useMemo(() => detectQualityTier(), []);
-  const { progressRef, progress } = useExperienceScroll(trackRef, reducedMotion);
+  const { progressRef, progress, scrollToProgress } = useExperienceScroll(
+    trackRef,
+    reducedMotion
+  );
 
   if (!activeEntry) {
     return null;
@@ -97,7 +116,7 @@ export function ExperiencePage() {
       ref={trackRef}
       style={{
         position: 'relative',
-        height: '520vh',
+        height: '560vh',
       }}
       aria-label="Interactive 3D EV scroll experience"
     >
@@ -132,12 +151,15 @@ export function ExperiencePage() {
                 animateMotion={!reducedMotion}
               />
             </EnteringVehicleRig>
-            <ScrollCameraRig progressRef={progressRef} reducedMotion={reducedMotion} />
+            <ScrollCameraRig
+              progressRef={progressRef}
+              vehicle={vehicle}
+              reducedMotion={reducedMotion}
+            />
             <PostEffects qualityTier={qualityTier} reducedMotion={reducedMotion} />
           </CanvasRoot>
         </div>
 
-        {/* Exactly 3 speed streaks in entering vehicle color with 0.08s stagger */}
         <SpeedStreaks
           triggerKey={`${activeGearSlot}-${vehicle.slug}`}
           color={profile.transitionColor}
@@ -153,20 +175,37 @@ export function ExperiencePage() {
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
-            padding: 'clamp(20px, 3vw, 40px)',
+            padding: 'clamp(16px, 2.8vw, 36px)',
           }}
         >
-          <div style={{ maxWidth: 560, pointerEvents: 'auto' }}>
-            <p className="eyebrow">
-              {brand.name} · Gear {activeEntry.gearSlot} of 6 · Progress {Math.round(progress * 100)}%
-            </p>
-            <LetterRiseTitle text={vehicle.name} reducedMotion={reducedMotion} />
-            <p className="lead-copy" style={{ fontSize: '0.96rem' }}>
-              {vehicle.legacyDetails.rangeSummary
-                ? `${vehicle.bodyStyle} · ${vehicle.legacyDetails.rangeSummary}`
-                : vehicle.bodyStyle}
-            </p>
-            <p className="specs-disclaimer">{MANDATORY_DISCLAIMERS.specifications}</p>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              flexWrap: 'wrap',
+              gap: 16,
+            }}
+          >
+            <div style={{ maxWidth: 520, pointerEvents: 'auto' }}>
+              <p className="eyebrow">
+                {brand.name} · Gear {activeEntry.gearSlot} of 6
+              </p>
+              <LetterRiseTitle text={vehicle.name} reducedMotion={reducedMotion} />
+              <p className="lead-copy" style={{ fontSize: '0.94rem', marginTop: 8 }}>
+                {vehicle.legacyDetails.rangeSummary
+                  ? `${vehicle.bodyStyle} · ${vehicle.legacyDetails.rangeSummary}`
+                  : vehicle.bodyStyle}
+              </p>
+            </div>
+
+            <div style={{ pointerEvents: 'auto' }}>
+              <DetailChapterOverlay
+                vehicle={vehicle}
+                progress={progress}
+                onJumpToProgress={scrollToProgress}
+              />
+            </div>
           </div>
 
           <div
