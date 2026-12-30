@@ -285,16 +285,16 @@ Verification:
 ## Task 15 — Build drive sequence
 Dependencies: Task 14
 
-- [ ] 15.1 Tunnel departure
-- [ ] 15.2 Exterior transition
-- [ ] 15.3 Top-down sea-road shot
-- [ ] 15.4 Dealership approach
-- [ ] 15.5 Dealership-door endpoint
-- [ ] 15.6 Seamless showroom handoff
+- [x] 15.1 Tunnel departure (`apps/client/src/experience/animation/drive-timeline.ts`: `p ∈ [0.62, 0.72)` chase cam + acceleration toward exit)
+- [x] 15.2 Exterior transition (`p ∈ [0.72, 0.80)` sky/fog blend onto coastal causeway)
+- [x] 15.3 Top-down sea-road shot (`apps/client/src/experience/scenes/SeaRoadScene.tsx`: elevated crane shot `y >= 18.5m` over causeway & animated ocean)
+- [x] 15.4 Dealership approach (`p ∈ [0.90, 0.96)` swoop down to architectural EV dealership pavilion)
+- [x] 15.5 Dealership-door endpoint (`p ∈ [0.96, 1.00]` glowing glass pavilion portal doors)
+- [x] 15.6 Seamless showroom handoff (`Enter Showroom` CTA + quick-jump stage pills for mobile/keyboard/reduced-motion)
 
 Verification:
-- [ ] Camera discontinuities are eliminated
-- [ ] Sequence survives resize/mobile fallback
+- [x] Camera discontinuities are eliminated (`drive-sequence.test.ts` samples 200 continuous steps across `p ∈ [0, 1]` with zero jump spikes)
+- [x] Sequence survives resize/mobile fallback (adaptive quality tier, quick-jump stage navigation, client tests 25/25 passed)
 
 ---
 
