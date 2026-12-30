@@ -143,18 +143,18 @@ Verification:
 ## Task 7 — Build React application shell
 Dependencies: Task 2, Task 6
 
-- [ ] 7.1 Vite + React + TypeScript
-- [ ] 7.2 Routing
-- [ ] 7.3 Global typography/layout
-- [ ] 7.4 Loading screen
-- [ ] 7.5 Start button
-- [ ] 7.6 Header disclaimer
-- [ ] 7.7 HUD shell
-- [ ] 7.8 Error/fallback states
+- [x] 7.1 Vite + React + TypeScript (`apps/client/vite.config.ts` with vendor/catalog/3D manual chunks)
+- [x] 7.2 Routing (`/` experience, `/showroom`, `/catalog`, `/vehicle/:slug`, `/credits`, `*` 404 via `react-router-dom`)
+- [x] 7.3 Global typography/layout (`apps/client/src/styles/global.css` + editorial Google Fonts + reduced-motion CSS)
+- [x] 7.4 Loading screen (`apps/client/src/components/shell/LoadingScreen.tsx` with catalog progress bar)
+- [x] 7.5 Start button (explicit `Start` & `Start with Ambient Audio` unlocking Web Audio strictly on click)
+- [x] 7.6 Header disclaimer (`apps/client/src/components/shell/HudHeader.tsx`: verbatim `"Fan project, not linked to the brands."`)
+- [x] 7.7 HUD shell (`HudHeader` + `AppShell` with audio/motion toggles, data-source indicator, skip link)
+- [x] 7.8 Error/fallback states (`ErrorBoundary`, `NonWebGLFallback`, API-to-snapshot fallback, 51 copied legacy images)
 
 Verification:
-- [ ] Client tests pass
-- [ ] Production build passes
+- [x] Client tests pass (`apps/client/src/__tests__/shell.test.tsx` — 4/4 passed)
+- [x] Production build passes (`npm run build`, `typecheck`, `lint --max-warnings=0`, zero chunk warnings)
 
 ---
 
