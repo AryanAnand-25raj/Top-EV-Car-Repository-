@@ -126,17 +126,17 @@ Verification:
 ## Task 6 — Implement catalog API
 Dependencies: Task 5
 
-- [ ] 6.1 `GET /api/brands`
-- [ ] 6.2 `GET /api/brands/:slug`
-- [ ] 6.3 `GET /api/vehicles`
-- [ ] 6.4 `GET /api/vehicles/:slug`
-- [ ] 6.5 Brand filtering
-- [ ] 6.6 `GET /api/experience/featured`
-- [ ] 6.7 `GET /api/model-assets/:vehicleSlug`
+- [x] 6.1 `GET /api/brands` (`apps/server/src/controllers/catalog.controller.ts` + `routes/catalog.routes.ts`)
+- [x] 6.2 `GET /api/brands/:slug` (canonical brand slugs + legacy short aliases e.g. `tata` -> `tata-motors`)
+- [x] 6.3 `GET /api/vehicles` (supports `brand`, `featured`, `search`, `limit` queries with Zod validation)
+- [x] 6.4 `GET /api/vehicles/:slug` (returns vehicle + linked brand, modelAsset, and experienceProfile)
+- [x] 6.5 Brand filtering (`?brand=tata` & `?brand=tata-motors` verified across 51 models)
+- [x] 6.6 `GET /api/experience/featured` (ordered 6-gear featured lineup with linked vehicle + modelAsset + brand)
+- [x] 6.7 `GET /api/model-assets/:vehicleSlug` (returns asset attribution, license, and procedural/GLB status)
 
 Verification:
-- [ ] Supertest coverage passes
-- [ ] Unknown resources return correct errors
+- [x] Supertest coverage passes (`apps/server/src/__tests__/catalog-api.test.ts` — 6/6 passed; server total 23/23 passed)
+- [x] Unknown resources return correct errors (404 `NOT_FOUND` for unknown slugs; 400 `VALIDATION_ERROR` for invalid query params)
 
 ---
 
