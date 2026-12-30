@@ -1,13 +1,17 @@
+import { useMemo } from 'react';
 import { OrbitControls } from '@react-three/drei';
 import { Link } from 'react-router-dom';
 import { MANDATORY_DISCLAIMERS } from '@top-ev/shared';
 import { useCatalog } from '../context/CatalogContext.js';
-import { CanvasRoot } from '../experience/CanvasRoot.js';
+import { CanvasRoot, detectQualityTier } from '../experience/CanvasRoot.js';
 import { EnvironmentRig } from '../experience/EnvironmentRig.js';
+import { PostEffects } from '../experience/PostEffects.js';
+import { HeroTunnelScene } from '../experience/scenes/HeroTunnelScene.js';
 import { VehicleModelSlot } from '../experience/models/VehicleModelSlot.js';
 
 export function ExperiencePage() {
   const { activeEntry, featured, setActiveGearSlot, reducedMotion, vehicles } = useCatalog();
+  const qualityTier = useMemo(() => detectQualityTier(), []);
 
   if (!activeEntry) {
     return null;
@@ -22,32 +26,35 @@ export function ExperiencePage() {
         minHeight: 'calc(100vh - var(--header-height))',
         overflow: 'hidden',
       }}
-      aria-label="Interactive 3D EV showcase"
+      aria-label="Interactive 3D EV tunnel showcase"
     >
       <div style={{ position: 'absolute', inset: 0 }}>
-        <CanvasRoot cameraPosition={[4.6, 1.75, 5.6]} cameraFov={38}>
-          <color attach="background" args={['#05070c']} />
-          <fog attach="fog" args={['#05070c', 12, 42]} />
+        <CanvasRoot qualityTier={qualityTier} cameraPosition={[3.9, 1.45, 5.9]} cameraFov={38}>
+          <color attach="background" args={['#04070e']} />
+          <fog attach="fog" args={['#04070e', 14, 58]} />
           <EnvironmentRig accentColor={profile.transitionColor} />
+          <HeroTunnelScene
+            accentColor={profile.transitionColor}
+            qualityTier={qualityTier}
+            animateMotion={!reducedMotion}
+          />
           <VehicleModelSlot
             vehicle={vehicle}
             brand={brand}
             modelAsset={modelAsset}
             accentColor={profile.transitionColor}
-            wheelSpeed={reducedMotion ? 0 : 0.9}
+            wheelSpeed={reducedMotion ? 0 : 1.15}
             animateMotion={!reducedMotion}
           />
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]} receiveShadow>
-            <circleGeometry args={[18, 64]} />
-            <meshStandardMaterial color="#090d16" roughness={0.28} metalness={0.55} />
-          </mesh>
+          <PostEffects qualityTier={qualityTier} reducedMotion={reducedMotion} />
           <OrbitControls
             enablePan={false}
-            minDistance={3.6}
-            maxDistance={10}
-            maxPolarAngle={Math.PI / 2.08}
+            minDistance={3.4}
+            maxDistance={9.5}
+            maxPolarAngle={Math.PI / 2.12}
+            target={[0, 0.72, 0]}
             autoRotate={!reducedMotion}
-            autoRotateSpeed={0.45}
+            autoRotateSpeed={0.35}
           />
         </CanvasRoot>
       </div>
@@ -66,7 +73,7 @@ export function ExperiencePage() {
       >
         <div style={{ maxWidth: 520, pointerEvents: 'auto' }}>
           <p className="eyebrow">
-            {brand.name} · Gear {activeEntry.gearSlot} of 6
+            {brand.name} · Gear {activeEntry.gearSlot} of 6 · {qualityTier} tier
           </p>
           <h1 className="display-heading">{vehicle.name}</h1>
           <p className="lead-copy" style={{ fontSize: '0.96rem' }}>
@@ -87,7 +94,11 @@ export function ExperiencePage() {
             pointerEvents: 'auto',
           }}
         >
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }} role="group" aria-label="Select featured EV">
+          <div
+            style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}
+            role="group"
+            aria-label="Select featured EV"
+          >
             {featured.map((item) => (
               <button
                 key={item.gearSlot}
