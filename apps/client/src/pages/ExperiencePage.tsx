@@ -12,6 +12,8 @@ import { VehicleModelSlot } from '../experience/models/VehicleModelSlot.js';
 import { useExperienceScroll } from '../experience/animation/useExperienceScroll.js';
 import { GearSelector } from '../components/gear-selector/GearSelector.js';
 import { SpeedStreaks } from '../components/gear-selector/SpeedStreaks.js';
+import { SpeedometerHud } from '../components/speedometer/SpeedometerHud.js';
+import { LetterRiseTitle } from '../components/speedometer/LetterRiseTitle.js';
 
 function ScrollCameraRig({
   progressRef,
@@ -154,11 +156,11 @@ export function ExperiencePage() {
             padding: 'clamp(20px, 3vw, 40px)',
           }}
         >
-          <div style={{ maxWidth: 520, pointerEvents: 'auto' }}>
+          <div style={{ maxWidth: 560, pointerEvents: 'auto' }}>
             <p className="eyebrow">
               {brand.name} · Gear {activeEntry.gearSlot} of 6 · Progress {Math.round(progress * 100)}%
             </p>
-            <h1 className="display-heading">{vehicle.name}</h1>
+            <LetterRiseTitle text={vehicle.name} reducedMotion={reducedMotion} />
             <p className="lead-copy" style={{ fontSize: '0.96rem' }}>
               {vehicle.legacyDetails.rangeSummary
                 ? `${vehicle.bodyStyle} · ${vehicle.legacyDetails.rangeSummary}`
@@ -187,13 +189,16 @@ export function ExperiencePage() {
               reducedMotion={reducedMotion}
             />
 
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <Link to={`/vehicle/${vehicle.slug}`} className="btn-primary">
-                Spec Sheet
-              </Link>
-              <Link to="/catalog" className="btn-secondary">
-                All {vehicles.length} EVs
-              </Link>
+            <div style={{ display: 'flex', alignItems: 'flex-end', gap: 14, flexWrap: 'wrap' }}>
+              <SpeedometerHud progress={progress} accentColor={profile.transitionColor} />
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <Link to={`/vehicle/${vehicle.slug}`} className="btn-primary">
+                  Spec Sheet
+                </Link>
+                <Link to="/catalog" className="btn-secondary">
+                  All {vehicles.length} EVs
+                </Link>
+              </div>
             </div>
           </div>
         </div>

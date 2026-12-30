@@ -252,16 +252,16 @@ Verification:
 ## Task 13 — Implement speedometer and HUD
 Dependencies: Task 11
 
-- [ ] 13.1 Needle uses `-120 + p*240`
-- [ ] 13.2 Number uses `Math.round(p*420)`
-- [ ] 13.3 `km/h` label
-- [ ] 13.4 Decorative/not actual vehicle-speed semantics
-- [ ] 13.5 Responsive HUD layout
+- [x] 13.1 Needle uses `-120 + p*240` (`apps/client/src/components/speedometer/SpeedometerHud.tsx`: `computeSpeedometer(p)`)
+- [x] 13.2 Number uses `Math.round(p*420)` (tabular numeral readout)
+- [x] 13.3 `km/h` label (`data-testid="speedometer-unit"`)
+- [x] 13.4 Decorative/not actual vehicle-speed semantics (visible `"Scroll pace · decorative"` + explicit ARIA label stating not actual vehicle top speed)
+- [x] 13.5 Responsive HUD layout (paired with giant letter-by-letter `LetterRiseTitle.tsx`)
 
 Verification:
-- [ ] `p=0 => -120deg / 0 km/h`
-- [ ] `p=.5 => 0deg / 210 km/h`
-- [ ] `p=1 => 120deg / 420 km/h`
+- [x] `p=0 => -120deg / 0 km/h` (`speedometer-hud.test.tsx`)
+- [x] `p=.5 => 0deg / 210 km/h` (`speedometer-hud.test.tsx`)
+- [x] `p=1 => 120deg / 420 km/h` (`speedometer-hud.test.tsx` — 3/3 passed; client total 20/20 passed)
 
 ---
 

@@ -734,6 +734,73 @@ select {
   font-size: 0.78rem;
 }
 
+/* Speedometer HUD & Letter-Rise Title */
+.speedometer-panel {
+  width: 196px;
+  padding: 12px 14px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: rgba(8, 12, 20, 0.84);
+  backdrop-filter: blur(14px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.speedometer-svg {
+  display: block;
+  width: 164px;
+  height: 112px;
+}
+
+.speedometer-readout {
+  margin-top: -18px;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: var(--font-mono);
+}
+
+.speedometer-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.speedometer-unit {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-color);
+}
+
+.speedometer-caption {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.letter-rise-title {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.letter-rise-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.letter-rise-char {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
 @media (max-width: 960px) {
   .hud-header {
     flex-wrap: wrap;
