@@ -95,16 +95,16 @@ Verification:
 ## Task 4 — Implement domain schemas
 Dependencies: Task 3
 
-- [ ] 4.1 Brand schema
-- [ ] 4.2 Vehicle schema
-- [ ] 4.3 ModelAsset schema
-- [ ] 4.4 ExperienceProfile schema
-- [ ] 4.5 Shared validation schemas
-- [ ] 4.6 Provenance/status fields
+- [x] 4.1 Brand schema (`packages/shared/src/schemas/brand.ts` + `apps/server/src/models/Brand.ts`)
+- [x] 4.2 Vehicle schema (`packages/shared/src/schemas/vehicle.ts` + `apps/server/src/models/Vehicle.ts`)
+- [x] 4.3 ModelAsset schema (`packages/shared/src/schemas/experience.ts` + `apps/server/src/models/ModelAsset.ts`)
+- [x] 4.4 ExperienceProfile schema (`packages/shared/src/schemas/experience.ts` + `apps/server/src/models/ExperienceProfile.ts`)
+- [x] 4.5 Shared validation schemas (`packages/shared/src/schemas/*` + `Discrepancy.ts`)
+- [x] 4.6 Provenance/status fields (`provenance`, `status`, `verifiedFromLegacy`, `verificationNotes`, `display.isIllustrative`)
 
 Verification:
-- [ ] Schema tests pass
-- [ ] Invalid records are rejected
+- [x] Schema tests pass (`packages/shared`: 7/7; `apps/server/models.test.ts`: 4/4)
+- [x] Invalid records are rejected (bad slugs, non-hex colors, negative rangeKm, unsupported asset source, out-of-range gearSlot)
 
 ---
 
