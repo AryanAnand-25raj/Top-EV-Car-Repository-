@@ -78,17 +78,17 @@ Verification:
 ## Task 3 — Build MERN backend foundation
 Dependencies: Task 2
 
-- [ ] 3.1 Configure Express
-- [ ] 3.2 Configure MongoDB connection
-- [ ] 3.3 Add environment validation
-- [ ] 3.4 Add `/api/health`
-- [ ] 3.5 Add error middleware
-- [ ] 3.6 Add CORS allowlist
-- [ ] 3.7 Add request limits
+- [x] 3.1 Configure Express (`apps/server/src/app.ts`, `helmet`, JSON/URL-encoded parsing)
+- [x] 3.2 Configure MongoDB connection (`apps/server/src/config/database.ts` with Mongoose state tracking & graceful disconnect)
+- [x] 3.3 Add environment validation (`apps/server/src/config/env.ts` with strict Zod validation)
+- [x] 3.4 Add `/api/health` (`apps/server/src/routes/health.routes.ts`)
+- [x] 3.5 Add error middleware (`apps/server/src/middleware/error-handler.ts`: `AppError`, 404, Zod, JSON syntax, 413, safe 500)
+- [x] 3.6 Add CORS allowlist (`CORS_ORIGINS` explicit origin allowlist rejecting untrusted origins with 403)
+- [x] 3.7 Add request limits (body size limits + `apps/server/src/middleware/rate-limit.ts`)
 
 Verification:
-- [ ] API tests pass
-- [ ] Invalid configuration fails safely
+- [x] API tests pass (`apps/server/src/__tests__/foundation.test.ts` — 8/8 passed)
+- [x] Invalid configuration fails safely (invalid `MONGODB_URI` and wildcard `CORS_ORIGINS` rejected)
 
 ---
 
