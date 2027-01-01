@@ -47,7 +47,12 @@ const FRAGMENT_SHADER = /* glsl */ `
     vec3 color = mix(uDeepColor, uAccent * 0.42, shimmer * 0.55);
     color += uAccent * centerLine * (0.14 + shimmer * 0.24);
 
-    float distFade = smoothstep(46.0, 6.0, length(vWorldPos.xz));
+    float distFade = 1.0 - smoothstep(34.0, 90.0, distance(cameraPosition, vWorldPos));
+    if (vWorldPos.y < -0.1) {
+      float swell = wavePattern(coord * 0.25, uTime * 0.4);
+      color = mix(vec3(.012,.083,.12), vec3(.03,.26,.33), swell);
+      color += vec3(.28,.42,.5) * pow(shimmer, 4.0) * .38;
+    }
     gl_FragColor = vec4(color, uOpacity * distFade);
   }
 `;

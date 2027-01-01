@@ -30,6 +30,7 @@ export function CreditsPage() {
         is tracked transparently below.
       </p>
 
+      <p className="lead-copy">The flagship cars are original 3D interpretations based on catalog photos. Proportions, lighting, battery cutaways and edition sizes are illustrative. The sample GLB below is a pipeline test asset.</p>
       <div className="surface-panel" style={{ marginTop: 24, overflowX: 'auto' }}>
         <h2 className="section-heading" style={{ fontSize: '1.6rem' }}>
           Optimized GLB Asset Pipeline ({glbAssets.length})

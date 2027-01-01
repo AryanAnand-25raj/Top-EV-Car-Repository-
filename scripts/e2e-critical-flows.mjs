@@ -161,14 +161,30 @@ async function main() {
     await cdp.send('Runtime.enable');
     await cdp.send('Page.enable');
 
-    // Flow 1: Verbatim header disclaimer & Loading Screen Start button
+    const screenshot = async (name) => {
+      const dir = process.env.EV_SCREENSHOT_DIR || path.join(ROOT, 'docs', 'verification-screenshots');
+      const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
+      fs.mkdirSync(dir, { recursive: true });
+      fs.writeFileSync(path.join(dir, name), Buffer.from(shot.data, 'base64'));
+    };
+    const openMenu = async () => {
+      await cdp.eval("document.querySelector('.menu-toggle').click()");
+      await cdp.waitFor("document.querySelector('#project-links nav')", 'Menu panel');
+    };
+    // The opening can now finish on its own or be skipped with Start.
     await cdp.waitFor(
-      `document.body.innerText.includes('Fan project, not linked to the brands.') && document.querySelector('button.btn-primary') && !document.querySelector('button.btn-primary').disabled`,
-      'Loading screen + enabled Start button'
+      `document.body?.innerText.includes('Fan project, not linked to the brands.') && document.querySelector('.front-cover') && !document.querySelector('.ignition')`,
+      'Animated intro and home page'
     );
-    await cdp.eval(`document.querySelector('button.btn-primary').click()`);
-    await cdp.waitFor(`!document.querySelector('.loading-screen')`, 'Loading screen dismissal');
-    console.log('[e2e] 1/6 PASS — Loading screen Start dismissed cleanly; verbatim header disclaimer visible');
+    await cdp.waitFor("document.querySelector('.motor-scene canvas, .studio-photo')", 'Car studio');
+    if(process.env.EV_SCREENSHOT_DIR){
+      await new Promise((resolve)=>setTimeout(resolve,1900));
+      await screenshot('studio.png');
+    }
+    await cdp.eval("document.querySelector('[aria-label=\"Next flagship\"]').click()");
+    await cdp.waitFor("document.querySelector('.studio-caption').innerText.includes('Emeya')", 'Flagship carousel');
+    await cdp.eval("document.querySelector('.solid-pill').click()");
+    console.log('[e2e] 1/6 PASS — Intro, studio carousel, disclaimer and drive link');
 
     // Flow 2: Experience HUD — 21-Brand Flagship Strip + H-pattern Gear 2 (Porsche Taycan)
     await cdp.waitFor(
@@ -181,10 +197,11 @@ async function main() {
       'Gear 2 -> Porsche Taycan'
     );
     await new Promise((r) => setTimeout(r, 450));
-    const shot = await cdp.send('Page.captureScreenshot', { format: 'png' });
-    const shotPath = path.join(ROOT, 'docs', 'verification-screenshots', 'desktop-experience-active.png');
-    fs.mkdirSync(path.dirname(shotPath), { recursive: true });
-    fs.writeFileSync(shotPath, Buffer.from(shot.data, 'base64'));
+    await screenshot('desktop-experience-active.png');
+    await cdp.eval(`document.querySelector('[data-drive-play]').click()`);
+    await cdp.waitFor(`window.scrollY > 24 && document.querySelector('[data-drive-play]').textContent.includes('Pause')`, 'cinematic playback');
+    await cdp.eval(`document.querySelector('[data-drive-play]').click()`);
+    await cdp.waitFor(`document.querySelector('[data-drive-play]').textContent.includes('Play')`, 'pause drive');
     await cdp.eval(
       `Array.from(document.querySelectorAll('.brand-flagship-pill')).find(b => b.textContent.includes('Harrier.ev')).click()`
     );
@@ -194,9 +211,28 @@ async function main() {
     );
     console.log('[e2e] 2/6 PASS — All 21 brand flagships present; H-gate Gear 2 & Tata Harrier.ev switch verified');
 
+    // Scrolling must keep the scene pinned below the header while the chapter changes.
+    await cdp.eval(`window.scrollTo(0, (document.querySelector('.drive-track').offsetHeight - innerHeight) * .38)`);
+    await cdp.waitFor(`document.querySelector('[data-testid="active-chapter-caption"]')`, 'scroll into detail chapter');
+    const pinned = `Math.abs(document.querySelector('.drive-stage').getBoundingClientRect().top -
+      document.querySelector('.hud-header').getBoundingClientRect().bottom) < 2`;
+    await cdp.waitFor(pinned, 'pinned drive scene');
+    await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await cdp.waitFor(`document.querySelector('.drive-toggle').offsetWidth > 0 && ${pinned}`, 'compact drive scene');
+    if (process.env.EV_SCREENSHOT_DIR) await screenshot('mobile-scroll.png');
+    await cdp.eval(`document.querySelector('.drive-toggle').click()`);
+    await cdp.waitFor(`document.querySelector('.experience-bottom-dock').offsetHeight > 0`, 'mobile vehicle controls');
+    await cdp.eval(`document.querySelector('.drive-toggle').click()`);
+    await cdp.send('Emulation.clearDeviceMetricsOverride');
+    await cdp.eval(`window.scrollTo(0, (document.querySelector('.drive-track').offsetHeight - innerHeight) * .99)`);
+    await cdp.waitFor(`document.querySelector('[data-testid="showroom-handoff-card"]') && ${pinned}`, 'dealership scroll handoff');
+    if (process.env.EV_SCREENSHOT_DIR) await screenshot('arrival.png');
+
     // Flow 3: Navigate to Showroom & open in-place Spec Sheet without reload
+    await openMenu();
     await cdp.eval(`Array.from(document.querySelectorAll('nav a')).find(a => a.textContent.trim() === 'Showroom').click()`);
     await cdp.waitFor(`document.querySelector('[data-testid="showroom-page"]')`, 'Showroom route');
+    await cdp.waitFor('window.scrollY === 0', 'new page starts at the top');
     await cdp.eval(
       `Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Inspect BYD Sealion 7')).click()`
     );
@@ -221,8 +257,29 @@ async function main() {
     console.log('[e2e] 4/6 PASS — Back to showroom restored showroom state and URL');
 
     // Flow 5: Complete 51-EV Catalog search with legacy alias ("Ebella")
+    await openMenu();
     await cdp.eval(`Array.from(document.querySelectorAll('nav a')).find(a => a.textContent.includes('Catalog')).click()`);
-    await cdp.waitFor(`document.body.innerText.includes('Showing 51 of 51 models')`, '51 EV catalog load');
+    await cdp.waitFor(`document.body.innerText.toLowerCase().includes('showing 51 of 51 models')`, '51 EV catalog load');
+    if (process.env.EV_SCREENSHOT_DIR) {
+      await new Promise((resolve)=>setTimeout(resolve,1500));
+      await screenshot('catalog.png');
+      await cdp.eval("document.getElementById('models').scrollIntoView()");
+      await new Promise((resolve)=>setTimeout(resolve,600));
+      await screenshot('index.png');
+    }
+    const card = "document.querySelectorAll('.vehicle-card')[12]";
+    const motionToggle = "document.querySelector('.menu-settings button')";
+    if (await cdp.eval("CSS.supports('animation-timeline: view()') && matchMedia('(prefers-reduced-motion: no-preference)').matches")) {
+      await cdp.eval(`window.scrollBy(0, ${card}.getBoundingClientRect().top - innerHeight + 64)`);
+      await cdp.waitFor(`Number(getComputedStyle(${card}).opacity) > .38 && Number(getComputedStyle(${card}).opacity) < 1`, 'partial card reveal');
+      await openMenu();
+      await cdp.eval(`${motionToggle}.click()`);
+      await cdp.waitFor(`getComputedStyle(${card}).opacity === '1' && getComputedStyle(${card}).animationName === 'none'`, 'reduced motion shows cards immediately');
+      await cdp.eval(`${motionToggle}.click()`);
+      await cdp.eval("document.querySelector('.menu-toggle').click()");
+      await cdp.eval('window.scrollTo(0, 0)');
+      console.log('[e2e] Catalog card reveal and reduced motion passed');
+    }
     await cdp.eval(`(() => {
       const input = document.getElementById('catalog-search-input');
       const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
@@ -230,12 +287,13 @@ async function main() {
       input.dispatchEvent(new Event('input', { bubbles: true }));
     })()`);
     await cdp.waitFor(
-      `document.body.innerText.includes('Showing 1 of 51 models') && document.body.innerText.includes('Urban Cruiser EV (Ebella)')`,
+      `document.body.innerText.toLowerCase().includes('showing 1 of 51 models') && document.body.innerText.includes('Urban Cruiser EV (Ebella)')`,
       'Ebella alias search'
     );
     console.log('[e2e] 5/6 PASS — 51-EV Catalog rendered all models and resolved legacy alias "Ebella"');
 
     // Flow 6: Credits page shows CC0-1.0 GLB attribution + 51 vehicle credits + Mercedes discrepancy
+    await openMenu();
     await cdp.eval(`Array.from(document.querySelectorAll('nav a')).find(a => a.textContent.trim() === 'Credits').click()`);
     await cdp.waitFor(
       `document.querySelector('[data-testid="glb-credits-table"]')?.innerText?.includes('CC0-1.0') && document.body.innerText.includes('mercedes-benz')`,

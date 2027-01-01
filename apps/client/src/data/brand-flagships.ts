@@ -1,3 +1,4 @@
+import { coachwork } from '../experience/models/coachwork.js';
 import type { DetailChapterDTO, GearSlot } from '@top-ev/shared';
 
 export type FlagshipBankId = 0 | 1 | 2 | 3;
@@ -378,11 +379,19 @@ export function buildFlagshipChapters(
   fallbackPowertrain: string
 ): DetailChapterDTO[] {
   const cfg = FLAGSHIP_BY_VEHICLE_SLUG.get(vehicleSlug);
+  const shape = coachwork[vehicleSlug];
+  const lightCaptions:Record<string,string> = {
+    pantheon:'A sliver of light above the grille.', kidney:'Two tiers of crystal light.',
+    pixel:'Light, pixel by pixel.', star:'A constellation at each corner.',
+    hammer:'A hammer drawn in white.', halo:'A luminous outline.',
+    fang:'Light falls down each flank.', vee:'A V across the nose.',
+    matrix:'Four squares of light.', twin:'Two blades in parallel.'
+  };
   return [
     {
       id: `${vehicleSlug}-headlights`,
       part: 'Headlights',
-      caption: cfg?.headlightCaption ?? 'Four squares of light.',
+      caption: cfg?.headlightCaption ?? lightCaptions[shape?.face] ?? 'A precise cut of light.',
       cameraPosition: [1.95, 0.92, -4.05],
       cameraTarget: [0.18, 0.64, -2.05],
       provenance: 'illustrative',
@@ -398,7 +407,7 @@ export function buildFlagshipChapters(
     {
       id: `${vehicleSlug}-taillight`,
       part: 'Taillight',
-      caption: cfg?.taillightCaption ?? 'One line, end to end.',
+      caption: cfg?.taillightCaption ?? (shape?.tail==='lantern'?'Two upright lanterns.':shape?.tail==='pixel'?'A grid of red pixels.':shape?.tail==='split'?'Twin red signatures.':'One line, end to end.'),
       cameraPosition: [0.35, 1.04, 4.2],
       cameraTarget: [0.0, 0.72, 2.05],
       provenance: 'illustrative',

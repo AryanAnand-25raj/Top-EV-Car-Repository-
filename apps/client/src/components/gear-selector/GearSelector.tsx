@@ -81,7 +81,7 @@ export function GearSelector({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const previousSlotRef = useRef<GearSlot>(activeSlot);
   const activeDotRef = useRef<SVGCircleElement | null>(null);
-  const initialCoord = useMemo(() => getGearNodeCoord(activeSlot), [activeSlot]);
+  const initialCoord = useRef(getGearNodeCoord(activeSlot)).current;
 
   const entryBySlot = useMemo(() => {
     const map = new Map<GearSlot, FeaturedExperienceEntry>();

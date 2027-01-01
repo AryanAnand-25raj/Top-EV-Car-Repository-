@@ -133,16 +133,32 @@ export function SeaRoadScene({
         </mesh>
 
         {/* Warm glowing showroom interior visible as sliding glass doors part */}
-        <mesh position={[0, 2.5, -1.8]}>
-          <planeGeometry args={[12, 4.8]} />
+        <mesh position={[0, 2.5, -7.6]}>
+          <planeGeometry args={[24, 5.4]} />
           <meshStandardMaterial
             color="#12233b"
-            emissive={accentColor}
-            emissiveIntensity={1.65}
+            emissive="#7f766a"
+            emissiveIntensity={.56}
             toneMapped={false}
           />
         </mesh>
 
+        {[-6,-3,0,3,6].map(x=>(
+          <group key={x}>
+            <mesh position={[x,4.99,-2]}>
+              <boxGeometry args={[.095,.045,9]}/>
+              <meshStandardMaterial emissive="#fff1d8" emissiveIntensity={2.4} />
+            </mesh>
+            <mesh position={[x,2.4,-7.4]}>
+              <boxGeometry args={[.15,5,.2]}/>
+              <meshStandardMaterial color="#121720"/>
+            </mesh>
+          </group>
+        ))}
+        <mesh position={[0,0,-2.6]}>
+          <boxGeometry args={[26,.13,11]}/>
+          <meshStandardMaterial color="#545250" roughness={.28} metalness={.38}/>
+        </mesh>
         {/* Architectural cantilever roof canopy */}
         <mesh position={[0, 5.5, -2.5]}>
           <boxGeometry args={[26, 0.6, 11]} />
@@ -161,7 +177,7 @@ export function SeaRoadScene({
           <meshPhysicalMaterial
             color="#0c1c30"
             emissive={accentColor}
-            emissiveIntensity={0.45}
+            emissiveIntensity={0.12}
             roughness={0.08}
             metalness={0.65}
             clearcoat={1}
@@ -174,7 +190,7 @@ export function SeaRoadScene({
           <meshPhysicalMaterial
             color="#0c1c30"
             emissive={accentColor}
-            emissiveIntensity={0.45}
+            emissiveIntensity={0.12}
             roughness={0.08}
             metalness={0.65}
             clearcoat={1}

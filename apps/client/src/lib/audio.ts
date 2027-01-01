@@ -52,10 +52,27 @@ class AmbientAudioController {
       }
 
       this.active = true;
+      this.pulse(true);
       return true;
     } catch {
       return false;
     }
+  }
+
+  // Short motor swell for a panel opening or a change of car.
+  pulse(forward = true): void {
+    if (!this.active || !this.ctx || !this.gainNode) return;
+    const t = this.ctx.currentTime;
+    const motor = this.ctx.createOscillator();
+    const envelope = this.ctx.createGain();
+    motor.frequency.setValueAtTime(forward ? 110 : 295, t);
+    motor.frequency.exponentialRampToValueAtTime(forward ? 295 : 110, t + .23);
+    envelope.gain.setValueAtTime(0,t);
+    envelope.gain.linearRampToValueAtTime(1.2,t+.025);
+    envelope.gain.exponentialRampToValueAtTime(.001,t+.33);
+    motor.connect(envelope).connect(this.gainNode);
+    motor.start(t);
+    motor.stop(t+.35);
   }
 
   disable(): void {

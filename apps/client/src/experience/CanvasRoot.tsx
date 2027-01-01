@@ -9,6 +9,7 @@ import { NonWebGLFallback } from '../components/shell/NonWebGLFallback.js';
 export type QualityTier = 'high' | 'mobile';
 
 export interface CanvasRootProps {
+  paused?: boolean;
   children: React.ReactNode;
   className?: string;
   qualityTier?: QualityTier;
@@ -41,6 +42,7 @@ export function useResponsiveQualityTier(override?: QualityTier): QualityTier {
 }
 
 export function CanvasRoot({
+  paused = false,
   children,
   className,
   qualityTier,
@@ -101,6 +103,7 @@ export function CanvasRoot({
     <ErrorBoundary fallbackTitle="3D Canvas Fallback">
       <div className={className} style={{ width: '100%', height: '100%', position: 'relative' }}>
         <Canvas
+          frameloop={paused ? 'never' : 'always'}
           shadows={resolvedTier === 'high'}
           dpr={[1, adaptiveMaxDpr]}
           camera={{ position: cameraPosition, fov: cameraFov, near: 0.1, far: 240 }}

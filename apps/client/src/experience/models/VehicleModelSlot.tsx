@@ -1,7 +1,7 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { BrandDTO, ModelAssetDTO, VehicleDTO } from '@top-ev/shared';
 import type * as THREE from 'three';
-import { disposeObject3D, vehicleGlbCache } from '../assets/glb-loader.js';
+import { vehicleGlbCache } from '../assets/glb-loader.js';
 import { FLAGSHIP_BY_VEHICLE_SLUG } from '../../data/brand-flagships.js';
 import { ProceduralEV } from './ProceduralEV.js';
 
@@ -10,7 +10,7 @@ export interface VehicleModelSlotProps {
   brand: BrandDTO;
   modelAsset: ModelAssetDTO | null;
   accentColor?: string;
-  wheelSpeed?: number;
+  wheelTravel?: number;
   animateMotion?: boolean;
 }
 
@@ -43,21 +43,19 @@ export function scheduleSecondaryGlbPreload(assets: Array<ModelAssetDTO | null>)
   };
 }
 
-function LoadedGlbMesh({ glbPath }: { glbPath: string }) {
+function LoadedGlbMesh({ glbPath, fallback }: { glbPath: string; fallback: React.ReactElement }) {
   const [scene, setScene] = useState<THREE.Group | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
-    let mountedClone: THREE.Group | null = null;
     setFailed(false);
 
     vehicleGlbCache
       .load(glbPath)
       .then((entry) => {
         if (!active) return;
-        mountedClone = entry.gltf.scene.clone(true);
-        setScene(mountedClone);
+        setScene(entry.gltf.scene.clone(true));
       })
       .catch(() => {
         if (active) setFailed(true);
@@ -65,14 +63,11 @@ function LoadedGlbMesh({ glbPath }: { glbPath: string }) {
 
     return () => {
       active = false;
-      if (mountedClone) {
-        disposeObject3D(mountedClone);
-        mountedClone = null;
-      }
+      // Clones share geometry and textures owned by the cache.
     };
   }, [glbPath]);
 
-  if (failed || !scene) return null;
+  if (failed || !scene) return fallback;
   return <primitive object={scene} />;
 }
 
@@ -85,7 +80,7 @@ export function VehicleModelSlot({
   brand,
   modelAsset,
   accentColor,
-  wheelSpeed = 0,
+  wheelTravel = 0,
   animateMotion = true,
 }: VehicleModelSlotProps) {
   const glbPath = useMemo(() => {
@@ -103,8 +98,8 @@ export function VehicleModelSlot({
       bodyStyle={vehicle.bodyStyle}
       paintColor={paintColor}
       accentColor={resolvedAccent}
-      archetype={flagshipCfg?.archetype}
-      wheelSpeed={wheelSpeed}
+      slug={vehicle.slug}
+      wheelTravel={wheelTravel}
       animateMotion={animateMotion}
     />
   );
@@ -114,8 +109,6 @@ export function VehicleModelSlot({
   }
 
   return (
-    <Suspense fallback={fallbackMesh}>
-      <LoadedGlbMesh glbPath={glbPath} />
-    </Suspense>
+    <LoadedGlbMesh key={glbPath} glbPath={glbPath} fallback={fallbackMesh} />
   );
 }

@@ -28,7 +28,9 @@ function contrastRatio(hexA: string, hexB: string): number {
 
 describe('Task 17 — Accessibility, Contrast, Reduced Motion & Canvas-Independent Resilience', () => {
   it('meets WCAG 2.1 AA (>= 4.5:1) contrast across all core editorial palette pairings', () => {
-    // Primary text on obsidian background
+    expect(contrastRatio('#0b0b10', '#eff0f8')).toBeGreaterThanOrEqual(7);
+    expect(contrastRatio('#403ced', '#eff0f8')).toBeGreaterThanOrEqual(4.5);
+    // Drive labels on dark film
     expect(contrastRatio('#f4f7fb', '#05070c')).toBeGreaterThanOrEqual(7);
     // Secondary text on elevated dark surface
     expect(contrastRatio('#cbd5e1', '#0b1019')).toBeGreaterThanOrEqual(7);
@@ -58,6 +60,8 @@ describe('Task 17 — Accessibility, Contrast, Reduced Motion & Canvas-Independe
     const startBtn = await screen.findByRole('button', { name: /^Start$/i });
     await waitFor(() => expect(startBtn.hasAttribute('disabled')).toBe(false));
     fireEvent.click(startBtn);
+    expect(screen.getByRole('link', {name:/ARYAN EV PROJECT/i})).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', {name:/Let’s drive/i}));
 
     // 3. Experience stage loads canvas-independent DOM content (Gear Selector, Speedometer, Detail Chapters)
     expect(await screen.findByTestId('speedometer-hud')).toBeTruthy();
@@ -65,9 +69,11 @@ describe('Task 17 — Accessibility, Contrast, Reduced Motion & Canvas-Independe
     expect(screen.getByTestId('h-pattern-svg')).toBeTruthy();
 
     // 4. Toggle reduced motion via HUD button
+    fireEvent.click(screen.getByRole('button', {name:/^Menu$/i}));
     const motionBtn = screen.getByRole('button', { name: /Enable reduced motion/i });
     fireEvent.click(motionBtn);
     expect(motionBtn.getAttribute('aria-pressed')).toBe('true');
+    fireEvent.keyDown(document, { key: 'Escape' });
 
     // 5. Shift gear via keyboard digit '2' -> Porsche Taycan, then select Tata flagship from 21-brand strip
     fireEvent.keyDown(window, { key: '2' });
@@ -78,6 +84,7 @@ describe('Task 17 — Accessibility, Contrast, Reduced Motion & Canvas-Independe
     expect(await screen.findByRole('heading', { name: /Harrier\.ev/i })).toBeTruthy();
 
     // 6. Navigate to Showroom via header link
+    fireEvent.click(screen.getByRole('button', {name:/^Menu$/i}));
     const nav = screen.getByRole('navigation', { name: /Primary navigation/i });
     fireEvent.click(within(nav).getByRole('link', { name: /^Showroom$/i }));
     expect(await screen.findByTestId('showroom-page')).toBeTruthy();

@@ -43,7 +43,7 @@ function ShowroomTurntable({
   });
 
   return (
-    <group position={position}>
+    <group position={position} scale={.565}>
       {/* Brushed obsidian rotating turntable plinth */}
       <mesh position={[0, 0.08, 0]} receiveShadow>
         <cylinderGeometry args={[2.75, 2.9, 0.16, 48]} />
@@ -75,13 +75,13 @@ function ShowroomTurntable({
           brand={entry.brand}
           modelAsset={entry.modelAsset}
           accentColor={accent}
-          wheelSpeed={0}
+          wheelTravel={0}
           animateMotion={!reducedMotion}
         />
       </group>
 
       {/* Floating HTML callout + thin vertical connector line */}
-      <Html position={[0, 2.35, 0]} center distanceFactor={13} zIndexRange={[20, 0]}>
+      <Html position={[0, 3.98, 0]} center distanceFactor={10} zIndexRange={[20, 0]}>
         <div className="showroom-floating-anchor">
           <button
             type="button"

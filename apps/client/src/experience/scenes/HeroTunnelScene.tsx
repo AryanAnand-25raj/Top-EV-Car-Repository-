@@ -192,12 +192,8 @@ export function HeroTunnelScene({
       />
 
       {/* Distant luminous tunnel exit portal leading out to the coastal sea road */}
-      <mesh position={[0, 3.2, -39.5]}>
-        <circleGeometry args={[6.4, 36]} />
-        <meshBasicMaterial color="#0f2038" transparent opacity={0.92} />
-      </mesh>
-      <mesh position={[0, 3.4, -39.2]}>
-        <ringGeometry args={[4.4, 5.45, 40]} />
+      <mesh position={[0, 0, -39.2]}>
+        <ringGeometry args={[5.7, 5.82, 56, 1, 0, Math.PI]} />
         <meshStandardMaterial
           color={accentColor}
           emissive={accentColor}

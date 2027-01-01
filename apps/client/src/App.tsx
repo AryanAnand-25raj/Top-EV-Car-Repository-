@@ -1,4 +1,5 @@
-import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom';
+import { useLayoutEffect, useRef } from 'react';
+import { BrowserRouter, Link, Route, Routes, useLocation, useNavigationType } from 'react-router-dom';
 import { CatalogProvider } from './context/CatalogContext.js';
 import { ErrorBoundary } from './components/shell/ErrorBoundary.js';
 import { AppShell } from './components/shell/AppShell.js';
@@ -18,7 +19,7 @@ function NotFoundPage() {
         </h1>
         <div style={{ display: 'flex', gap: 12, marginTop: 20 }}>
           <Link to="/" className="btn-primary">
-            Return to Experience
+            Return home
           </Link>
           <Link to="/catalog" className="btn-secondary">
             Open Catalog
@@ -31,13 +32,24 @@ function NotFoundPage() {
 
 export function AppRoutes() {
   const location = useLocation();
-  const isExperienceRoute = location.pathname === '/' || location.pathname === '';
+  const navigation = useNavigationType();
+  const page = location.pathname.split('/')[1];
+  const previousPage = useRef(page);
+  useLayoutEffect(() => {
+    // Keep in-place showroom inspections and browser history at their existing position.
+    if (previousPage.current !== page && navigation === 'PUSH' && window.scrollY) {
+      window.scrollTo(0, 0);
+    }
+    previousPage.current = page;
+  }, [page, navigation]);
+  const isExperienceRoute = location.pathname === '/' || location.pathname === '/drive';
 
   return (
     <AppShell showIntroGate={isExperienceRoute}>
       <ErrorBoundary>
         <Routes>
-          <Route path="/" element={<ExperiencePage />} />
+          <Route path="/" element={<CatalogPage home />} />
+          <Route path="/drive" element={<ExperiencePage />} />
           <Route path="/showroom" element={<ShowroomPage />} />
           <Route path="/showroom/:slug" element={<ShowroomPage />} />
           <Route path="/catalog" element={<CatalogPage />} />

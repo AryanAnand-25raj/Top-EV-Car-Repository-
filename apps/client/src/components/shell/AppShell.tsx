@@ -10,10 +10,10 @@ export interface AppShellProps {
 }
 
 export function AppShell({ children, showIntroGate = false }: AppShellProps) {
-  const { hasStarted, error, retryLoad } = useCatalog();
+  const { hasStarted, error, retryLoad, reducedMotion } = useCatalog();
 
   return (
-    <>
+    <div className="studio" data-motion={reducedMotion ? 'reduced' : 'full'} data-intro={showIntroGate && !hasStarted}>
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -22,7 +22,7 @@ export function AppShell({ children, showIntroGate = false }: AppShellProps) {
 
       {showIntroGate && !hasStarted && <LoadingScreen />}
 
-      <main id="main-content" className="app-main" tabIndex={-1}>
+      <main id="main-content" className="app-main" data-motion={reducedMotion ? 'reduced' : 'full'} tabIndex={-1}>
         {error ? (
           <section className="page-container" role="alert">
             <div className="surface-panel">
@@ -50,6 +50,6 @@ export function AppShell({ children, showIntroGate = false }: AppShellProps) {
           <span>{MANDATORY_DISCLAIMERS.specifications}</span>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

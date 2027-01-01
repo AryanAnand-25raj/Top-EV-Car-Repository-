@@ -12,7 +12,7 @@ export interface EnvironmentRigProps {
  */
 export function EnvironmentRig({
   accentColor = '#38bdf8',
-  intensity = 1.55,
+  intensity = 1.04,
 }: EnvironmentRigProps) {
   return (
     <>
@@ -20,7 +20,7 @@ export function EnvironmentRig({
       <hemisphereLight args={['#e2ecff', '#162033', 0.65]} />
       <directionalLight
         position={[6, 10, -7]}
-        intensity={2.2}
+        intensity={1.65}
         color="#f8fafc"
         castShadow
         shadow-mapSize-width={1024}
@@ -34,7 +34,7 @@ export function EnvironmentRig({
         {/* Wide overhead softbox creating crisp metallic hood & roofline speculars */}
         <Lightformer
           form="rect"
-          intensity={5.5}
+          intensity={3.2}
           color="#ffffff"
           position={[0, 6.2, 0]}
           rotation={[Math.PI / 2, 0, 0]}

@@ -24,8 +24,7 @@ export function DetailChapterOverlay({
   const chapters = resolveVehicleChapters(vehicle);
   const state = getActiveDetailChapter(vehicle, progress);
 
-  const rarityValue =
-    vehicle.display.rarity || `${vehicle.brandName} Flagship`;
+  const rarityValue = '1 of 60';
   const mileageValue = vehicle.display.mileageExample || '1,240 km';
   const priceValue =
     vehicle.display.priceExample ||
@@ -66,7 +65,7 @@ export function DetailChapterOverlay({
             </span>
             <span className="badge">{state.chapter.part}</span>
           </div>
-          <p className="chapter-caption-text" data-testid="active-chapter-caption">
+          <p key={state.chapter.id} className="chapter-caption-text" data-testid="active-chapter-caption">
             &ldquo;{state.chapter.caption}&rdquo;
           </p>
         </div>

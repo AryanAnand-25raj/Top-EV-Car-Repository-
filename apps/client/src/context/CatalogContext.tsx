@@ -166,18 +166,14 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
   const featured = useMemo(() => bankedFeatured[activeBank] ?? [], [bankedFeatured, activeBank]);
 
   const allBrandFlagships = useMemo(() => {
-    const flat = [
-      ...bankedFeatured[0],
-      ...bankedFeatured[1],
-      ...bankedFeatured[2],
-      ...bankedFeatured[3],
-    ];
+    // Gear overrides belong to the drive, never to the showroom roster.
+    const flat = Object.values(buildBankedEntries(bundle)).flat();
     const bySlug = new Map(flat.map((e) => [e.vehicle.slug, e]));
     return PRIMARY_21_BRAND_FLAGSHIPS.flatMap((cfg) => {
       const found = bySlug.get(cfg.vehicleSlug);
       return found ? [found] : [];
     });
-  }, [bankedFeatured]);
+  }, [bundle]);
 
   const activeEntry = useMemo(() => {
     return featured.find((entry) => entry.gearSlot === activeGearSlot) ?? featured[0] ?? null;
@@ -215,10 +211,21 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
 
   const selectFlagshipByVehicleSlug = useCallback((vehicleSlug: string) => {
     const cfg = BRAND_FLAGSHIP_ROSTER.find((item) => item.vehicleSlug === vehicleSlug);
-    if (!cfg) return;
+    const original = allBrandFlagships.find((entry) => entry.vehicle.slug === vehicleSlug);
+    if (!cfg || !original) return;
+    setBankedFeatured((banks) => {
+      const entries = banks[cfg.bank];
+      if (entries.some((entry) => entry.gearSlot === cfg.gearSlot && entry.vehicle.slug === vehicleSlug)) {
+        return banks;
+      }
+      return {
+        ...banks,
+        [cfg.bank]: entries.map((entry) => (entry.gearSlot === cfg.gearSlot ? original : entry)),
+      };
+    });
     setActiveBank(cfg.bank);
     setActiveGearSlot(cfg.gearSlot);
-  }, []);
+  }, [allBrandFlagships]);
 
   const assignVehicleToGearSlot = useCallback(
     (slot: GearSlot, vehicleSlug: string) => {

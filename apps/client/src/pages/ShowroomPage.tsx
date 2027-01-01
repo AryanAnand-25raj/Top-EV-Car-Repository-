@@ -131,24 +131,24 @@ export function ShowroomPage() {
         >
           <div>
             <p className="eyebrow">
-              Digital EV Showroom · All {allBrandFlagships.length} Brand Flagships
+              {allBrandFlagships.length} brands · One flagship each
             </p>
             <h1
               id="showroom-heading"
               className="display-heading"
               style={{ fontSize: 'clamp(2rem, 4.5vw, 3.4rem)' }}
             >
-              Featured Floor Lineup
+              The showroom
             </h1>
             <p className="specs-disclaimer">{MANDATORY_DISCLAIMERS.specifications}</p>
           </div>
           <Link to="/catalog" className="btn-secondary">
-            Explore All {vehicles.length} Verified EVs
+            All {vehicles.length} cars
           </Link>
         </div>
 
         <div className="catalog-grid">
-          {allBrandFlagships.map(({ vehicle, brand, profile }, idx) => (
+          {allBrandFlagships.map(({ vehicle, brand }, idx) => (
             <article key={vehicle.slug} className="vehicle-card">
               <div className="vehicle-card-media">
                 <img
@@ -161,7 +161,6 @@ export function ShowroomPage() {
                 <div className="badge-row">
                   <span
                     className="badge"
-                    style={{ borderColor: profile.transitionColor, color: profile.transitionColor }}
                   >
                     Flagship {idx + 1} of {allBrandFlagships.length}
                   </span>

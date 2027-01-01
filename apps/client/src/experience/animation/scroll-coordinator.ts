@@ -37,7 +37,7 @@ export interface ScrollCoordinatorHandle {
   readonly state: ScrollStateSnapshot;
   readonly usesLenis: boolean;
   readonly hasInternalRaf: boolean;
-  scrollToProgress: (p: number) => void;
+  scrollToProgress: (p: number, immediate?: boolean) => void;
   refresh: () => void;
   destroy: () => void;
 }
@@ -104,7 +104,8 @@ export function createScrollCoordinator(
       : (new Lenis({
           autoRaf: false,
           smoothWheel: true,
-          lerp: 0.09,
+          lerp: 0.075,
+          wheelMultiplier: 0.84,
         }) as unknown as LenisLike);
 
     lenis.on('scroll', ScrollTrigger.update);
@@ -126,12 +127,7 @@ export function createScrollCoordinator(
       },
     });
 
-    // Also mirror native scroll fallback if ScrollTrigger hasn't ticked in synthetic environments.
-    nativeScrollHandler = () => {
-      if (destroyed) return;
-      ScrollTrigger.update();
-    };
-    window.addEventListener('scroll', nativeScrollHandler, { passive: true });
+    emit(computeNativeProgress(triggerElement));
   }
 
   return {
@@ -144,12 +140,12 @@ export function createScrollCoordinator(
     get hasInternalRaf() {
       return false;
     },
-    scrollToProgress(targetP: number) {
+    scrollToProgress(targetP: number, immediate = false) {
       const clamped = clampProgress(targetP);
       const totalScrollable = Math.max(triggerElement.offsetHeight - window.innerHeight, 0);
       const top = triggerElement.offsetTop + clamped * totalScrollable;
       if (lenis && !reducedMotion) {
-        lenis.scrollTo(top, { immediate: false });
+        lenis.scrollTo(top, { immediate });
       } else {
         window.scrollTo({ top, behavior: 'auto' });
         emit(clamped, 0);

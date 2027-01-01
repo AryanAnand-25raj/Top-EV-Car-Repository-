@@ -1,54 +1,38 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { BrandDTO, ExperienceProfileDTO, ModelAssetDTO, VehicleDTO } from '@top-ev/shared';
+import { vehicleShape } from './models/coachwork.js';
 import { CanvasRoot, type QualityTier } from './CanvasRoot.js';
 import { EnvironmentRig } from './EnvironmentRig.js';
 import { PostEffects } from './PostEffects.js';
 import { HeroTunnelScene } from './scenes/HeroTunnelScene.js';
 import { SeaRoadScene } from './scenes/SeaRoadScene.js';
 import { VehicleModelSlot } from './models/VehicleModelSlot.js';
-import {
-  evaluateExperienceTimeline,
-  type TimelineFrame,
-} from './animation/drive-timeline.js';
+import { evaluateExperienceTimeline, type TimelineFrame } from './animation/drive-timeline.js';
 
 function DriveCameraRig({
   progressRef,
   vehicle,
-  reducedMotion,
 }: {
   progressRef: React.MutableRefObject<number>;
   vehicle: VehicleDTO;
-  reducedMotion: boolean;
 }) {
-  const currentTarget = useMemo(() => new THREE.Vector3(0, 0.68, -0.35), []);
-  const desiredTarget = useMemo(() => new THREE.Vector3(0, 0.68, -0.35), []);
-  const desiredPos = useMemo(() => new THREE.Vector3(4.1, 1.38, -5.6), []);
-
-  useFrame((state, delta) => {
+  useFrame(({ camera }) => {
+    // Lenis already eases the scroll. Sampling the same pose as the car keeps
+    // the chase camera attached even during quick stage jumps or reversals.
     const frame = evaluateExperienceTimeline(progressRef.current, vehicle);
-    desiredPos.set(
-      frame.cameraPosition[0],
-      frame.cameraPosition[1],
-      frame.cameraPosition[2]
-    );
-    desiredTarget.set(
-      frame.cameraTarget[0],
-      frame.cameraTarget[1],
-      frame.cameraTarget[2]
-    );
+    camera.position.set(...frame.cameraPosition);
+    camera.lookAt(...frame.cameraTarget);
 
-    const factor = reducedMotion ? 1 : Math.min(1, delta * 5.2);
-    state.camera.position.lerp(desiredPos, factor);
-    currentTarget.lerp(desiredTarget, factor);
-    state.camera.lookAt(currentTarget);
-
-    if (state.camera instanceof THREE.PerspectiveCamera) {
-      const nextFov = THREE.MathUtils.lerp(state.camera.fov, frame.fov, factor);
-      if (Math.abs(nextFov - state.camera.fov) > 0.05) {
-        state.camera.fov = nextFov;
-        state.camera.updateProjectionMatrix();
+    if (camera instanceof THREE.PerspectiveCamera) {
+      // Preserve horizontal framing on narrow screens without an extreme wide-angle lens.
+      const halfAngle = THREE.MathUtils.degToRad(frame.fov / 2);
+      const fit = Math.max(1, 1.55 / camera.aspect);
+      const nextFov = Math.min(100, 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(halfAngle) * fit)));
+      if (Math.abs(nextFov - camera.fov) > 0.05) {
+        camera.fov = nextFov;
+        camera.updateProjectionMatrix();
       }
     }
   });
@@ -84,9 +68,9 @@ function DrivingVehicleRig({
       return;
     }
     // Slide in from +Z (rear) toward 0 so the car brakes right into the hero spotlight
-    shiftOffsetZRef.current = 4.6;
+    shiftOffsetZRef.current = progressRef.current < 0.14 ? 4.6 : 0.45;
     brakePitchRef.current = -0.045;
-  }, [vehicleKey, reducedMotion]);
+  }, [vehicleKey, reducedMotion, progressRef]);
 
   useFrame((_state, delta) => {
     if (!groupRef.current) return;
@@ -95,13 +79,14 @@ function DrivingVehicleRig({
     shiftOffsetZRef.current = THREE.MathUtils.lerp(
       shiftOffsetZRef.current,
       0,
-      reducedMotion ? 1 : Math.min(1, dt * 7.2)
+      reducedMotion ? 1 : 1 - Math.exp(-dt * 8.4)
     );
     brakePitchRef.current = THREE.MathUtils.lerp(
       brakePitchRef.current,
       0,
-      reducedMotion ? 1 : Math.min(1, dt * 5.2)
+      reducedMotion ? 1 : 1 - Math.exp(-dt * 6.8)
     );
+    groupRef.current.position.y = 0.016 + THREE.MathUtils.smoothstep(-frame.vehicleZ, 36, 42) * 0.034;
     groupRef.current.position.z = frame.vehicleZ + shiftOffsetZRef.current;
     // Vehicle faces -Z (headlights toward camera at hero start and forward down tunnel)
     groupRef.current.rotation.y = Math.PI;
@@ -109,6 +94,51 @@ function DrivingVehicleRig({
   });
 
   return <group ref={groupRef}>{children}</group>;
+}
+
+// Illustrative underfloor pack. Depth override reveals only the highlighted modules.
+function BatterySection({
+  vehicle,
+  progress,
+  color,
+}: {
+  vehicle: VehicleDTO;
+  progress: number;
+  color: string;
+}) {
+  const spec = vehicleShape(vehicle.slug, vehicle.bodyStyle);
+  const amount =
+    THREE.MathUtils.smoothstep(progress, 0.3, 0.34) *
+    (1 - THREE.MathUtils.smoothstep(progress, 0.392, 0.437));
+  if (!amount) return null;
+  const span = spec.base - spec.radius * 2.4;
+  return (
+    <group position={[-spec.width * 0.42, spec.radius * 0.84, 0]} scale={[1, amount, 1]}>
+      <mesh renderOrder={50}>
+        <boxGeometry args={[0.07, 0.225, span]} />
+        <meshBasicMaterial
+          transparent
+          opacity={amount * 0.93}
+          depthTest={false}
+          depthWrite={false}
+          color="#071421"
+        />
+      </mesh>
+      {Array.from({ length: 16 }, (_, i) => (
+        <mesh key={i} position={[-0.05, 0, ((i - 7.5) * span) / 16]} renderOrder={51}>
+          <boxGeometry args={[0.05, 0.16, span / 19]} />
+          <meshBasicMaterial
+            transparent
+            opacity={amount * 0.92}
+            depthTest={false}
+            depthWrite={false}
+            color={color}
+            toneMapped={false}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
 }
 
 export interface ExperienceCanvas3DProps {
@@ -160,20 +190,17 @@ export function ExperienceCanvas3D({
         vehicle={vehicle}
         reducedMotion={reducedMotion}
       >
+        <BatterySection vehicle={vehicle} progress={progress} color={profile.transitionColor} />
         <VehicleModelSlot
           vehicle={vehicle}
           brand={brand}
           modelAsset={modelAsset}
           accentColor={profile.transitionColor}
-          wheelSpeed={reducedMotion ? 0 : 1.15 + progress * 6.0}
+          wheelTravel={-frame.vehicleZ}
           animateMotion={!reducedMotion}
         />
       </DrivingVehicleRig>
-      <DriveCameraRig
-        progressRef={progressRef}
-        vehicle={vehicle}
-        reducedMotion={reducedMotion}
-      />
+      <DriveCameraRig progressRef={progressRef} vehicle={vehicle} />
       <PostEffects qualityTier={qualityTier} reducedMotion={reducedMotion} />
     </CanvasRoot>
   );

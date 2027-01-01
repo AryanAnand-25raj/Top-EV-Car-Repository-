@@ -47,6 +47,13 @@ describe('Task 7 — React application shell, routing, disclaimers & fallback st
     fireEvent.change(searchInput, { target: { value: 'Ebella' } });
     expect(screen.getByText(/Showing 1 of 51 models/i)).toBeTruthy();
     expect(screen.getByRole('heading', { name: /Urban Cruiser EV \(Ebella\)/i })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Filter by brand'), {target:{value:'bmw'}});
+    expect(screen.getByText(/No cars match/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name:'Reset'}));
+    expect(screen.getByText(/Showing 51 of 51 models/i)).toBeTruthy();
+    const list = screen.getByRole('button', {name:'List view'});
+    fireEvent.click(list);
+    expect(list.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('renders /vehicle/:slug with verbatim specs disclaimer and Back to showroom navigation', async () => {

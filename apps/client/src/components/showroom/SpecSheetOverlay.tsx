@@ -134,7 +134,7 @@ export function SpecSheetOverlay({
         </p>
 
         <div style={{ marginTop: 22 }}>
-          <h3 className="eyebrow">Legacy Audited Specifications</h3>
+          <h3 className="eyebrow">Specifications</h3>
           <dl
             className="vehicle-card-metrics"
             style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}

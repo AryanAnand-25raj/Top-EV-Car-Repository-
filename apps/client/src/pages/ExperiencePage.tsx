@@ -1,13 +1,10 @@
-import { lazy, Suspense, useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Pause, Play } from 'lucide-react';
 import { useCatalog } from '../context/CatalogContext.js';
 import { detectWebGLSupport, resolveAssetUrl } from '../lib/assets.js';
 import { useExperienceScroll } from '../experience/animation/useExperienceScroll.js';
-import {
-  evaluateExperienceTimeline,
-  STAGE_NAV_POINTS,
-} from '../experience/animation/drive-timeline.js';
+import { evaluateExperienceTimeline, STAGE_NAV_POINTS } from '../experience/animation/drive-timeline.js';
 import { GearSelector } from '../components/gear-selector/GearSelector.js';
 import { SpeedStreaks } from '../components/gear-selector/SpeedStreaks.js';
 import { SpeedometerHud } from '../components/speedometer/SpeedometerHud.js';
@@ -27,6 +24,7 @@ function detectTier(): 'high' | 'mobile' {
 
 export function ExperiencePage() {
   const {
+    hasStarted,
     activeEntry,
     featured,
     allBrandFlagships,
@@ -40,10 +38,16 @@ export function ExperiencePage() {
     vehicles,
   } = useCatalog();
   const navigate = useNavigate();
+  const [controlsOpen, setControlsOpen] = useState(false);
   const trackRef = useRef<HTMLDivElement | null>(null);
-  const qualityTier = useMemo(() => detectTier(), []);
+  const [qualityTier, setQualityTier] = useState(detectTier);
+  useEffect(() => {
+    const resize = () => setQualityTier(detectTier());
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
   const webglSupported = useMemo(() => detectWebGLSupport(), []);
-  const { progressRef, progress, scrollToProgress } = useExperienceScroll(
+  const { progressRef, progress, scrollToProgress, playing, toggleDrive } = useExperienceScroll(
     trackRef,
     reducedMotion
   );
@@ -110,21 +114,12 @@ export function ExperiencePage() {
   return (
     <div
       ref={trackRef}
-      style={{
-        position: 'relative',
-        height: '660vh',
-      }}
+      className="drive-track"
       aria-label="Interactive 3D EV tunnel, coastal drive, and dealership experience"
     >
-      <section
-        style={{
-          position: 'sticky',
-          top: 'var(--header-height)',
-          height: 'calc(100vh - var(--header-height))',
-          overflow: 'hidden',
-        }}
-      >
-        <div style={{ position: 'absolute', inset: 0 }}>
+      <section className="drive-stage" data-stage={frame.stage}>
+        <div className="drive-progress" aria-hidden="true" style={{ transform: `scaleX(${progress})` }} />
+        <div className="drive-visual">
           {webglSupported ? (
             <Suspense fallback={staticBackdrop}>
               <LazyExperienceCanvas3D
@@ -152,34 +147,34 @@ export function ExperiencePage() {
           reducedMotion={reducedMotion}
         />
 
-        <div
-          style={{
-            position: 'relative',
-            zIndex: 20,
-            pointerEvents: 'none',
-            height: '100%',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            padding: 'clamp(14px, 2.4vw, 32px)',
-          }}
-        >
+        <div className="drive-overlay">
           {/* Top Row: Flagship Brand Title + Per-Chapter Editorial Card / Dealership Handoff */}
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'flex-start',
-              flexWrap: 'wrap',
-              gap: 16,
-            }}
-          >
+          <div className="drive-overview">
             <div style={{ maxWidth: 540, pointerEvents: 'auto' }}>
               <p className="eyebrow" data-testid="experience-stage-label">
-                {brand.name} · Bank {activeBank + 1} / Gear {activeEntry.gearSlot} ·{' '}
-                {frame.stageLabel}
+                {brand.name}{' '}
+                <span className="drive-gear">
+                  · Bank {activeBank + 1} / Gear {activeEntry.gearSlot}{' '}
+                </span>
+                ·{' '}
+                <span className="drive-label" key={frame.stage}>
+                  {frame.stageLabel}
+                </span>
               </p>
-              <LetterRiseTitle text={vehicle.name} reducedMotion={reducedMotion} />
+              <div
+                className="drive-name"
+                style={{
+                  opacity:
+                    frame.stage === 'hero-tunnel' && !reducedMotion
+                      ? Math.min(1, (0.14 - progress) / 0.06)
+                      : 1,
+                  fontSize: `min(${Math.min(11, 136 / vehicle.name.length)}vw, 16vh)`,
+                }}
+              >
+                {hasStarted && (
+                  <LetterRiseTitle key={vehicle.slug} text={vehicle.name} reducedMotion={reducedMotion} />
+                )}
+              </div>
               <p className="lead-copy" style={{ fontSize: '0.92rem', marginTop: 6 }}>
                 {vehicle.legacyDetails.rangeSummary
                   ? `${vehicle.bodyStyle} · ${vehicle.legacyDetails.rangeSummary}`
@@ -197,6 +192,7 @@ export function ExperiencePage() {
                   <button
                     key={pt.stage}
                     type="button"
+                    aria-current={frame.stage === pt.stage ? 'step' : undefined}
                     className={`chapter-step-pill${frame.stage === pt.stage ? ' active' : ''}`}
                     onClick={() => scrollToProgress(pt.progress)}
                   >
@@ -218,20 +214,19 @@ export function ExperiencePage() {
                     Enter the 3D Showroom
                   </h2>
                   <p className="lead-copy" style={{ fontSize: '0.88rem', marginTop: 8 }}>
-                    All 21 brand flagships await on rotating turntables with floating price labels
-                    and in-place spec sheets.
+                    All 21 brand flagships await on rotating turntables with floating price labels and
+                    in-place spec sheets.
                   </p>
                   <div style={{ marginTop: 16, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                    <button
-                      type="button"
-                      className="btn-primary"
-                      onClick={() => navigate('/showroom')}
-                    >
+                    <button type="button" className="btn-primary" onClick={() => navigate('/showroom')}>
                       Enter Showroom
                       <ArrowRight size={16} aria-hidden="true" />
                     </button>
                     <Link to={`/showroom/${vehicle.slug}`} className="btn-secondary">
                       Open Spec Sheet
+                    </Link>
+                    <Link to="/credits" className="btn-secondary">
+                      Model credits
                     </Link>
                   </div>
                 </aside>
@@ -246,7 +241,36 @@ export function ExperiencePage() {
           </div>
 
           {/* Bottom Row: H-Pattern Gear Stick (left), 21-Brand Flagship Dock (center), Speedometer Scroll Gauge (right) */}
-          <div className="experience-bottom-dock">
+          <div className="drive-instruments">
+            {!reducedMotion && (
+              <button type="button" data-drive-play="" onClick={toggleDrive}>
+                {playing ? <Pause size={14} /> : <Play size={14} />}
+                {playing ? 'Pause drive' : progress >= 0.99 ? 'Replay drive' : 'Play drive'}
+              </button>
+            )}
+            <SpeedometerHud progress={progress} accentColor={profile.transitionColor} />
+          </div>
+          <button
+            type="button"
+            className="drive-toggle btn-secondary"
+            aria-expanded={controlsOpen}
+            aria-controls="drive-controls"
+            onClick={() => setControlsOpen(!controlsOpen)}
+          >
+            {controlsOpen ? 'Close controls' : 'Change vehicle'}
+          </button>
+          <div
+            id="drive-controls"
+            className="experience-bottom-dock"
+            data-open={controlsOpen}
+            data-lenis-prevent={controlsOpen ? '' : undefined}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                setControlsOpen(false);
+                event.currentTarget.parentElement?.querySelector<HTMLButtonElement>('.drive-toggle')?.focus();
+              }
+            }}
+          >
             <div style={{ pointerEvents: 'auto' }}>
               <GearSelector
                 featured={featured}
@@ -268,7 +292,7 @@ export function ExperiencePage() {
               data-testid="brand-flagship-strip"
             >
               <span className="brand-flagship-strip-label">
-                21 Brand Flagships ({allBrandFlagships.length})
+                Choose a flagship · {allBrandFlagships.length} brands
               </span>
               <div className="brand-flagship-pills">
                 {allBrandFlagships.map((entry) => {
@@ -279,12 +303,22 @@ export function ExperiencePage() {
                       type="button"
                       className={`brand-flagship-pill${isActive ? ' active' : ''}`}
                       aria-pressed={isActive}
-                      onClick={() => selectFlagshipByVehicleSlug(entry.vehicle.slug)}
+                      onClick={() => {
+                        selectFlagshipByVehicleSlug(entry.vehicle.slug);
+                        setControlsOpen(false);
+                      }}
                     >
                       <span
                         className="brand-flagship-dot"
                         style={{ backgroundColor: entry.profile.transitionColor }}
                         aria-hidden="true"
+                      />
+                      <img
+                        src={resolveAssetUrl(entry.vehicle.legacyDetails.image)}
+                        width="52"
+                        height="34"
+                        alt=""
+                        loading="lazy"
                       />
                       <span className="brand-flagship-brand">{entry.brand.name}</span>
                       <span className="brand-flagship-model">{entry.vehicle.name}</span>
@@ -302,7 +336,6 @@ export function ExperiencePage() {
                 pointerEvents: 'auto',
               }}
             >
-              <SpeedometerHud progress={progress} accentColor={profile.transitionColor} />
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <Link to="/showroom" className="btn-primary">
                   Showroom

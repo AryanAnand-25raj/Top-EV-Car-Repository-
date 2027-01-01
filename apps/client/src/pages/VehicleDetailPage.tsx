@@ -6,7 +6,7 @@ import { resolveAssetUrl } from '../lib/assets.js';
 
 export function VehicleDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const { vehicles, brands, modelAssets } = useCatalog();
+  const { vehicles, brands, modelAssets, allBrandFlagships, selectFlagshipByVehicleSlug } = useCatalog();
 
   const vehicle = vehicles.find((v) => v.slug === slug);
 
@@ -45,8 +45,10 @@ export function VehicleDetailPage() {
           Back to showroom
         </Link>
         <Link to="/catalog" className="btn-secondary">
-          Full Catalog
+          Catalog
         </Link>
+        {allBrandFlagships.some(entry=>entry.vehicle.slug===vehicle.slug) &&
+          <Link to="/drive" className="btn-primary" onClick={()=>selectFlagshipByVehicleSlug(vehicle.slug)}>Drive in 3D</Link>}
       </div>
 
       <div className="surface-panel">
@@ -55,10 +57,6 @@ export function VehicleDetailPage() {
             <div className="badge-row" style={{ marginBottom: 12 }}>
               <span className="badge badge-verified">{vehicle.brandName}</span>
               <span className="badge">{vehicle.bodyStyle}</span>
-              <span className="badge badge-verified">{vehicle.provenance}</span>
-              {vehicle.display.isIllustrative && (
-                <span className="badge badge-illustrative">Includes illustrative display copy</span>
-              )}
             </div>
 
             <h1 id="vehicle-detail-heading" className="display-heading">
@@ -102,7 +100,7 @@ export function VehicleDetailPage() {
 
         <div style={{ marginTop: 32 }}>
           <h2 className="section-heading" style={{ fontSize: '1.6rem' }}>
-            Legacy Verified Summary
+            Battery, range and pricing
           </h2>
           <dl
             className="vehicle-card-metrics"
@@ -122,7 +120,7 @@ export function VehicleDetailPage() {
             </div>
             {brand?.checkedDate && (
               <div>
-                <dt>Legacy Audit Date</dt>
+                <dt>Last checked</dt>
                 <dd>{brand.checkedDate}</dd>
               </div>
             )}
@@ -132,7 +130,7 @@ export function VehicleDetailPage() {
         {vehicle.legacyDetails.variants.length > 0 && (
           <div style={{ marginTop: 32 }}>
             <h2 className="section-heading" style={{ fontSize: '1.6rem' }}>
-              Verified Variants
+              Compare variants
             </h2>
             <table className="data-table">
               <thead>
